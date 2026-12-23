@@ -114,7 +114,7 @@
       </div>
       <div>
         <span class="etichetta">{t.saluto}</span>
-        <RegistraAudio etichetta={t.saluto} audio={saluto} oncambia={cambiaSaluto} />
+        <RegistraAudio etichetta={t.salutoBreve} audio={saluto} oncambia={cambiaSaluto} />
       </div>
     </fieldset>
 

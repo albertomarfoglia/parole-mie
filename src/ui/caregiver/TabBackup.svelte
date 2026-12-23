@@ -82,7 +82,9 @@
 <section class="backup">
   <h1>{t.titolo}</h1>
 
-  {#if serveUnBackup(ultimo, Date.now(), ciSonoDati)}<p class="avviso">{t.promemoria}</p>{/if}
+  {#if serveUnBackup(ultimo, Date.now(), ciSonoDati)}<p class="avviso">
+      {ultimo === undefined ? t.promemoriaMai : t.promemoria}
+    </p>{/if}
   {#if messaggio}<p class={messaggio.tipo} role="status">{messaggio.testo}</p>{/if}
 
   <div class="scheda">

@@ -331,8 +331,9 @@
     background: var(--colore-sfondo);
   }
 
-  .pulsanti-foto .pulsante {
-    flex: 1;
+  .colonna-foto .pulsanti-foto {
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .due > label {
@@ -371,6 +372,12 @@
   @media (orientation: portrait) {
     .colonne {
       grid-template-columns: 1fr;
+    }
+
+    .colonna-foto {
+      width: 100%;
+      max-width: 420px;
+      justify-self: center;
     }
   }
 </style>
