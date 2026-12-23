@@ -31,7 +31,7 @@ App PWA offline per la riabilitazione dell'afasia post-ictus, usata in autonomia
 
 - Bersagli tattili ≥ 72 px, spaziatura ≥ 24 px; testo ≥ 28 px, parola target ≥ 48 px; font Atkinson Hyperlegible incluso nel bundle.
 - Una sola azione principale per schermata. Niente swipe, doppio tocco, pressione prolungata o trascinamento.
-- Ogni azione: icona + audio + al massimo 1–2 parole.
+- Ogni azione: icona + al massimo 1–2 parole; i pulsanti non leggono la loro etichetta, l'audio è il risultato dell'azione.
 - **Mai** rosso, suoni di errore, timer, vite, punteggi negativi o conteggi di errori mostrati alla paziente.
 - Dopo ogni tentativo mostra e fai sentire la risposta giusta (FB-1). Chiudi ogni sessione con un successo (FB-5).
 - Colori: verde-acqua `#0F7C6E` per successo e azioni principali, arancio `#E8901F` per aiuti e stelle, blu `#3E7BC4` per ascolto, viola `#7A4FB0` per il modulo cognitivo, sfondo `#F3F5F7`, testo `#1B2430`.
