@@ -2,7 +2,8 @@
 """
 Genera gli audio sintetici dell'app con Piper:
 - le etichette parlate dei pulsanti (A11Y-1) in public/audio/ui/<chiave>.opus;
-- parola e sillaba iniziale delle parole di prova in src/demo/audio/<chiave>-parola|sillaba.opus.
+- parola e sillaba iniziale delle parole di prova in src/demo/audio/<chiave>-parola|sillaba.opus;
+- i passi delle sequenze di prova in src/demo/audio/seq-<sequenza>-<n>.opus.
 
 Si usa solo in fase di sviluppo: l'app non fa sintesi vocale e non scarica nulla.
 Voce: Piper `it_IT-paola-medium` (dati CC0; modello di base addestrato su Hi-Fi TTS,
@@ -62,7 +63,14 @@ def testi_demo() -> dict[str, str]:
         "Object.fromEntries(m.PAROLE_DEMO.flatMap(p => "
         "[[p.chiave + '-parola', p.testo], [p.chiave + '-sillaba', p.sillabe[0]]]))"
     )
-    return leggi("./src/demo/parole.ts", espressione)
+    testi = leggi("./src/demo/parole.ts", espressione)
+    # Passi delle sequenze di prova di «Metti in ordine» (COG-ORD).
+    testi.update(leggi(
+        "./src/demo/sequenze.ts",
+        "Object.fromEntries(m.SEQUENZE_DEMO.flatMap(s => s.passi.map((p, i) => "
+        "[m.chiaveAudioPasso(s.chiave, i), p.etichetta])))",
+    ))
+    return testi
 
 
 def sintetizza(voce: PiperVoice, testo: str) -> np.ndarray:

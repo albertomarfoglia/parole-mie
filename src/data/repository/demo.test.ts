@@ -1,9 +1,16 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { PAROLE_DEMO } from '../../demo/parole';
+import { SEQUENZE_DEMO, type SequenzaDemo } from '../../demo/sequenze';
 import { testi } from '../../i18n/it';
 import { ParoleMieDB } from '../db';
-import { caricaParoleDemo, ciSonoParoleDemo, idParolaDemo, togliParoleDemo } from './demo';
+import {
+  caricaParoleDemo,
+  caricaSequenzeDemo,
+  ciSonoParoleDemo,
+  idParolaDemo,
+  togliParoleDemo,
+} from './demo';
 import { aggiungiParola } from './parole';
 import { salvaMedia } from './media';
 import { registraTentativo } from './tentativi';
@@ -104,5 +111,40 @@ describe('parole di prova', () => {
 
   it('ogni parola del pacchetto ha un id che non si confonde con un uuid', () => {
     for (const p of PAROLE_DEMO) expect(idParolaDemo(p.chiave)).toMatch(/^demo-[a-z]+$/);
+  });
+});
+
+describe('sequenze di prova (COG-3)', () => {
+  const fileSequenza = (q: SequenzaDemo) =>
+    Promise.resolve(
+      q.passi.map(() => ({
+        immagine: new Blob(['img'], { type: 'image/webp' }),
+        audio: new Blob(['a'], { type: 'audio/ogg' }),
+      })),
+    );
+
+  it('si caricano una volta sola, con foto e audio di ogni passo', async () => {
+    expect(await caricaSequenzeDemo(db, fileSequenza)).toBe(SEQUENZE_DEMO.length);
+    expect(await caricaSequenzeDemo(db, fileSequenza)).toBe(0);
+    const caffe = await db.sequences.get('demo-seq-caffe');
+    expect(caffe?.title).toBe('Fare il caffè');
+    expect(caffe?.steps.map((p) => p.label)).toEqual([
+      'L’acqua',
+      'Sul fuoco',
+      'Nella tazzina',
+      'Mescola',
+    ]);
+    for (const p of caffe?.steps ?? []) {
+      expect(await db.media.get(p.imageId)).toBeDefined();
+      expect(await db.media.get(p.audioId ?? '')).toBeDefined();
+    }
+  });
+
+  it('si tolgono insieme alle parole di prova, con i loro media', async () => {
+    await caricaParoleDemo(db, NOMI, fileFinti);
+    await caricaSequenzeDemo(db, fileSequenza);
+    await togliParoleDemo(db);
+    expect(await db.sequences.count()).toBe(0);
+    expect(await db.media.count()).toBe(0);
   });
 });

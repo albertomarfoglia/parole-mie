@@ -22,6 +22,13 @@ import {
   sessioniDal,
   tutteLeSessioni,
 } from './sessioni';
+import {
+  aggiornaSequenza,
+  aggiungiSequenza,
+  elencoSequenze,
+  eliminaSequenza,
+  leggiSequenza,
+} from './sequenze';
 import { aggiungiTema, creaTemiIniziali, eliminaTema, elencoTemi, spostaTema } from './temi';
 import {
   livelloEsercizio,
@@ -286,5 +293,31 @@ describe('sessioni', () => {
     await iniziaSessione(db, ['NOM'], ora('2026-12-14T10:00'));
     await iniziaSessione(db, ['NOM'], ora('2026-12-21T10:00'));
     expect(await sessioniDal(db, ora('2026-12-21T00:00'))).toHaveLength(1);
+  });
+});
+
+describe('sequenze (COG-3)', () => {
+  async function passo(nome: string) {
+    const img = await salvaMedia(db, 'image', new Blob([nome], { type: 'image/webp' }));
+    return { imageId: img.id, label: nome };
+  }
+
+  it('si aggiungono, si elencano per titolo e si eliminano con i loro media', async () => {
+    const [uno, due, tre] = [await passo('uno'), await passo('due'), await passo('tre')];
+    const b = await aggiungiSequenza(db, { title: 'Vestirsi', steps: [uno, due, tre] });
+    await aggiungiSequenza(db, { title: 'Apparecchiare', steps: [uno] });
+    expect((await elencoSequenze(db)).map((s) => s.title)).toEqual(['Apparecchiare', 'Vestirsi']);
+    await eliminaSequenza(db, b.id);
+    // La prima foto resta: la usa ancora l'altra sequenza.
+    expect(await leggiMedia(db, uno.imageId)).toBeDefined();
+    expect(await leggiMedia(db, due.imageId)).toBeUndefined();
+  });
+
+  it('modificandola elimina le foto tolte', async () => {
+    const [uno, due, tre] = [await passo('uno'), await passo('due'), await passo('tre')];
+    const s = await aggiungiSequenza(db, { title: 'Vestirsi', steps: [uno, due, tre] });
+    await aggiornaSequenza(db, s.id, { title: 'Vestirsi', steps: [uno, due] });
+    expect((await leggiSequenza(db, s.id))?.steps).toHaveLength(2);
+    expect(await leggiMedia(db, tre.imageId)).toBeUndefined();
   });
 });
