@@ -292,11 +292,13 @@ parole-mie/
       caregiver/   # PIN, Parole, Temi, Sequenze, Impostazioni, Report, Backup
       components/  # BigButton, PhotoCard, HintBar, ProgressRing, Celebration
     i18n/it.ts
-  public/demo/     # pacchetto dimostrativo con immagini libere
+    demo/          # pacchetto dimostrativo: parole di prova con immagini libere e voce sintetica
   tests/
   docs/            # SPEC.md, PROMPTS.md, CHANGELOG.md, mockups/
   CLAUDE.md
 ```
+
+Il pacchetto dimostrativo sta in `src/demo/` e non in `public/`: i suoi file entrano nell'app con gli import di Vite, senza `fetch` (PRIV-1), in un pezzo che si carica solo quando il caregiver preme «Carica parole di prova».
 
 ## 11. Modello dati
 

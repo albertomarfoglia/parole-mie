@@ -68,7 +68,7 @@ Lo sviluppo procede per milestone (vedi `docs/SPEC.md`, sezione 12) con l'aiuto 
 
 ### Privacy
 
-Nessun dato personale va nel repository. La cartella `content/` è esclusa da git; per sviluppo e test si usa solo il pacchetto dimostrativo in `public/demo/`. L'app non fa richieste di rete dopo l'installazione.
+Nessun dato personale va nel repository. La cartella `content/` è esclusa da git; per sviluppo e test si usa solo il pacchetto dimostrativo in `src/demo/` (vedi «Parole di prova»). L'app non fa richieste di rete dopo l'installazione.
 
 Il PIN dell'area caregiver evita che la paziente entri per sbaglio, ma **non protegge i dati**: non c'è crittografia, e chi ha il tablet in mano può leggerli (PRIV-4). Il backup `.zip` contiene foto e voci di famiglia: conservalo in un posto sicuro e non caricarlo nel repository.
 

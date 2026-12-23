@@ -23,7 +23,7 @@ App PWA offline per la riabilitazione dell'afasia post-ictus, usata in autonomia
 
 - **Solo open-source**, con licenza compatibile con GPL-3.0-or-later. Ogni nuova dipendenza va elencata con la sua licenza nel README.
 - **Nessuna richiesta di rete a runtime**: niente CDN, analytics, font remoti, Web Speech API o servizi cloud. Tutto deve funzionare in modalità aereo.
-- **Nessun dato personale nel repository**: `content/` è in `.gitignore`; per sviluppo e test usa solo `public/demo/`.
+- **Nessun dato personale nel repository**: `content/` è in `.gitignore`; per sviluppo e test usa solo il pacchetto dimostrativo in `src/demo/` (e i disegni originali in `tests/fixtures/`).
 - **Logica di dominio** in `src/domain/` come funzioni pure, con test Vitest (scheduler Leitner, livelli adattivi, minuti attivi, parole conquistate, gradini della scala, generatore di sessione, sillabazione italiana).
 - **Testi dell'interfaccia** solo in `src/i18n/it.ts`, mai scritti direttamente nei componenti.
 
