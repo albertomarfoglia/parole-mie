@@ -19,6 +19,11 @@ export function impostazioniPredefinite(): Settings {
     // ASR spento di default, soglia prudente (§14).
     asrEnabled: false,
     asrThreshold: 0.8,
+    // COG-5: gli esercizi cognitivi aspettano il parere del professionista.
+    cogApproved: false,
+    moodEnabled: true,
+    themeChoice: false,
+    surprises: [],
   };
 }
 
