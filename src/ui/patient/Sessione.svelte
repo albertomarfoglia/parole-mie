@@ -6,6 +6,7 @@
 <script lang="ts">
   import House from '@lucide/svelte/icons/house';
   import Pause from '@lucide/svelte/icons/pause';
+  import Play from '@lucide/svelte/icons/play';
   import { onMount } from 'svelte';
   import { diciEtichetta } from '../../audio/etichette';
   import type { EtichettaParlata } from '../../i18n/it';
@@ -50,6 +51,11 @@
 
   const t = testi.esercizi;
   const db = getDb();
+  /**
+   * Breve attesa silenziosa dopo «Allenati», prima che la prima parola parta da sola: il tempo
+   * di guardare lo schermo. Senza numeri né conto alla rovescia (niente timer, §8).
+   */
+  const ATTESA_INIZIO_MS = 1500;
   /** Finestra dei tentativi per «meno aiuti della settimana scorsa» (F6). */
   const DUE_SETTIMANE_MS = 15 * 24 * 60 * 60 * 1000;
 
@@ -76,6 +82,8 @@
   let riepilogo = $state<Riepilogo | undefined>(undefined);
   let inPausa = $state(false);
   let caricata = $state(false);
+  let pronta = $state(false);
+  let attesaInizio: ReturnType<typeof setTimeout> | undefined;
   const passo = $derived(passi[indice]);
   /** La chiusura in «Facile» vale solo per il suo passo (F1). */
   const modalitaPasso = $derived<HintMode>(
@@ -127,8 +135,11 @@
       ).id;
     }
     evento('interazione');
-    inizioPasso = Date.now();
     caricata = true;
+    attesaInizio = setTimeout(() => {
+      pronta = true;
+      inizioPasso = Date.now();
+    }, ATTESA_INIZIO_MS);
   }
 
   async function registra(
@@ -196,13 +207,12 @@
     });
   }
 
-  /** Mentre suona l'etichetta «Avanti» i tocchi si ignorano: un doppio tocco non salta parole. */
+  /** Mentre si passa alla parola dopo i tocchi si ignorano: un doppio tocco non salta parole. */
   let inPassaggio = $state(false);
 
   async function avanti(): Promise<void> {
     if (inPassaggio) return;
     inPassaggio = true;
-    await etichetta('avanti');
     if (indice + 1 >= passi.length && passi.length < totale) {
       // Fine del nucleo: la chiusura si sceglie adesso, sugli esiti di questa sessione (F1).
       const chiusura = risolviChiusura(piano, tentativi, progressi);
@@ -244,7 +254,10 @@
 
   onMount(() => {
     void prepara();
-    return () => void salvaTempo();
+    return () => {
+      clearTimeout(attesaInizio);
+      void salvaTempo();
+    };
   });
 </script>
 
@@ -260,6 +273,11 @@
     <div class="vuota">
       <p class="messaggio">{t.nessunaParola}</p>
       <BigButton etichetta={t.casa} icona={House} onclick={casa} />
+    </div>
+  {:else if !pronta}
+    <div class="inizio" data-testid="inizio">
+      <span class="icona-inizio" aria-hidden="true"><Play size={120} strokeWidth={1.5} /></span>
+      <p class="iniziamo">{t.iniziamo}</p>
     </div>
   {:else if passo}
     <header>
@@ -340,6 +358,41 @@
     justify-content: center;
     gap: 32px;
     text-align: center;
+  }
+
+  .inizio {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    animation: compare 600ms ease-out both;
+  }
+
+  .icona-inizio {
+    color: var(--colore-primario);
+    display: inline-flex;
+  }
+
+  .iniziamo {
+    margin: 0;
+    font-size: 56px;
+    font-weight: 700;
+    color: var(--colore-primario-inchiostro);
+  }
+
+  @keyframes compare {
+    from {
+      opacity: 0;
+      transform: scale(0.92);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .inizio {
+      animation: none;
+    }
   }
 
   .messaggio {

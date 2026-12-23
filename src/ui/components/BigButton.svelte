@@ -20,7 +20,7 @@
     verticale?: boolean;
     /**
      * URL dell'etichetta parlata, che suona al tocco. Decisione E3: si passa solo ai pulsanti
-     * il cui risultato non ha già un suono proprio (Pausa, Riprendi, Casa, Avanti, Allenati).
+     * il cui risultato non ha già un suono proprio (Pausa, Riprendi, Casa, Fine).
      */
     audio?: string;
     disabilitato?: boolean;

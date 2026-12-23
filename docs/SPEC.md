@@ -190,7 +190,7 @@ Con 2 sessioni al giorno per 4–5 giorni si arriva a circa 3 ore a settimana, l
 Una fase sbloccata non chiude le precedenti: le parole già conquistate tornano nel riscaldamento e nel ripasso.
 
 - **PATH-1 (M)** Stato di ogni parola sulla scala, visibile al caregiver. I gradini 1, 2, 3, 5 e 6 si superano con un esito positivo del loro esercizio (ASC, LEG, NOM anche con aiuti, SCR, FRA o DIA) in 2 giorni diversi; il gradino 4 coincide con «parola conquistata». I gradini il cui esercizio non è attivo si saltano. Il gradino attuale è quello dopo il più alto superato: chi dice la parola la sa anche riconoscere, anche se non ha mai fatto EX-ASC su di essa.
-- **PATH-2 (M)** Generatore di sessione che segue lo schema 7.2.
+- **PATH-2 (M)** Generatore di sessione che segue lo schema 7.2. Dopo «Allenati» una schermata «Iniziamo!» di circa 1,5 secondi, senza numeri né conto alla rovescia, precede la prima parola.
 - **PATH-3 (S)** Sblocco delle fasi con conferma del caregiver e schermata «Il mio cammino» per la paziente.
 
 ## 8. Gratificazione e feedback
@@ -227,7 +227,7 @@ Ogni sessione deve lasciare la sensazione di avercela fatta. Le regole uniscono 
 
 ### 9.1 Accessibilità per l'afasia (A11Y)
 
-- **A11Y-1** Ogni azione è rappresentata da icona + audio + al massimo 1–2 parole di testo; il testo non è mai l'unico canale. Unica eccezione: «I miei progressi» (3 parole), perché il possessivo dà senso di controllo (P6). Le etichette parlate sono file audio generati in fase di sviluppo con una sintesi vocale open-source (Piper, voce `it_IT-paola-medium` lenta) e inclusi nell'app: sul tablet non c'è sintesi vocale. L'etichetta suona al tocco solo sui pulsanti il cui risultato non ha già un suono proprio (Allenati, Pausa, Riprendi, Casa, Avanti); «Detta!», «Ancora», «Aiuto» e «Ascolta» si fanno sentire con il loro risultato. Il caregiver può spegnerle («Leggi i pulsanti»).
+- **A11Y-1** Ogni azione è rappresentata da icona + audio + al massimo 1–2 parole di testo; il testo non è mai l'unico canale. Unica eccezione: «I miei progressi» (3 parole), perché il possessivo dà senso di controllo (P6). Le etichette parlate sono file audio generati in fase di sviluppo con una sintesi vocale open-source (Piper, voce `it_IT-paola-medium` lenta) e inclusi nell'app: sul tablet non c'è sintesi vocale. L'etichetta suona al tocco solo sui pulsanti il cui risultato non ha già un suono proprio (Pausa, Riprendi, Casa, Fine, «I miei progressi»); «Allenati», «Avanti» e «Indietro» sono silenziosi, perché la voce rallentava i passaggi; «Detta!», «Ancora», «Aiuto» e «Ascolta» si fanno sentire con il loro risultato. Il caregiver può spegnerle («Leggi i pulsanti»).
 - **A11Y-2** Bersagli tattili ≥ 72 px (uso con la sola mano sinistra in caso di emiparesi destra); spaziatura ≥ 24 px.
 - **A11Y-3** Testo ≥ 28 px per le etichette, ≥ 48 px per la parola target; font Atkinson Hyperlegible (licenza OFL).
 - **A11Y-4** Contrasto WCAG AAA per testo grande: ≥ 4,5:1 per tutto il testo (le etichette sono ≥ 28 px, quindi "testo grande"), ≥ 3:1 per le icone principali. Sull'arancio solo testo scuro; per il testo bianco su blu si usa una tonalità più scura (`#356BAD`); per le icone arancio su bianco `#B86E12`. Verificato da un test automatico sui colori del tema.

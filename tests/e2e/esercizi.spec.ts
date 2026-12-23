@@ -29,6 +29,11 @@ test('sessione completa: riscaldamento, Dillo tu, chiusura facile e fine session
   await preparaParole(page);
   await page.getByRole('button', { name: 'Allenati' }).click();
 
+  // Breve schermata silenziosa prima della prima parola, senza numeri (PATH-2).
+  await expect(page.getByText('Iniziamo!')).toBeVisible();
+  await expect(page.getByTestId('inizio')).not.toContainText(/\d/);
+  await controllaNessunRosso(page, 'Iniziamo');
+
   // 2 di riscaldamento + 4 del nucleo + 1 di chiusura (PATH-2, §7.2).
   // Riscaldamento: 2 parole di Ascolta e scegli (livello 1: 2 foto).
   const parola = (n: number) => page.getByRole('img', { name: `Parola ${n} di 7` });

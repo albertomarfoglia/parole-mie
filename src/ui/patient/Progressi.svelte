@@ -7,9 +7,7 @@
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
   import Star from '@lucide/svelte/icons/star';
   import { onMount } from 'svelte';
-  import { diciEtichetta } from '../../audio/etichette';
   import { getDb } from '../../data/db';
-  import { leggiImpostazioni } from '../../data/repository/impostazioni';
   import { tutteLeSessioni } from '../../data/repository/sessioni';
   import { eConquistata } from '../../domain/conquista';
   import {
@@ -30,7 +28,6 @@
   let minutiSettimana = $state(0);
   let settimana = $state<GiornoPratica[]>([]);
   let conquistate = $state(0);
-  let parlaEtichette = false;
   let caricato = $state(false);
 
   const giorniPraticati = $derived(settimana.filter((g) => g.praticato).length);
@@ -39,21 +36,18 @@
     (Math.floor(ore * 10) / 10).toLocaleString('it-IT', { maximumFractionDigits: 1 }),
   );
 
-  async function indietro(): Promise<void> {
-    if (parlaEtichette) await diciEtichetta('indietro');
+  function indietro(): void {
     vai({ nome: 'home' });
   }
 
   onMount(() => {
     void (async () => {
       const db = getDb();
-      const [s, sessioni, progressi, attive] = await Promise.all([
-        leggiImpostazioni(db),
+      const [sessioni, progressi, attive] = await Promise.all([
         tutteLeSessioni(db),
         db.wordProgress.toArray(),
         db.words.toArray(),
       ]);
-      parlaEtichette = s.speakLabels;
       const now = Date.now();
       ore = oreTotali(sessioni);
       minutiSettimana = inMinuti(msSettimana(sessioni, now));

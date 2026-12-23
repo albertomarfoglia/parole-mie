@@ -69,6 +69,8 @@ export const testi = {
     ancora: 'Ancora',
     ascolta: 'Ascolta',
     avanti: 'Avanti',
+    /** Schermata breve e silenziosa prima della prima parola, senza numeri né conto alla rovescia. */
+    iniziamo: 'Iniziamo!',
     si: 'Sì!',
     /** Frase che si sente dopo «Ancora» (FB-3): non è l'etichetta di un pulsante. */
     riproviamo: 'Ci riproviamo insieme',
@@ -259,16 +261,13 @@ export const testi = {
  * in `public/audio/ui/<chiave>.opus`. Un test verifica che siano aggiornati.
  */
 export const etichetteParlate = {
-  allenati: testi.home.allenati,
   progressi: testi.home.progressi,
-  indietro: testi.progressi.indietro,
   fine: testi.fine.fine,
   cheBella: testi.fine.titolo,
   traguardo: testi.fine.traguardo,
   pausa: testi.esercizi.pausa,
   riprendi: testi.esercizi.riprendi,
   casa: testi.esercizi.casa,
-  avanti: testi.esercizi.avanti,
   aiuto: testi.esercizi.aiuto,
   altroAiuto: testi.esercizi.altroAiuto,
   detta: testi.esercizi.detta,

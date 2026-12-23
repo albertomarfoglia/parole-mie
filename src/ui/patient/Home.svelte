@@ -47,11 +47,11 @@
     void riproduciMedia(impostazioni?.greetingAudioId);
   }
 
-  async function apri(etichetta: EtichettaParlata, percorso: Percorso): Promise<void> {
+  /** «Allenati» parte in silenzio; le altre etichette finiscono prima di cambiare schermata (E3). */
+  async function apri(percorso: Percorso, etichetta?: EtichettaParlata): Promise<void> {
     if (inPartenza) return;
     inPartenza = true;
-    // L'etichetta finisce prima di cambiare schermata, così non viene interrotta (E3).
-    if (impostazioni?.speakLabels) await diciEtichetta(etichetta);
+    if (etichetta && impostazioni?.speakLabels) await diciEtichetta(etichetta);
     vai(percorso);
   }
 
@@ -106,17 +106,13 @@
     </section>
 
     <div class="azioni">
-      <BigButton
-        etichetta={t.allenati}
-        icona={Play}
-        onclick={() => apri('allenati', { nome: 'sessione' })}
-      />
+      <BigButton etichetta={t.allenati} icona={Play} onclick={() => apri({ nome: 'sessione' })} />
       <div class="progressi">
         <BigButton
           etichetta={t.progressi}
           icona={Star}
           variante="secondario"
-          onclick={() => apri('progressi', { nome: 'progressi' })}
+          onclick={() => apri({ nome: 'progressi' }, 'progressi')}
         />
       </div>
     </div>
