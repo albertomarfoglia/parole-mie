@@ -6,6 +6,7 @@ export function impostazioniPredefinite(): Settings {
     /** Vuoto = PIN non ancora scelto: lo sceglie il caregiver al primo accesso (M1.2). */
     pinHash: '',
     patientName: '',
+    patientGender: 'f',
     dailyGoalMin: 15,
     sessionSize: 10,
     hintsEnabled: true,

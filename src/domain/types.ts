@@ -104,6 +104,8 @@ export interface WordProgress {
 export interface Settings {
   pinHash: string;
   patientName: string;
+  /** Per i testi rivolti alla paziente: «Brava!» / «Bravo!» (decisione C2). */
+  patientGender: 'f' | 'm';
   greetingAudioId?: string;
   dailyGoalMin: number;
   sessionSize: number;
@@ -117,4 +119,6 @@ export interface Settings {
   asrThreshold: number;
   /** es. "17:30" */
   reminderTime?: string;
+  /** Ultima esportazione del backup (ms), per il promemoria settimanale (§14). */
+  lastBackupAt?: number;
 }
