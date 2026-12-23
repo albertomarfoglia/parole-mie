@@ -1,20 +1,7 @@
-import { expect, test, type Page } from '@playwright/test';
-import { fileURLToPath } from 'node:url';
+import { expect, test } from '@playwright/test';
+import { digitaPin, fixture, registra } from './supporto';
 
-const FOTO = fileURLToPath(new URL('../fixtures/tazza.png', import.meta.url));
-
-async function digitaPin(page: Page, pin: string): Promise<void> {
-  for (const c of pin) await page.getByRole('button', { name: c, exact: true }).click();
-}
-
-async function registra(page: Page, nomeAscolta: string): Promise<void> {
-  await page.getByRole('button', { name: 'Registra', exact: true }).first().click();
-  const ferma = page.getByRole('button', { name: 'Ferma' });
-  await expect(ferma).toBeVisible();
-  await page.waitForTimeout(1200);
-  await ferma.click();
-  await expect(page.getByRole('button', { name: nomeAscolta })).toBeVisible();
-}
+const FOTO = fixture('tazza.png');
 
 test('la paziente che entra per sbaglio torna indietro con un tocco', async ({ page }) => {
   await page.goto('./');

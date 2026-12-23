@@ -155,8 +155,14 @@
     if (impostazioni?.speakLabels) await diciEtichetta(chiave);
   }
 
+  /** Mentre suona l'etichetta «Avanti» i tocchi si ignorano: un doppio tocco non salta parole. */
+  let inPassaggio = $state(false);
+
   async function avanti(): Promise<void> {
+    if (inPassaggio) return;
+    inPassaggio = true;
     await etichetta('avanti');
+    inPassaggio = false;
     risposta = undefined;
     indice++;
     inizioPasso = Date.now();
@@ -192,7 +198,10 @@
   });
 </script>
 
-<main class="sessione" onpointerdown={() => !inPausa && evento('interazione')}>
+<main
+  class={['sessione', { 'in-passaggio': inPassaggio }]}
+  onpointerdown={() => !inPausa && evento('interazione')}
+>
   {#if !caricata}
     <!-- caricamento: niente da mostrare -->
   {:else if passi.length === 0 || finita}
@@ -263,6 +272,10 @@
     flex-direction: column;
     gap: 28px;
     box-sizing: border-box;
+  }
+
+  .in-passaggio {
+    pointer-events: none;
   }
 
   header {
