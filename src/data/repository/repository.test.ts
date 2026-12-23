@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Attempt } from '../../domain/types';
 import { ParoleMieDB } from '../db';
 import { leggiImpostazioni, salvaImpostazioni } from './impostazioni';
-import { leggiMedia, salvaMedia } from './media';
+import { leggiMedia, mediaInUso, salvaMedia } from './media';
 import {
   SillabeNonValide,
   aggiornaParola,
@@ -145,6 +145,13 @@ describe('parole', () => {
     });
     await eliminaParola(db, w.id);
     expect(await leggiMedia(db, w.imageId)).toBeDefined();
+  });
+
+  it('considera in uso i media delle sorprese (FB-7)', async () => {
+    const m = await salvaMedia(db, 'image', new Blob(['sorpresa'], { type: 'image/webp' }));
+    expect((await mediaInUso(db)).has(m.id)).toBe(false);
+    await salvaImpostazioni(db, { surprises: [{ id: 's1', mediaId: m.id, kind: 'image' }] });
+    expect((await mediaInUso(db)).has(m.id)).toBe(true);
   });
 
   it('sostituendo la foto elimina quella vecchia', async () => {
