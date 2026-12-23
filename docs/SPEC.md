@@ -1,0 +1,441 @@
+# Parole Mie — Requisiti e piano di sviluppo
+
+Versione 1.0 · 28 novembre 2026
+
+> Questo file è la fonte della verità per lo sviluppo. Ogni requisito ha un codice (es. `NAME-2`): citalo nei commit e nelle discussioni. Se cambi idea su qualcosa, aggiorna prima questo file, poi il codice.
+
+## 1. Obiettivo e contesto
+
+Parole Mie è una web app installabile (PWA), offline e open-source, per allenare a casa il recupero delle parole in una persona con afasia cronica post-ictus. Va usata su un tablet Android in autonomia, con un caregiver che prepara i contenuti.
+
+- **Utente principale:** adulto con afasia grave in fase cronica (anni dopo l'ictus).
+- **Scopo clinico:** aumentare le ore di pratica tra una seduta di logopedia e l'altra, su parole personalmente rilevanti, e sostenere l'umore con un'esperienza di successo frequente.
+- **Scopo tecnico:** codice pubblico, solo strumenti open-source, nessun dato personale fuori dal tablet.
+- **Non è** un dispositivo medico né sostituisce il logopedista: integra la terapia, non la prescrive.
+
+## 2. Principi guida dalla letteratura
+
+Ogni scelta di prodotto discende da uno di questi principi; se un requisito li contraddice, vincono i principi.
+
+| # | Principio | Evidenza | Conseguenza per l'app |
+| --- | --- | --- | --- |
+| P1 | Conta la quantità totale di pratica | RELEASE 2022: oltre 3 mesi post-ictus i guadagni maggiori con 3–4 h/settimana e ≥50 h totali; ESO 2025: ≥20 h, ≥4 giorni/settimana | Misurare il tempo di pratica effettivo e mostrarlo come obiettivo |
+| P2 | Parole personalmente rilevanti | Big CACTUS 2019: +16,2% nel recupero di 100 parole scelte dal paziente, anche anni dopo l'ictus | Il caregiver carica foto e audio propri; nessun vocabolario generico obbligatorio |
+| P3 | Successo frequente e aiuti graduati | Pratica di denominazione con aiuti (cueing) usata in Big CACTUS e iTalkBetter | Gerarchia di aiuti: sillaba iniziale, parola scritta, parola intera |
+| P4 | Il trasferimento alla vita reale non è automatico | Big CACTUS: nessun miglioramento in conversazione; revisione 2025 sul "generalization gap" | Esercizi su più canali, frasi e dialoghi funzionali |
+| P5 | Feedback affidabile o nessun feedback | ASR generico poco accurato sul parlato afasico (NUVA 89,5% vs servizi commerciali) | Autovalutazione o conferma del caregiver di default; ASR opzionale e conservativo |
+| P6 | Umore e senso di agency | Alta prevalenza di depressione nell'afasia; co-design iReadMore (agency, design intuitivo) | Gamification gentile, mai punizioni, sessioni brevi, scelta del tema |
+| P7 | Supervisione professionale | Big CACTUS: software tarato dal logopedista | Esportazione dei progressi in formato leggibile per il logopedista |
+
+## 3. Utenti e ruoli
+
+| Ruolo | Cosa fa | Accesso |
+| --- | --- | --- |
+| Paziente | Si allena da sola: sceglie un tema, svolge gli esercizi, chiede aiuti, vede i progressi | Schermata principale, nessun PIN, nessun testo da leggere obbligatorio |
+| Caregiver | Carica foto, registra l'audio di parole e sillabe, organizza i temi, fa il backup | Area protetta da PIN a 4 cifre |
+| Logopedista | Indica parole, livello di difficoltà, aiuti ed esercizi da attivare; consulta i progressi esportati | Riceve un report (CSV o pagina stampabile) dal caregiver; non serve un account |
+
+Non ci sono account, login o server: un tablet, una paziente.
+
+## 4. Requisiti funzionali
+
+Priorità: **M** = obbligatorio per la prima versione usabile, **S** = dopo, **C** = se c'è tempo.
+
+### 4.1 Home paziente (HOME)
+
+- **HOME-1 (M)** Schermata con 2–4 grandi pulsanti a icona: "Allenati", "I miei progressi", "Il mio cammino". Nessun menu nascosto.
+- **HOME-2 (M)** Saluto con nome e una frase audio registrata dal caregiver (es. "Ciao mamma, iniziamo?").
+- **HOME-3 (M)** Indicatore visivo del traguardo giornaliero (es. 15 minuti) come anello che si riempie, più i giorni di pratica della settimana.
+- **HOME-4 (S)** Scelta del tema (Famiglia, Casa, Cibo, …) tramite schede con foto.
+
+### 4.2 Esercizio di denominazione (NAME) — è l'esercizio EX-NOM
+
+- **NAME-1 (M)** Mostra una foto a tutto schermo; la paziente prova a dire la parola ad alta voce.
+- **NAME-2 (M)** Pulsante "Aiuto" che rivela gli aiuti in ordine crescente: 1) audio della sillaba iniziale + sillaba scritta ("CA…"); 2) parola scritta; 3) audio della parola intera da ripetere.
+- **NAME-3 (M)** Autovalutazione con due pulsanti grandi e non giudicanti: "Detta!" (verde) e "Ancora" (neutro, mai rosso).
+- **NAME-4 (M)** Registrare per ogni tentativo: parola, esercizio, numero di aiuti usati, esito, durata.
+- **NAME-5 (M)** Sessione di 10 parole o tempo libero; pausa possibile in ogni momento.
+- **NAME-6 (M)** Selezione delle parole con ripetizione spaziata semplice (Leitner a 5 scatole): le parole difficili tornano più spesso.
+- **NAME-7 (S)** Difficoltà adattiva: se 3 parole di fila richiedono l'aiuto 3, il sistema propone parole più facili o passa alla modalità "Facile" (FB-2).
+
+### 4.3 Sillabe come supporto (SYL)
+
+- **SYL-1 (M)** Ogni parola ha la scomposizione in sillabe (proposta con regole di sillabazione italiana, modificabile dal caregiver).
+- **SYL-2 (S)** Esercizio "Componi" (EX-SIL): la paziente tocca le sillabe nell'ordine giusto, ascoltandole.
+- **SYL-3 (C)** Ripetizione di sillabe e frasi a ritmo (EX-RIT), da attivare solo su indicazione del logopedista.
+
+### 4.4 Frasi e dialoghi (SCR) — è l'esercizio EX-DIA
+
+- **SCR-1 (S)** Brevi dialoghi personali (2–4 battute, es. "Vorrei un caffè, per favore"), registrati dal caregiver.
+- **SCR-2 (S)** Modalità "leggi insieme": l'audio scorre evidenziando le parole; poi la paziente ripete battuta per battuta con aiuti che si riducono.
+
+### 4.5 Riconoscimento vocale (ASR) — opzionale
+
+- **ASR-1 (S)** Riconoscimento offline nel browser con Vosk (vosk-browser, modello italiano piccolo), attivabile dal caregiver.
+- **ASR-2 (S)** Grammatica ristretta: vocabolario = parola attesa + `[unk]`; esito positivo solo con confidenza sopra soglia.
+- **ASR-3 (S)** In caso di dubbio l'app non dice "sbagliato": chiede l'autovalutazione. Un falso negativo è peggiore di un falso positivo.
+- **ASR-4 (C)** Modalità "taratura": per 20 parole il caregiver conferma l'esito, l'app calcola l'accordo ASR–umano e suggerisce la soglia.
+
+### 4.6 Progressi (PROG)
+
+- **PROG-1 (M)** Minuti di pratica di oggi e della settimana; ore totali verso l'obiettivo di 50 h.
+- **PROG-2 (M)** Parole "conquistate": dette senza aiuto in 3 giorni diversi.
+- **PROG-3 (S)** Serie di giorni clemente (vedi FB-6).
+- **PROG-4 (S)** Album: ogni parola conquistata diventa una figurina colorata.
+
+### 4.7 Area caregiver (CARE)
+
+- **CARE-1 (M)** Accesso con PIN; uscita automatica dopo 5 minuti di inattività.
+- **CARE-2 (M)** Aggiungi parola: foto (fotocamera o galleria, ritaglio quadrato), parola, sillabe, tema, audio della parola e della sillaba iniziale registrati con MediaRecorder.
+- **CARE-3 (M)** Modifica, disattiva, elimina parole; gestione dei temi.
+- **CARE-4 (M)** Backup ed esportazione di tutto in un file .zip; importazione su altro dispositivo.
+- **CARE-5 (M)** Impostazioni: traguardo giornaliero, durata sessione, esercizi attivi, modalità di aiuto, suoni, ASR, frasi di complimento registrate.
+- **CARE-6 (S)** Report per il logopedista (CSV + pagina stampabile): parole, accuratezza senza aiuti per esercizio, aiuto medio e suo andamento, minuti per settimana.
+- **CARE-7 (S)** Pacchetto dimostrativo di 30 parole comuni con immagini libere, per provare l'app senza dati personali.
+
+## 5. Catalogo degli esercizi
+
+Nove esercizi di linguaggio, ciascuno legato a una terapia pubblicata e tutti alimentati dalla stessa lista di parole personali. Il livello di prova dice quanto fidarsi: **A** = trial controllato, spesso già testato come app; **B** = revisioni di studi su casi singoli o piccoli gruppi; **C** = studi pilota o prove indirette, da usare solo su indicazione del logopedista.
+
+| Codice | Esercizio | Cosa allena | Terapia di riferimento | Prova | Come funziona nell'app |
+| --- | --- | --- | --- | --- | --- |
+| EX-ASC | Ascolta e scegli | Comprensione di parole parlate | Listen-In (Fleming et al., JNNP 2021, RCT crossover, 35 pazienti cronici) | A | L'app pronuncia una parola, lei tocca la foto giusta. Livelli: 2 foto, 4 foto, distrattori che suonano simili o di significato vicino, parola dentro una frase, parola con rumore di fondo |
+| EX-NOM | Dillo tu | Recupero delle parole (denominazione) | Big CACTUS (Palmer et al., Lancet Neurol 2019, RCT 278 pazienti); iTalkBetter (Upton et al., eClinicalMedicine 2024) | A | Foto, tentativo a voce, aiuti graduati (sezione 4.2) |
+| EX-LEG | Leggi e abbina | Lettura di parole | iReadMore (Woodhead et al., Brain 2018, RCT crossover, 21 pazienti) | A | Parola scritta grande: lei tocca la foto giusta tra 2–4, poi la ascolta e la legge ad alta voce |
+| EX-DIA | Dialoghi | Frasi funzionali della vita quotidiana | Script training (Cherney et al.; RCT fattoriale con 85 pazienti, JSLHR 2026) | A | Brevi dialoghi personali: ascolto, lettura insieme, ripetizione con aiuti che si riducono (sezione 4.4) |
+| EX-SCR | Scrivi | Ortografia, e per effetto anche la denominazione a voce | Copy and Recall Treatment, CART e versione su tastiera T-CART (Beeson et al., JSLHR 2003 e 2013) | B | Copia la parola 3 volte con lettere grandi, poi la scrive a memoria e la ripete ad alta voce. Tastiera a lettere grandi, uso con una mano |
+| EX-AZI | Azioni | Verbi | Osservazione di azioni (Marangolo et al., 2010 e 2012; Bonifazi et al., 2013) | B | Breve video di un'azione girato in famiglia (bere, pettinarsi, aprire), poi prova a dire il verbo con aiuti |
+| EX-FRA | Chi fa cosa | Parole dentro una frase | Verb Network Strengthening Treatment, VNeST (Edmonds et al., 2009 e 2014) | B | Dato un verbo («cucinare»), sceglie tra foto chi lo fa e su cosa, poi dice la frase intera |
+| EX-SIL | Componi | Struttura della parola, come supporto | Pratica clinica con sillabe e anagrammi; prove dirette scarse | C | Tocca le sillabe nell'ordine giusto ascoltandole. È un aiuto ponte, non una terapia a sé |
+| EX-RIT | Ritmo e melodia | Produzione nelle afasie non fluenti gravi | Melodic Intonation Therapy (Van der Meulen et al., 2016, pilota RCT con pochi pazienti) | C | Frasi brevi cantilenate a ritmo, con un battito visivo da toccare. Solo su indicazione del logopedista |
+
+Rimane fuori, per ora, la **Semantic Feature Analysis**: funziona meglio nelle afasie fluenti lievi o moderate e si estende poco alle parole non allenate (Efstratiadou et al., JSLHR 2018). Ne entra solo un pezzo, come aiuto «a cosa serve?» dentro EX-NOM.
+
+### Requisiti comuni agli esercizi (EX)
+
+- **EX-1 (M)** Ogni esercizio legge la stessa entità `Word` e scrive `Attempt` con il campo `exercise`, per misurare ogni parola su ogni canale.
+- **EX-2 (M)** Ogni esercizio ha 3 livelli di difficoltà e un algoritmo comune che sale o scende di livello in base al successo recente (EX-3).
+- **EX-3 (M)** Obiettivo di successo per esercizio intorno al 75%: sopra l'85% su 10 tentativi si sale di livello, sotto il 60% si scende. Soglie iniziali, da tarare con il logopedista.
+- **EX-4 (S)** Il caregiver attiva o disattiva ciascun esercizio; quelli di livello C partono sempre disattivati.
+
+## 6. Stimolazione cognitiva (COG)
+
+Memoria e attenzione contano per il recupero del linguaggio. Questi esercizi però sono **stimolazione complementare, non terapia**: le prove sono più deboli di quelle sul linguaggio, e l'app non misura né diagnostica le funzioni cognitive.
+
+### Cosa dice la ricerca
+
+- **Perché servono.** Nell'afasia cronica il 37% dei pazienti aveva deficit cognitivi non linguistici; funzioni esecutive e memoria visiva a breve termine predicevano i guadagni della terapia del linguaggio e il loro mantenimento (Gilmore et al., Arch Phys Med Rehabil 2019).
+- **Memoria dopo ictus.** Migliora la memoria riferita dal paziente nel breve periodo, senza effetti su umore e autonomia (Cochrane, das Nair et al., 2016).
+- **Attenzione dopo ictus.** Nessuna prova convincente di effetti su autonomia, umore e qualità di vita (Cochrane, Loetscher et al., 2019).
+- **Allenamento al computer.** Migliora la cognizione generale; sessioni brevi e frequenti funzionano meglio di sessioni lunghe e rare (meta-analisi di 19 trial, JMIR 2025). Gli effetti variano molto da programma a programma.
+- **Memoria di lavoro nell'afasia.** Solo studi su casi singoli, con compiti di ripetizione o "n-back" su forme; il trasferimento alla vita quotidiana è poco studiato (Zakariás et al., JSLHR 2019).
+- **Attenzione dentro il linguaggio.** Secondo i pazienti, l'attenzione allenata dentro compiti di linguaggio migliorava comunicazione e attenzione più di un allenamento generico al computer (JSLHR 2019).
+
+**Principio di progetto:** niente "brain training" generico. Esercizi brevi, con materiale personale, e quando possibile dentro un compito di linguaggio.
+
+### Esercizi
+
+| Codice | Esercizio | Funzione | Prova | Come funziona |
+| --- | --- | --- | --- | --- |
+| COG-ASF | Ascolta e fermati | Attenzione selettiva e divisa, dentro il linguaggio | B | Scorre una serie di parole pronunciate; lei tocca solo quando sente un nome di famiglia. Livelli: più veloce, rumore di fondo, due regole insieme («persone e cibi») |
+| COG-SEQ | Ricorda la sequenza | Memoria visiva a breve termine | C | Si illuminano 2, poi 3, poi 4 foto personali; lei le tocca nello stesso ordine. Non verbale. Pulsante "Rivedi" senza penalità |
+| COG-NBK | Era questa? | Memoria di lavoro | C | Una foto alla volta; tocca quando è uguale alla precedente (1-back). Il 2-back solo se il successo resta alto |
+| COG-ORD | Metti in ordine | Funzioni esecutive, pianificazione | C | 3–5 foto di un'attività quotidiana (fare il caffè, apparecchiare) da mettere nella sequenza giusta toccandole (niente trascinamento); alla fine l'app racconta la sequenza a voce |
+| COG-AGE | Agenda illustrata | Compenso per la memoria (non un esercizio) | — | Impegni della giornata con foto e audio inseriti dal caregiver; promemoria gentile all'ora giusta |
+
+### Requisiti
+
+- **COG-1 (S)** Ogni esercizio COG dura 3–4 minuti, usa le stesse regole di difficoltà adattiva (EX-3) e di gratificazione (FB-1–FB-5).
+- **COG-2 (S)** Nessun punteggio cognitivo mostrato come misura delle capacità: al caregiver solo minuti svolti e livello raggiunto, con la nota che non è un test.
+- **COG-3 (S)** Le sequenze per COG-ORD si creano nell'area caregiver: foto in ordine + audio di ogni passo.
+- **COG-4 (C)** Agenda illustrata con promemoria (COG-AGE), integrata con FB-9 per non moltiplicare le notifiche.
+- **COG-5 (S)** Gli esercizi COG si attivano solo dopo il parere del logopedista o del neuropsicologo.
+- **COG-6 (S)** Colore dedicato al modulo cognitivo (viola) per distinguerlo a colpo d'occhio dagli esercizi di linguaggio.
+
+## 7. Percorso riabilitativo
+
+Il percorso ha tre livelli: la scala di ogni parola, lo schema di ogni sessione e le fasi del programma. Si avanza solo con il successo, mai perché è passato del tempo.
+
+### 7.1 La scala di ogni parola
+
+```
+                                              6 · Usala          (in una frase o in un dialogo)
+                                     5 · Scrivila                (copia e richiama, poi a memoria)
+                          4 · Dillo da sola                      (senza aiuti, in 3 giorni diversi → figurina nell'album)
+                3 · Dillo con aiuto                              (sillaba iniziale, parola scritta, modello)
+       2 · Leggi e abbina                                        (abbina la parola scritta alla foto)
+1 · Ascolta e scegli                                             (la riconosce tra 2–4 foto)
+```
+
+L'ordine va dal riconoscere al produrre, coerente con l'indicazione ESO di adattare la difficoltà. È però una scelta di progetto, non una sequenza testata in un trial: il logopedista può saltare o riordinare i gradini (es. saltare il 2 se la lettura è molto compromessa, anticipare il 5 se la scrittura è più conservata del parlato).
+
+### 7.2 Lo schema di una sessione (15–20 minuti)
+
+1. **Riscaldamento (2 min):** EX-ASC su parole già conquistate, oppure un esercizio COG a giorni alterni, per partire con un successo.
+2. **Nucleo (10 min):** EX-NOM sulle parole in scadenza secondo la ripetizione spaziata.
+3. **Secondo canale (5 min):** EX-LEG o EX-SCR sulle stesse parole del nucleo.
+4. **Chiusura (1 min):** una parola facile, riepilogo positivo, festa.
+
+Con 2 sessioni al giorno per 4–5 giorni si arriva a circa 3 ore a settimana, la soglia suggerita da ESO 2025, e a 50 ore in circa 4 mesi.
+
+### 7.3 Le fasi del programma
+
+| Fase | Esercizi attivi | Si sblocca quando (proposta da tarare) |
+| --- | --- | --- |
+| 1 · Le prime parole | EX-ASC, EX-NOM | Subito |
+| 2 · Più canali | + EX-LEG, EX-SCR, EX-SIL, COG-SEQ, COG-ORD | 20 parole conquistate, oppure decisione del logopedista |
+| 3 · Verbi e frasi | + EX-AZI, EX-FRA, COG-ASF, COG-NBK | 40 parole conquistate, oppure decisione del logopedista |
+| 4 · Dialoghi | + EX-DIA; EX-RIT se indicato | Via libera del logopedista |
+
+Una fase sbloccata non chiude le precedenti: le parole già conquistate tornano nel riscaldamento e nel ripasso.
+
+- **PATH-1 (M)** Stato di ogni parola sulla scala, visibile al caregiver.
+- **PATH-2 (M)** Generatore di sessione che segue lo schema 7.2.
+- **PATH-3 (S)** Sblocco delle fasi con conferma del caregiver e schermata «Il mio cammino» per la paziente.
+
+## 8. Gratificazione e feedback
+
+Ogni sessione deve lasciare la sensazione di avercela fatta. Le regole uniscono le prove sull'apprendimento con il bisogno di sostenere l'umore.
+
+### Cosa dice la ricerca
+
+- **La risposta giusta va sempre data.** In uno studio sulla denominazione, sbagliare senza ricevere poi la parola corretta non dava più beneficio delle parole non allenate; con il feedback miglioravano sia l'apprendimento «senza errori» sia quello «con errori» (McKissock e Ward, Neuropsychol Rehabil 2007).
+- **Senza errori o con errori dà risultati simili.** Una revisione del 2023 (JSLHR) indica un vantaggio della pratica di recupero, cioè provare a ricordare prima di ricevere l'aiuto.
+- **Aiuti crescenti e decrescenti funzionano uguale,** ma i pazienti preferivano quelli decrescenti, che danno più successi e meno fallimenti (Conroy et al., 2009).
+- **Il calo degli aiuti necessari è un buon segnale.** In un protocollo di ricerca su 30 pazienti, la riduzione del livello di aiuto già nella prima sessione era il predittore più forte della risposta alla terapia.
+- **Più feedback non vuol dire meglio.** Nello script training al computer la quantità di feedback durante l'esercizio non ha avuto effetti significativi (Cherney et al.).
+- **L'umore è a rischio.** La depressione è molto frequente nell'afasia (stima storica: circa 70%).
+
+### Regole per l'app (FB)
+
+- **FB-1 (M)** Dopo ogni tentativo, riuscito o no, l'app mostra e fa sentire la risposta giusta e la paziente può ripeterla. Mai lasciarla senza la risposta.
+- **FB-2 (M)** Due modalità di aiuto: «Prova tu» (crescente, predefinita: prima il tentativo, poi gli aiuti) e «Facile» (decrescente: prima il modello, poi gli aiuti si tolgono). L'app propone «Facile» quando una sessione scende sotto il 60% di successo, oppure su scelta del caregiver.
+- **FB-3 (M)** Feedback a tre livelli:
+  - *Piccolo*, a ogni tentativo: suono morbido e scintilla sul pulsante; anche «Ancora» riceve un «Ci riproviamo insieme».
+  - *Medio*, risposta giusta senza aiuti: coriandoli e un complimento con la voce di un familiare, scelto a caso tra 5–10 frasi registrate.
+  - *Grande*, traguardo giornaliero o parola conquistata: animazione più lunga, figurina nell'album, messaggio speciale di un familiare sbloccato.
+- **FB-4 (M)** I progressi si raccontano come sforzo e conquiste: minuti, parole conquistate, «ti servono meno aiuti della settimana scorsa». Nessuna percentuale di errore mostrata alla paziente: gli errori stanno solo nel report del caregiver.
+- **FB-5 (M)** Fine sessione sempre con una parola facile e un riepilogo positivo: «Oggi 18 minuti, 3 parole dette da sola, 1 figurina nuova».
+- **FB-6 (S)** Serie di giorni clemente: conta raggiungere 4 giorni su 7, un giorno saltato non azzera nulla.
+- **FB-7 (S)** Piccole sorprese occasionali scelte dal caregiver: una foto di famiglia nuova, una canzone preferita alla fine della settimana.
+- **FB-8 (S)** Termometro dell'umore facoltativo a fine sessione (tre faccine). Il caregiver vede l'andamento; se resta basso per più giorni, l'app suggerisce di parlarne con il medico o il logopedista. Non è uno strumento diagnostico.
+- **FB-9 (S)** Un solo promemoria al giorno, all'ora scelta, con la voce di un familiare; nessun promemoria se ha già praticato.
+
+**Vietato:** punteggi negativi, vite, timer, classifiche, colore rosso, suoni di errore, conteggio degli errori mostrato alla paziente, notifiche insistenti, progressi persi per un giorno saltato.
+
+## 9. Requisiti non funzionali
+
+### 9.1 Accessibilità per l'afasia (A11Y)
+
+- **A11Y-1** Ogni azione è rappresentata da icona + audio + al massimo 1–2 parole di testo; il testo non è mai l'unico canale.
+- **A11Y-2** Bersagli tattili ≥ 72 px (uso con la sola mano sinistra in caso di emiparesi destra); spaziatura ≥ 24 px.
+- **A11Y-3** Testo ≥ 28 px per le etichette, ≥ 48 px per la parola target; font Atkinson Hyperlegible (licenza OFL).
+- **A11Y-4** Contrasto ≥ 7:1 (WCAG AAA) per testo e icone principali.
+- **A11Y-5** Una sola azione principale per schermata; nessun gesto complesso (swipe, doppio tocco, pressione prolungata, trascinamento).
+- **A11Y-6** Nessun limite di tempo per rispondere; nessun suono o colore che segnali "errore".
+- **A11Y-7** Orientamento orizzontale prioritario, verticale supportato.
+- **A11Y-8** Uscita accidentale impossibile: il README spiega come usare il blocco app di Android.
+
+### 9.2 Offline e prestazioni (PERF)
+
+- **PERF-1** Funziona interamente offline dopo la prima installazione.
+- **PERF-2** Avvio < 2 s su tablet Android di fascia media (es. 4 GB RAM).
+- **PERF-3** Passaggio tra parole < 300 ms; immagini ridimensionate al caricamento (lato lungo 1024 px, WebP).
+- **PERF-4** Il modello ASR (~50 MB) si scarica solo se l'ASR viene attivato.
+
+### 9.3 Privacy e sicurezza (PRIV)
+
+- **PRIV-1** Nessuna chiamata di rete a runtime: niente analytics, CDN o font remoti.
+- **PRIV-2** Tutti i dati in IndexedDB sul dispositivo; richiedere `navigator.storage.persist()` per evitare cancellazioni automatiche.
+- **PRIV-3** Nessun dato personale nel repository: la cartella `content/` locale è in `.gitignore`.
+- **PRIV-4** Il PIN è una barriera d'uso, non crittografia: documentarlo onestamente.
+
+### 9.4 Qualità del codice (CODE)
+
+- **CODE-1** TypeScript in modalità strict; lint e format automatici.
+- **CODE-2** Logica di dominio (scheduling, statistiche, sillabazione, livelli) in moduli puri testabili, separati dalla UI.
+- **CODE-3** Interfaccia in italiano, con testi in un file di stringhe per poter aggiungere altre lingue.
+
+## 10. Architettura e stack
+
+Una single-page app statica, senza backend: build con Vite, distribuita su GitHub Pages, installata come PWA su Android tramite Chrome.
+
+| Livello | Scelta | Licenza | Note |
+| --- | --- | --- | --- |
+| Linguaggio | TypeScript | Apache-2.0 | strict |
+| UI | Svelte 5 + Vite | MIT | componenti semplici, bundle piccolo |
+| PWA | vite-plugin-pwa (Workbox) | MIT | precache di tutti gli asset |
+| Dati | Dexie.js su IndexedDB | Apache-2.0 | foto e audio come Blob |
+| Audio | MediaRecorder + Web Audio API | standard web | registrazione in Opus/WebM |
+| ASR (opzionale) | vosk-browser + modello `vosk-model-small-it` | Apache-2.0 | in Web Worker; libreria poco aggiornata, isolarla dietro un'interfaccia |
+| Backup | fflate (zip) | MIT | export/import |
+| Festa | canvas-confetti | ISC | animazioni di successo |
+| Font | Atkinson Hyperlegible | OFL | incluso nel bundle |
+| Icone | Lucide o Tabler Icons | ISC / MIT | grandi e lineari |
+| Immagini demo | OpenMoji | CC BY-SA 4.0 | attribuzione nel README |
+| Test | Vitest + Playwright | MIT / Apache-2.0 | unit + end-to-end |
+| CI/CD | GitHub Actions → GitHub Pages | — | alternativa: Codeberg + Forgejo Actions |
+| Licenza progetto | GPL-3.0-or-later | — | |
+
+Struttura del repository:
+
+```
+parole-mie/
+  src/
+    domain/        # logica pura: scheduler, livelli, stats, sillabazione, tipi
+    data/          # Dexie: schema, repository, backup
+    audio/         # registrazione, riproduzione, cache
+    asr/           # interfaccia Recognizer + implementazione Vosk
+    exercises/     # un modulo per esercizio (asc, nom, leg, scr, sil, azi, fra, dia, rit, cog-*)
+    ui/
+      patient/     # Home, Sessione, Progressi, Cammino, Fine sessione
+      caregiver/   # PIN, Parole, Temi, Sequenze, Impostazioni, Report, Backup
+      components/  # BigButton, PhotoCard, HintBar, ProgressRing, Celebration
+    i18n/it.ts
+  public/demo/     # pacchetto dimostrativo con immagini libere
+  tests/
+  docs/            # SPEC.md, PROMPTS.md, CHANGELOG.md, mockups/
+  CLAUDE.md
+```
+
+## 11. Modello dati
+
+Sette tabelle Dexie; i media sono Blob nella stessa base dati, così il backup è un unico file.
+
+```ts
+type ExerciseCode =
+  | 'ASC' | 'NOM' | 'LEG' | 'SCR' | 'SIL' | 'AZI' | 'FRA' | 'DIA' | 'RIT'
+  | 'COG-ASF' | 'COG-SEQ' | 'COG-NBK' | 'COG-ORD';
+
+interface Word {
+  id: string;            // uuid
+  text: string;          // "caffè"
+  syllables: string[];   // ["caf", "fè"]
+  themeId: string;
+  imageId: string;       // -> Media
+  audioWordId?: string;  // -> Media, voce del caregiver
+  audioFirstSyllableId?: string;
+  videoId?: string;      // -> Media, per EX-AZI (verbi)
+  kind: 'noun' | 'verb' | 'name';
+  active: boolean;
+  createdAt: number;
+}
+
+interface Theme { id: string; name: string; imageId?: string; order: number; }
+
+interface Media { id: string; kind: 'image' | 'audio' | 'video'; mime: string; blob: Blob; }
+
+interface Sequence {     // per COG-ORD
+  id: string; title: string;
+  steps: { imageId: string; audioId?: string; label: string }[];
+}
+
+interface Attempt {
+  id: string;
+  wordId?: string;       // assente per esercizi COG non legati a una parola
+  sessionId: string;
+  exercise: ExerciseCode;
+  level: 1 | 2 | 3;
+  hintMode: 'prova' | 'facile';
+  at: number;
+  hintsUsed: 0 | 1 | 2 | 3;
+  result: 'said' | 'again';
+  source: 'self' | 'asr' | 'caregiver';
+  asrConfidence?: number;
+  durationMs: number;
+}
+
+interface Session {
+  id: string; startedAt: number; endedAt?: number; activeMs: number;
+  exercises: ExerciseCode[]; mood?: 1 | 2 | 3;
+}
+
+interface WordProgress {  // derivato, ricalcolabile dagli Attempt
+  wordId: string;
+  box: 1 | 2 | 3 | 4 | 5; // Leitner
+  dueAt: number;
+  daysSaidUnaided: string[]; // date ISO, "conquistata" a 3
+  ladderStep: 1 | 2 | 3 | 4 | 5 | 6;
+}
+
+interface Settings {
+  pinHash: string; patientName: string; greetingAudioId?: string;
+  dailyGoalMin: number; sessionSize: number;
+  hintsEnabled: boolean; defaultHintMode: 'prova' | 'facile';
+  enabledExercises: ExerciseCode[]; phase: 1 | 2 | 3 | 4;
+  praiseAudioIds: string[]; soundsOn: boolean;
+  asrEnabled: boolean; asrThreshold: number;
+  reminderTime?: string; // "17:30"
+}
+```
+
+- Il tempo di pratica (`activeMs`) esclude le pause oltre 60 s senza interazione.
+- Lo schema è versionato con le migrazioni di Dexie; il backup include `schemaVersion`.
+
+## 12. Piano di sviluppo
+
+Cinque milestone in sequenza; si passa alla successiva solo dopo la verifica.
+
+| Milestone | Contenuto | Requisiti | Verifica per passare oltre |
+| --- | --- | --- | --- |
+| **M0 · Scheletro** | Vite + Svelte + PWA, schema Dexie, componenti base, font, CI e pubblicazione su GitHub Pages | PERF-1, PRIV-1–3, CODE-1–3 | Si installa sul tablet Android e si apre in modalità aereo |
+| **M1 · Prima versione usabile** | Area caregiver, Ascolta e scegli, Dillo tu con aiuti, ripetizione spaziata, feedback e festa, fine sessione | EX-ASC, EX-NOM, EX-1–3, FB-1–5, PATH-1–2, HOME-1–3, NAME-1–6, SYL-1, PROG-1–2, CARE-1–5, A11Y | Una settimana di prova con la paziente, poi revisione con il logopedista |
+| **M2 · Più canali e gioco** | Leggi e abbina, Scrivi, Componi, Ricorda la sequenza, Metti in ordine, album, cammino, umore, report | EX-LEG, EX-SCR, EX-SIL, COG-SEQ, COG-ORD, COG-1–3, COG-5–6, PATH-3, FB-6–9, PROG-3–4, CARE-6–7, HOME-4, NAME-7 | La paziente si allena almeno 4 giorni su 7 di sua iniziativa |
+| **M3 · Verbi, frasi e dialoghi** | Azioni da video di famiglia, Chi fa cosa, dialoghi personali, Ascolta e fermati, Era questa?, agenda | EX-AZI, EX-FRA, EX-DIA, SCR-1–2, COG-ASF, COG-NBK, COG-4 | Il logopedista approva gli script scelti |
+| **M4 · Riconoscimento vocale (facoltativo)** | Vosk offline in Web Worker, grammatica ristretta, taratura con il caregiver; ritmo e melodia se indicato | ASR-1–4, PERF-4, EX-RIT, SYL-3 | — |
+
+La milestone 1 è il minimo che serve alla paziente per iniziare. Tutto il resto si decide dopo averla vista usare l'app per una settimana.
+
+## 13. Criteri di accettazione e test
+
+- [ ] Dopo l'installazione, con il tablet in modalità aereo, tutte le funzioni M funzionano.
+- [ ] Il caregiver aggiunge una parola completa (foto, sillabe, 2 audio) in meno di 90 secondi.
+- [ ] La paziente completa una sessione senza aiuto esterno dopo una prova guidata (osservazione diretta).
+- [ ] Nessuna schermata paziente richiede di leggere più di 2 parole per proseguire.
+- [ ] Tutti i bersagli tattili misurano ≥ 72 px (test Playwright sulle dimensioni).
+- [ ] Nessun elemento rosso e nessun suono di errore nelle schermate paziente (test automatico sui colori del tema).
+- [ ] Lighthouse: PWA installabile, Accessibility ≥ 95, nessuna richiesta di rete a runtime.
+- [ ] Export seguito da import su un browser pulito ripristina parole, media e progressi identici.
+- [ ] Unit test per: scheduler Leitner, livelli adattivi (EX-3), calcolo minuti attivi, "parola conquistata", gradino sulla scala, generatore di sessione, sillabazione italiana (≥ 50 casi tra cui gl, gn, sc, doppie, dittonghi, iati).
+- [ ] Test end-to-end: flusso caregiver (aggiungi parola) e flusso paziente (sessione completa con aiuti e fine sessione).
+- [ ] Prova d'uso di una settimana con la paziente; annotare dove si blocca e rivedere con il logopedista.
+
+## 14. Fuori ambito, rischi e avvertenze
+
+**Fuori ambito:** diagnosi, test standardizzati, account e cloud, condivisione in tempo reale col logopedista, comunicazione aumentativa (CAA), app per più pazienti, stimolazione cerebrale, terapie di gruppo.
+
+| Rischio | Impatto | Mitigazione |
+| --- | --- | --- |
+| Esercizi non adatti al profilo clinico (es. aprassia non riconosciuta) | Frustrazione, tempo sprecato | Validare parole, aiuti ed esercizi attivi col logopedista prima dell'uso |
+| Frustrazione o calo dell'umore | Abbandono | Gratificazione (sez. 8), sessioni brevi, caregiver presente nelle prime settimane |
+| ASR che sbaglia | Feedback falso, sfiducia | ASR spento di default, soglia conservativa, mai "sbagliato" automatico |
+| Perdita dei dati per pulizia del browser | Progressi persi | `storage.persist()`, promemoria di backup settimanale nell'area caregiver |
+| vosk-browser non più mantenuto | ASR inutilizzabile in futuro | Interfaccia `Recognizer` sostituibile (es. Whisper via transformers.js) |
+| Dati sanitari pubblicati per errore | Violazione della privacy | `.gitignore`, pacchetto demo separato, controllo pre-commit sui file in `content/` |
+
+**Avvertenza:** progetto personale e sperimentale, non è un dispositivo medico, non sostituisce la logopedia; va usato con la supervisione di un professionista.
+
+## 15. Bibliografia essenziale
+
+- Brady MC et al. (2025). European Stroke Organisation (ESO) guideline on aphasia rehabilitation. *European Stroke Journal*.
+- Brady MC et al. (2016). Speech and language therapy for aphasia following stroke. *Cochrane Database Syst Rev*, CD000425.
+- RELEASE Collaborators (2022). Dosage, intensity, and frequency of language therapy for aphasia. *Stroke*, 53:956–967.
+- Breitenstein C et al. (2017). Intensive speech and language therapy in chronic aphasia after stroke (FCET2EC). *Lancet*, 389:1528–1538.
+- Palmer R et al. (2019). Self-managed computerised speech and language therapy for chronic aphasia (Big CACTUS). *Lancet Neurology*, 18(9):821–833.
+- Upton E et al. (2024). Efficacy of a gamified digital therapy for speech production in chronic aphasia (iTalkBetter). *eClinicalMedicine*, 70:102483.
+- Fleming V et al. (2021). Efficacy of spoken word comprehension therapy in chronic aphasia (Listen-In). *J Neurol Neurosurg Psychiatry*, 92(4):418–424.
+- Woodhead ZVJ et al. (2018). Randomized trial of iReadMore word reading training in central alexia. *Brain*, 141(7):2127–2141.
+- Cherney LR et al. (2008). Computerized script training for aphasia. *Am J Speech Lang Pathol*; RCT fattoriale su dose e generalizzazione, *JSLHR* 2026.
+- Beeson PM et al. (2003). Writing treatment for severe aphasia: who benefits? *JSLHR*, 46:1038–1060; Beeson PM et al. (2013). Writing treatment for aphasia: a texting approach. *JSLHR*, 56(3):945–955.
+- Marangolo P et al. (2010, 2012). Action observation and verb retrieval in aphasia. *Neuropsychologia*; *PLoS ONE*.
+- Edmonds LA et al. (2009). Verb Network Strengthening Treatment (VNeST). *Aphasiology*, 23(3):402–424.
+- Van der Meulen I et al. (2016). Melodic Intonation Therapy in chronic aphasia: pilot RCT. *Front Hum Neurosci*, 10:533.
+- Efstratiadou EA et al. (2018). A systematic review of semantic feature analysis therapy studies for aphasia. *JSLHR*, 61(5):1261–1278.
+- McKissock S, Ward J (2007). Do errors matter? Errorless and errorful learning in anomic picture naming. *Neuropsychol Rehabil*, 17(3):355–373.
+- Conroy P, Sage K, Lambon Ralph MA (2009). The effects of decreasing and increasing cue therapy. *Aphasiology*, 23(6):707–730.
+- Barbera DS et al. (2021). NUVA: a naming utterance verifier for aphasia treatment. *Computer Speech & Language*.
+- Gilmore N et al. (2019). Non-linguistic cognitive factors predict treatment-induced recovery in chronic post-stroke aphasia. *Arch Phys Med Rehabil*, 100(7):1251–1258.
+- das Nair R et al. (2016). Cognitive rehabilitation for memory deficits after stroke. *Cochrane Database Syst Rev*, CD002293.
+- Loetscher T et al. (2019). Cognitive rehabilitation for attention deficits following stroke. *Cochrane Database Syst Rev*, CD002842.
+- Gao M et al. (2025). Effectiveness of computerized cognitive training in post-stroke cognitive impairment. *J Med Internet Res*, 27:e73140.
+- Zakariás L et al. (2019). The methodological quality of short-term/working memory treatments in post-stroke aphasia. *JSLHR*, 62(6):1979–2001.
