@@ -59,6 +59,11 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
   - Report per il logopedista: righe per parola, per settimana e per esercizio cognitivo, andamento degli aiuti, esportazione CSV (CARE-6, COG-2).
   - Nuove impostazioni `cogApproved`, `moodEnabled`, `themeChoice` e `surprises`, senza migrazione della base dati; i media delle sorprese non vengono eliminati (FB-7, HOME-4).
   - SPEC aggiornata con le decisioni H1–H10.
+- **M2.2 · Leggi e abbina e Componi**
+  - «Leggi e abbina»: la parola scritta grande (da 72 a 48 px secondo la lunghezza, sempre su una riga) e 2–4 foto; la parola si sente solo dopo la scelta, con l'invito «Leggila!» e senza autovalutazione; l'esito è la scelta (EX-LEG, decisione H10).
+  - «Componi»: foto, caselle vuote e tessere delle sillabe in disordine; una tessera sbagliata non si muove e quella giusta si illumina in arancio, e conta come aiuto; a parola composta si sente la parola intera. Si sente anche la sillaba iniziale, l'unica registrata (EX-SIL, SYL-2, decisione H3).
+  - Nella sessione arrivano nel secondo canale, dopo «Dillo tu»; nell'area caregiver si attivano tra gli esercizi (§7.2, H4).
+  - Test dei componenti e test end-to-end del secondo canale, in orizzontale e in verticale, con bersagli ≥ 72 px e nessun rosso.
 
 ### Modificato
 - SPEC A11Y-4: contrasto ≥ 4,5:1 per il testo grande e ≥ 3:1 per le icone, con le tonalità derivate del tema (decisione D1).

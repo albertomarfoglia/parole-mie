@@ -69,6 +69,11 @@ export const testi = {
     ancora: 'Ancora',
     ascolta: 'Ascolta',
     avanti: 'Avanti',
+    /** Invito dopo la scelta in «Leggi e abbina» (EX-LEG): non è un pulsante. */
+    leggila: 'Leggila!',
+    /** Solo per gli screen reader (EX-SIL). */
+    parolaDaComporre: 'Parola da comporre',
+    sillaba: 'Sillaba {s}',
     /** Schermata breve e silenziosa prima della prima parola, senza numeri né conto alla rovescia. */
     iniziamo: 'Iniziamo!',
     si: 'Sì!',
@@ -212,7 +217,12 @@ export const testi = {
       traguardo: 'Traguardo giornaliero, in minuti',
       parolePerSessione: 'Parole per sessione',
       esercizi: 'Esercizi attivi',
-      nomiEsercizi: { ASC: 'Ascolta e scegli', NOM: 'Dillo tu' },
+      nomiEsercizi: {
+        ASC: 'Ascolta e scegli',
+        NOM: 'Dillo tu',
+        LEG: 'Leggi e abbina',
+        SIL: 'Componi',
+      },
       modoAiuto: 'Aiuti',
       modi: {
         prova: 'Prova tu: prima il tentativo, poi gli aiuti',

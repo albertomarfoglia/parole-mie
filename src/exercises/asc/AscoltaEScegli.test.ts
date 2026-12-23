@@ -90,3 +90,33 @@ describe('AscoltaEScegli (EX-ASC)', () => {
     expect(onesito).toHaveBeenCalledOnce();
   });
 });
+
+describe('AscoltaEScegli in modo «leggi» (EX-LEG)', () => {
+  const props = (onesito = vi.fn()) => ({
+    target: caffe,
+    scelte: [pane, caffe],
+    contesto,
+    onesito,
+    onavanti: vi.fn(),
+    modo: 'leggi' as const,
+  });
+
+  it('mostra la parola scritta e non la pronuncia prima della scelta', () => {
+    render(AscoltaEScegli, { props: props() });
+    expect(screen.getByText('caffè')).toBeInTheDocument();
+    expect(voci.riproduciMedia).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'Ascolta' })).toBeNull();
+  });
+
+  it('dopo la scelta si sente la parola e c’è l’invito a leggerla, senza «Detta!» (H10)', async () => {
+    const onesito = vi.fn();
+    render(AscoltaEScegli, { props: props(onesito) });
+    await fireEvent.click(screen.getByRole('button', { name: 'Foto 1' }));
+    expect(onesito).toHaveBeenCalledWith(false);
+    expect(voci.riproduciMedia).toHaveBeenCalledWith('audio-caffe');
+    expect(screen.getByText('Leggila!')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ascolta' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Detta!' })).toBeNull();
+    expect(document.body).not.toHaveTextContent(/errore|sbagliat|no!/i);
+  });
+});

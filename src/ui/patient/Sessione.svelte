@@ -1,6 +1,7 @@
 <!--
   Sessione di allenamento (PATH-2, §7.2): riscaldamento con «Ascolta e scegli», nucleo di
-  «Dillo tu» sulle parole in scadenza, chiusura con una parola facile (FB-5, decisione F1),
+  «Dillo tu» sulle parole in scadenza, secondo canale con «Leggi e abbina» o «Componi»
+  (decisione H4), chiusura con una parola facile (FB-5, decisione F1),
   poi la fine sessione (FB-4). Registra sessione, tempo attivo (§11) e tentativi (NAME-4).
 -->
 <script lang="ts">
@@ -19,6 +20,7 @@
   } from '../../data/repository/sessioni';
   import { livelloEsercizio, registraTentativo } from '../../data/repository/tentativi';
   import type { EsitoDilloTu } from '../../domain/esercizi/dilloTu';
+  import type { EsitoEsercizio } from '../../domain/esercizi/esito';
   import { livelloFeedback, passaAFacile, type LivelloFeedback } from '../../domain/feedback';
   import type { Livello } from '../../domain/livelli';
   import { riepilogoSessione, type Riepilogo } from '../../domain/riepilogo';
@@ -51,6 +53,7 @@
   import AscoltaEScegli from '../../exercises/asc/AscoltaEScegli.svelte';
   import DilloTu from '../../exercises/nom/DilloTu.svelte';
   import RispostaGiusta from '../../exercises/nom/RispostaGiusta.svelte';
+  import Componi from '../../exercises/sil/Componi.svelte';
   import { testi } from '../../i18n/it';
   import BigButton from '../components/BigButton.svelte';
   import PuntiniAvanzamento from '../components/PuntiniAvanzamento.svelte';
@@ -61,8 +64,8 @@
 
   const t = testi.esercizi;
   const db = getDb();
-  /** Esercizi che hanno già la loro schermata; gli altri arrivano in M2.2–M2.4 e si saltano. */
-  const CON_SCHERMATA: ReadonlySet<ExerciseCode> = new Set(['ASC', 'NOM']);
+  /** Esercizi che hanno già la loro schermata; gli altri arrivano in M2.3–M2.4 e si saltano. */
+  const CON_SCHERMATA: ReadonlySet<ExerciseCode> = new Set(['ASC', 'NOM', 'LEG', 'SIL']);
   const conSchermata = (p: PassoSessione<Word>): boolean => CON_SCHERMATA.has(p.esercizio);
   /**
    * Breve attesa silenziosa dopo «Allenati», prima che la prima parola parta da sola: il tempo
@@ -201,10 +204,17 @@
     }
   }
 
-  function esitoAsc(giusta: boolean): void {
+  /** «Ascolta e scegli» e «Leggi e abbina»: l'esito è la scelta (H10). */
+  function esitoScelta(giusta: boolean): void {
     const p = passo;
-    if (p?.esercizio !== 'ASC') return;
+    if (p?.esercizio !== 'ASC' && p?.esercizio !== 'LEG') return;
     void registra(p, { result: giusta ? 'said' : 'again', hintsUsed: 0 });
+  }
+
+  function esitoSil(esito: EsitoEsercizio): void {
+    const p = passo;
+    if (p?.esercizio !== 'SIL') return;
+    void registra(p, esito);
   }
 
   async function concludi(): Promise<void> {
@@ -318,12 +328,20 @@
     </header>
 
     {#key indice}
-      {#if passo.esercizio === 'ASC'}
+      {#if passo.esercizio === 'ASC' || passo.esercizio === 'LEG'}
         <AscoltaEScegli
           target={passo.parola}
           scelte={passo.scelte}
           contesto={impostazioni}
-          onesito={esitoAsc}
+          modo={passo.esercizio === 'LEG' ? 'leggi' : 'ascolta'}
+          onesito={esitoScelta}
+          onavanti={avanti}
+        />
+      {:else if passo.esercizio === 'SIL'}
+        <Componi
+          parola={passo.parola}
+          contesto={impostazioni}
+          onesito={esitoSil}
           onavanti={avanti}
         />
       {:else if passo.esercizio === 'NOM' && risposta}

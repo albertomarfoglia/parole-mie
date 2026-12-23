@@ -13,7 +13,7 @@
   const t = testi.caregiver.impostazioni;
   const db = getDb();
   /** Esercizi disponibili in questa versione (fase 1). */
-  const ESERCIZI = ['ASC', 'NOM'] as const satisfies readonly ExerciseCode[];
+  const ESERCIZI = ['ASC', 'NOM', 'LEG', 'SIL'] as const satisfies readonly ExerciseCode[];
   const MASSIMO_COMPLIMENTI = 10;
 
   let s = $state<Settings | undefined>(undefined);

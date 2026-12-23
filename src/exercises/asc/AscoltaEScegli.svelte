@@ -2,10 +2,15 @@
   «Ascolta e scegli» (EX-ASC, mockup 06): l'app pronuncia la parola con la voce del caregiver,
   la paziente tocca la foto. Con la foto giusta: festa (FB-3). Con un'altra foto non succede
   niente di negativo: si illumina quella giusta e si risente la parola (FB-1, decisione E5).
+
+  Con `modo="leggi"` è «Leggi e abbina» (EX-LEG): al posto dell'audio c'è la parola scritta
+  grande, che non si sente finché non sceglie. Dopo la scelta si sente la parola e c'è l'invito
+  a leggerla ad alta voce, senza autovalutazione: l'esito è la scelta (decisione H10).
 -->
 <script lang="ts">
   import ArrowRight from '@lucide/svelte/icons/arrow-right';
   import Check from '@lucide/svelte/icons/check';
+  import Speech from '@lucide/svelte/icons/speech';
   import Volume2 from '@lucide/svelte/icons/volume-2';
   import { onMount } from 'svelte';
   import { fermaRiproduzione } from '../../audio/riproduttore';
@@ -23,9 +28,14 @@
     contesto: ContestoFesta;
     onesito: (giusta: boolean) => void;
     onavanti: () => void;
+    /** «ascolta» = EX-ASC, «leggi» = EX-LEG. */
+    modo?: 'ascolta' | 'leggi';
   }
 
-  let { target, scelte, contesto, onesito, onavanti }: Props = $props();
+  let { target, scelte, contesto, onesito, onavanti, modo = 'ascolta' }: Props = $props();
+  const leggi = $derived(modo === 'leggi');
+  /** Le parole lunghe («spazzolino») devono stare su una riga: mai meno di 48 px (A11Y-3). */
+  const misuraScritta = $derived(target.text.length <= 6 ? 72 : target.text.length <= 8 ? 60 : 48);
   const t = testi.esercizi;
   let scelta = $state<string | undefined>(undefined);
   const giusta = $derived(scelta === target.id);
@@ -55,7 +65,8 @@
   }
 
   onMount(() => {
-    ascolta();
+    // In «Leggi e abbina» la parola si sente solo dopo la scelta: prima va letta.
+    if (modo === 'ascolta') ascolta();
     return () => {
       chiuso = true;
     };
@@ -64,10 +75,20 @@
 
 <div class="ascolta-e-scegli">
   <div class="lato">
-    <button type="button" class="ascolto" onclick={ascolta}>
-      <span class="cerchio" aria-hidden="true"><Volume2 size={84} strokeWidth={2.5} /></span>
-      <span class="etichetta">{t.ascolta}</span>
-    </button>
+    {#if leggi}
+      <div class="scritta">
+        <p class="parola" lang="it" style:font-size="{misuraScritta}px">{target.text}</p>
+        {#if scelta}
+          <p class="invito"><Speech size={40} aria-hidden="true" />{t.leggila}</p>
+        {/if}
+      </div>
+    {/if}
+    {#if !leggi || scelta}
+      <button type="button" class={['ascolto', { piccolo: leggi }]} onclick={ascolta}>
+        <span class="cerchio" aria-hidden="true"><Volume2 size={84} strokeWidth={2.5} /></span>
+        <span class="etichetta">{t.ascolta}</span>
+      </button>
+    {/if}
     {#if scelta}
       <div class="avanti">
         <BigButton etichetta={t.avanti} icona={ArrowRight} onclick={avanti} />
@@ -97,7 +118,9 @@
     <ImmagineMedia sorgente={s.imageId} alt="" />
     {#if scelta && s.id === target.id}
       <span class="spunta" aria-hidden="true"><Check size={40} strokeWidth={3.5} /></span>
-      <span class="nome" lang="it">{giusta ? `${t.si} ${s.text}` : s.text}</span>
+      {#if !leggi || giusta}
+        <span class="nome" lang="it">{giusta ? `${t.si} ${s.text}` : s.text}</span>
+      {/if}
     {/if}
   </button>
 {/snippet}
@@ -146,6 +169,48 @@
   .etichetta {
     font-size: var(--misura-testo-etichetta);
     font-weight: 700;
+  }
+
+  .scritta {
+    flex: 1;
+    min-height: 0;
+    border-radius: var(--misura-raggio);
+    background: var(--colore-superficie);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .parola {
+    margin: 0;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .invito {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: var(--misura-testo-etichetta);
+    font-weight: 700;
+    color: var(--colore-primario-inchiostro);
+  }
+
+  .ascolto.piccolo {
+    flex: 0 0 auto;
+    min-height: 0;
+    flex-direction: row;
+    padding: 12px;
+  }
+
+  .ascolto.piccolo .cerchio {
+    width: 88px;
+    height: 88px;
   }
 
   .avanti :global(.big-button) {
@@ -242,10 +307,16 @@
 
     .lato {
       flex-direction: row;
+      flex-wrap: wrap;
     }
 
     .lato > * {
       flex: 1;
+    }
+
+    /* In verticale la parola scritta occupa tutta la riga, sopra «Ascolta» e «Avanti». */
+    .lato > .scritta {
+      flex-basis: 100%;
     }
 
     /* Due foto una sopra l'altra: affiancate verrebbero strette e alte. */
