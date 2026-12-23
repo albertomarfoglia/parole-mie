@@ -32,6 +32,15 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
   - Impostazioni: nome, «Brava!»/«Bravo!» (C2), saluto registrato, traguardo, parole per sessione, esercizi attivi, modalità di aiuto, aiuti, suoni, 5–10 complimenti registrati, cambio PIN (CARE-5, HOME-2, FB-3).
   - Backup in un file `.zip` con fflate (dati, foto e audio); l'importazione verifica il file e sostituisce tutto dopo una conferma (C3); promemoria se l'ultimo backup ha più di 7 giorni o non è mai stato fatto; spazio usato (CARE-4).
   - Test: PIN, ritaglio, percorsi, inattività, forma d'onda, editor delle sillabe, tastierino, giro completo del backup con byte identici; e2e «aggiungi parola» con fotocamera e microfono finti, in orizzontale e in verticale (§13).
+- **M1.3 · Ascolta e scegli + Dillo tu**
+  - «Dillo tu» (EX-NOM): foto a tutto schermo, aiuti graduati sillaba → parola scritta → modello con la voce del caregiver, «Detta!» come unica azione principale e «Ancora» neutro (NAME-1–3, A11Y-5).
+  - Modalità «Facile» con aiuti decrescenti, e passaggio automatico a «Facile» dopo 5 tentativi sotto il 60% (FB-2, decisioni E1, E6).
+  - Risposta giusta dopo ogni tentativo, con parola grande, sillabe e audio; «Ci riproviamo insieme» dopo «Ancora» (FB-1, E5).
+  - Feedback a tre livelli: suono morbido sintetizzato con Web Audio, coriandoli con canvas-confetti (senza animazioni se il tablet chiede meno movimento), complimento di famiglia a caso senza ripetizioni, «Conquistata!» per una parola appena conquistata (FB-3, E4).
+  - «Ascolta e scegli» (EX-ASC): la parola con la voce del caregiver, 2 o 4 foto, distrattori simili al livello 3; nessun segnale negativo (EX-2, E2, E5).
+  - Etichette parlate generate con Piper (voce Paola lenta), incluse nell'app e nella cache offline, con un test che segnala i file non aggiornati; impostazione «Leggi i pulsanti» (A11Y-1, E3).
+  - Pausa in ogni momento e sessione provvisoria da «Allenati»: 2 parole di riscaldamento, poi le parole in scadenza; registra tentativi, sessione e tempo attivo. In M1.4 la sostituisce il generatore di sessione (NAME-4, NAME-5).
+  - Test: stati di «Dillo tu», distrattori, feedback, componenti degli esercizi; e2e della sessione con controllo di bersagli ≥ 72 px e assenza di rosso, in orizzontale e verticale.
 - Verifica di M0: installazione e apertura in modalità aereo riuscite sul tablet Android.
 
 ### Modificato

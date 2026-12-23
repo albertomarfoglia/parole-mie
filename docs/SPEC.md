@@ -114,7 +114,7 @@ Rimane fuori, per ora, la **Semantic Feature Analysis**: funziona meglio nelle a
 ### Requisiti comuni agli esercizi (EX)
 
 - **EX-1 (M)** Ogni esercizio legge la stessa entità `Word` e scrive `Attempt` con il campo `exercise`, per misurare ogni parola su ogni canale.
-- **EX-2 (M)** Ogni esercizio ha 3 livelli di difficoltà e un algoritmo comune che sale o scende di livello in base al successo recente (EX-3).
+- **EX-2 (M)** Ogni esercizio ha 3 livelli di difficoltà e un algoritmo comune che sale o scende di livello in base al successo recente (EX-3). EX-ASC: 1 = 2 foto, 2 = 4 foto, 3 = 4 foto con distrattori simili (stessa sillaba iniziale, poi stesso tema); «parola in una frase» e «rumore di fondo» del catalogo restano per dopo. EX-NOM: il livello decide la lunghezza delle parole (1 = fino a 2 sillabe, 2 = fino a 3, 3 = tutte).
 - **EX-3 (M)** Obiettivo di successo per esercizio intorno al 75%: sopra l'85% su 10 tentativi si sale di livello, sotto il 60% si scende. Soglie iniziali, da tarare con il logopedista. Successo = detta, o scelta giusta, senza aiuti. Si guardano gli ultimi 10 tentativi al livello attuale; dopo un cambio di livello il conteggio riparte. Il livello si ricalcola dai tentativi, non si salva.
 - **EX-4 (S)** Il caregiver attiva o disattiva ciascun esercizio; quelli di livello C partono sempre disattivati.
 
@@ -208,11 +208,11 @@ Ogni sessione deve lasciare la sensazione di avercela fatta. Le regole uniscono 
 
 ### Regole per l'app (FB)
 
-- **FB-1 (M)** Dopo ogni tentativo, riuscito o no, l'app mostra e fa sentire la risposta giusta e la paziente può ripeterla. Mai lasciarla senza la risposta.
-- **FB-2 (M)** Due modalità di aiuto: «Prova tu» (crescente, predefinita: prima il tentativo, poi gli aiuti) e «Facile» (decrescente: prima il modello, poi gli aiuti si tolgono). L'app propone «Facile» quando una sessione scende sotto il 60% di successo, oppure su scelta del caregiver.
+- **FB-1 (M)** Dopo ogni tentativo, riuscito o no, l'app mostra e fa sentire la risposta giusta e la paziente può ripeterla. Mai lasciarla senza la risposta. In EX-NOM «Ancora» mostra la parola scritta, la fa sentire e dice «Ci riproviamo insieme»; la parola non si ripete subito nella stessa sessione. In EX-ASC, se tocca un'altra foto, non c'è nessun segnale negativo: la foto giusta si illumina e la parola si risente. Un solo tentativo per parola.
+- **FB-2 (M)** Due modalità di aiuto: «Prova tu» (crescente, predefinita: prima il tentativo, poi gli aiuti) e «Facile» (decrescente: prima il modello, poi gli aiuti si tolgono). L'app propone «Facile» quando una sessione scende sotto il 60% di successo, oppure su scelta del caregiver. In pratica: dopo almeno 5 tentativi di EX-NOM in «Prova tu» con meno del 60% di successi senza aiuti, la sessione continua da sola in «Facile», senza chiedere niente alla paziente. In «Facile», per ogni parola: si parte dal modello (parola scritta e audio); dopo un «Detta!» resta la sola sillaba iniziale, dopo un altro la sola foto. «Ancora» chiude la parola; il tentativo registra l'aiuto più debole con cui la parola è stata detta (0 se con la sola foto).
 - **FB-3 (M)** Feedback a tre livelli:
   - *Piccolo*, a ogni tentativo: suono morbido e scintilla sul pulsante; anche «Ancora» riceve un «Ci riproviamo insieme».
-  - *Medio*, risposta giusta senza aiuti: coriandoli e un complimento con la voce di un familiare, scelto a caso tra 5–10 frasi registrate.
+  - *Medio*, risposta giusta senza aiuti: coriandoli e un complimento con la voce di un familiare, scelto a caso tra 5–10 frasi registrate, mai lo stesso due volte di fila. Finché non ci sono complimenti registrati si usa «Brava!»/«Bravo!» con la voce sintetica delle etichette (A11Y-1).
   - *Grande*, traguardo giornaliero o parola conquistata: animazione più lunga, figurina nell'album, messaggio speciale di un familiare sbloccato.
 - **FB-4 (M)** I progressi si raccontano come sforzo e conquiste: minuti, parole conquistate, «ti servono meno aiuti della settimana scorsa». Nessuna percentuale di errore mostrata alla paziente: gli errori stanno solo nel report del caregiver.
 - **FB-5 (M)** Fine sessione sempre con una parola facile e un riepilogo positivo: «Oggi 18 minuti, 3 parole dette da sola, 1 figurina nuova».
@@ -227,11 +227,11 @@ Ogni sessione deve lasciare la sensazione di avercela fatta. Le regole uniscono 
 
 ### 9.1 Accessibilità per l'afasia (A11Y)
 
-- **A11Y-1** Ogni azione è rappresentata da icona + audio + al massimo 1–2 parole di testo; il testo non è mai l'unico canale.
+- **A11Y-1** Ogni azione è rappresentata da icona + audio + al massimo 1–2 parole di testo; il testo non è mai l'unico canale. Le etichette parlate sono file audio generati in fase di sviluppo con una sintesi vocale open-source (Piper, voce `it_IT-paola-medium` lenta) e inclusi nell'app: sul tablet non c'è sintesi vocale. L'etichetta suona al tocco solo sui pulsanti il cui risultato non ha già un suono proprio (Allenati, Pausa, Riprendi, Casa, Avanti); «Detta!», «Ancora», «Aiuto» e «Ascolta» si fanno sentire con il loro risultato. Il caregiver può spegnerle («Leggi i pulsanti»).
 - **A11Y-2** Bersagli tattili ≥ 72 px (uso con la sola mano sinistra in caso di emiparesi destra); spaziatura ≥ 24 px.
 - **A11Y-3** Testo ≥ 28 px per le etichette, ≥ 48 px per la parola target; font Atkinson Hyperlegible (licenza OFL).
 - **A11Y-4** Contrasto WCAG AAA per testo grande: ≥ 4,5:1 per tutto il testo (le etichette sono ≥ 28 px, quindi "testo grande"), ≥ 3:1 per le icone principali. Sull'arancio solo testo scuro; per il testo bianco su blu si usa una tonalità più scura (`#356BAD`); per le icone arancio su bianco `#B86E12`. Verificato da un test automatico sui colori del tema.
-- **A11Y-5** Una sola azione principale per schermata; nessun gesto complesso (swipe, doppio tocco, pressione prolungata, trascinamento).
+- **A11Y-5** Una sola azione principale per schermata; nessun gesto complesso (swipe, doppio tocco, pressione prolungata, trascinamento). L'azione principale è l'unica a colore pieno; le altre hanno solo il bordo (es. in EX-NOM «Detta!» è piena, «Aiuto» e «Ancora» no).
 - **A11Y-6** Nessun limite di tempo per rispondere; nessun suono o colore che segnali "errore".
 - **A11Y-7** Orientamento orizzontale prioritario, verticale supportato.
 - **A11Y-8** Uscita accidentale impossibile: il README spiega come usare il blocco app di Android.
@@ -364,7 +364,7 @@ interface Settings {
   dailyGoalMin: number; sessionSize: number;
   hintsEnabled: boolean; defaultHintMode: 'prova' | 'facile';
   enabledExercises: ExerciseCode[]; phase: 1 | 2 | 3 | 4;
-  praiseAudioIds: string[]; soundsOn: boolean;
+  praiseAudioIds: string[]; soundsOn: boolean; speakLabels: boolean;
   asrEnabled: boolean; asrThreshold: number;
   reminderTime?: string; // "17:30"
 }

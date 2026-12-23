@@ -43,6 +43,17 @@ npm run test       # test unitari (Vitest)
 npm run test:e2e   # test end-to-end sulla build (Playwright)
 npm run build      # build di produzione
 npm run icons      # rigenera le icone PNG da public/favicon.svg
+npm run audio:etichette   # rigenera le etichette parlate (vedi sotto)
+```
+
+### Etichette parlate
+
+Le etichette dei pulsanti della paziente (A11Y-1) sono file Ogg Opus in `public/audio/ui/`, generati **sul computer di sviluppo** con [Piper](https://github.com/OHF-Voice/piper1-gpl) e inclusi nell'app: il tablet non fa sintesi vocale e non scarica nulla. I testi stanno in `etichetteParlate` dentro `src/i18n/it.ts`; se cambiano, un test fallisce finché non si rigenerano i file:
+
+```bash
+python3 -m venv ~/.venv-piper && ~/.venv-piper/bin/pip install piper-tts==1.9.2 soundfile==0.14.0 numpy
+# modello della voce: it_IT-paola-medium.onnx e .onnx.json da huggingface.co/rhasspy/piper-voices
+PIPER_PYTHON=~/.venv-piper/bin/python PIPER_VOCE=/percorso/it_IT-paola-medium.onnx npm run audio:etichette
 ```
 
 ### Pubblicazione
@@ -73,12 +84,13 @@ Incluse nell'app:
 | Atkinson Hyperlegible (font, @fontsource) | 5.3.1 | SIL Open Font License 1.1 |
 | Lucide (icone, @lucide/svelte) | 1.96.0 | ISC |
 | fflate (backup .zip) | 0.8.4 | MIT |
+| canvas-confetti (festa) | 1.9.4 | ISC |
+| Etichette parlate generate con Piper, voce `it_IT-paola-medium` (`public/audio/ui/`) | — | dati della voce CC0; modello di base addestrato su Hi-Fi TTS, CC BY 4.0 (vedi sotto) |
 
 Previste nelle milestone successive:
 
 | Componente | Licenza |
 | --- | --- |
-| canvas-confetti | ISC |
 | OpenMoji (immagini demo) | CC BY-SA 4.0 |
 | vosk-browser (opzionale) | Apache-2.0 |
 
@@ -99,13 +111,17 @@ Strumenti di sviluppo, build e test (non finiscono nell'app, tranne il service w
 | ESLint, @eslint/js, typescript-eslint | 10.17.0, 10.0.1, 8.77.0 | MIT |
 | eslint-plugin-svelte, eslint-config-prettier, globals | 3.24.1, 10.2.0, 17.15.1 | MIT |
 | Prettier, prettier-plugin-svelte | 3.10.3, 4.2.0 | MIT |
-| @types/node | 24.19.5 | MIT |
+| @types/node, @types/canvas-confetti | 24.19.5, 1.9.0 | MIT |
+| piper-tts (Python, solo per `npm run audio:etichette`) | 1.9.2 | GPL-3.0 |
+| soundfile, numpy (Python, idem) | 0.14.0, 2.x | BSD-3-Clause |
 
 TypeScript resta alla 6.0 perché typescript-eslint 8.77 non supporta ancora la 7.
 
 *Aggiornare queste tabelle a ogni nuova dipendenza.*
 
 Immagini dimostrative: [OpenMoji](https://openmoji.org/), il progetto emoji open-source, licenza CC BY-SA 4.0.
+
+Voce delle etichette parlate: Piper `it_IT-paola-medium` ([rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices/tree/main/it/it_IT/paola/medium)), addestrata su registrazioni di Paola rilasciate CC0 a partire da un modello di base addestrato sul dataset Hi-Fi TTS (Bakhturina et al., 2021, CC BY 4.0). I disegni in `tests/fixtures/` sono originali del progetto.
 
 ## Licenza
 
