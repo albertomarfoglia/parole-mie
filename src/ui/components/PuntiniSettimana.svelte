@@ -33,14 +33,15 @@
     margin: 0;
     padding: 0;
     display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
+    gap: 8px;
     justify-content: center;
   }
 
+  /* Non sono bersagli tattili: in spazi stretti si restringono invece di andare a capo. */
   .giorno {
-    width: 52px;
-    height: 52px;
+    flex: 0 1 52px;
+    min-width: 36px;
+    aspect-ratio: 1;
     border-radius: 50%;
     display: flex;
     align-items: center;

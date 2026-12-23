@@ -1,112 +1,130 @@
 <!--
-  Sessione PROVVISORIA di M1.3, per provare gli esercizi: 2 parole di «Ascolta e scegli»
-  per riscaldamento, poi «Dillo tu» sulle parole in scadenza (NAME-6). Registra sessione,
-  tempo attivo (§11) e tentativi (NAME-4). In M1.4 la sostituiscono il generatore di
-  sessione (PATH-2) e la schermata di fine sessione (FB-4, FB-5).
+  Sessione di allenamento (PATH-2, §7.2): riscaldamento con «Ascolta e scegli», nucleo di
+  «Dillo tu» sulle parole in scadenza, chiusura con una parola facile (FB-5, decisione F1),
+  poi la fine sessione (FB-4). Registra sessione, tempo attivo (§11) e tentativi (NAME-4).
 -->
 <script lang="ts">
   import House from '@lucide/svelte/icons/house';
   import Pause from '@lucide/svelte/icons/pause';
-  import Star from '@lucide/svelte/icons/star';
   import { onMount } from 'svelte';
   import { diciEtichetta } from '../../audio/etichette';
   import type { EtichettaParlata } from '../../i18n/it';
   import { getDb } from '../../data/db';
   import { leggiImpostazioni } from '../../data/repository/impostazioni';
   import { paroleAttive } from '../../data/repository/parole';
-  import { paroleDaRipassare } from '../../data/repository/progressi';
   import {
     aggiornaTempoAttivo,
     chiudiSessione,
     iniziaSessione,
+    tutteLeSessioni,
   } from '../../data/repository/sessioni';
   import { livelloEsercizio, registraTentativo } from '../../data/repository/tentativi';
-  import { mescola } from '../../domain/casuale';
-  import { eConquistata } from '../../domain/conquista';
-  import { adatteAlLivello, type EsitoDilloTu } from '../../domain/esercizi/dilloTu';
-  import { preparaScelte, puoiAscoltare } from '../../domain/esercizi/ascolta';
+  import type { EsitoDilloTu } from '../../domain/esercizi/dilloTu';
   import { livelloFeedback, passaAFacile, type LivelloFeedback } from '../../domain/feedback';
   import type { Livello } from '../../domain/livelli';
-  import { accumulaTempo, STATO_TEMPO_INIZIALE, type TipoEvento } from '../../domain/tempoAttivo';
-  import type { Attempt, HintMode, Settings, Word } from '../../domain/types';
+  import { riepilogoSessione, type Riepilogo } from '../../domain/riepilogo';
+  import {
+    generaSessione,
+    passiPrevisti,
+    risolviChiusura,
+    type PassoSessione,
+    type PianoSessione,
+  } from '../../domain/sessione';
+  import {
+    accumulaTempo,
+    msOggi,
+    STATO_TEMPO_INIZIALE,
+    type TipoEvento,
+  } from '../../domain/tempoAttivo';
+  import type { Attempt, HintMode, Settings, Word, WordProgress } from '../../domain/types';
   import AscoltaEScegli from '../../exercises/asc/AscoltaEScegli.svelte';
   import DilloTu from '../../exercises/nom/DilloTu.svelte';
   import RispostaGiusta from '../../exercises/nom/RispostaGiusta.svelte';
-  import { perGenere, testi } from '../../i18n/it';
+  import { testi } from '../../i18n/it';
   import BigButton from '../components/BigButton.svelte';
   import PuntiniAvanzamento from '../components/PuntiniAvanzamento.svelte';
   import { vai } from '../router.svelte';
+  import FineSessione from './FineSessione.svelte';
   import Pausa from './Pausa.svelte';
+  import { salutaDiNuovo } from './saluto';
 
-  type Passo = { tipo: 'ASC'; target: Word; scelte: Word[] } | { tipo: 'NOM'; parola: Word };
-
-  const RISCALDAMENTO = 2;
   const t = testi.esercizi;
   const db = getDb();
+  /** Finestra dei tentativi per «meno aiuti della settimana scorsa» (F6). */
+  const DUE_SETTIMANE_MS = 15 * 24 * 60 * 60 * 1000;
 
   let impostazioni = $state<Settings | undefined>(undefined);
-  let passi = $state<Passo[]>([]);
+  let passi = $state<PassoSessione<Word>[]>([]);
+  let totale = $state(0);
   let indice = $state(0);
   let modalita = $state<HintMode>('prova');
-  let livelli: { ASC: Livello; NOM: Livello } = { ASC: 1, NOM: 1 };
+  let livelli: Record<'ASC' | 'NOM', Livello> = { ASC: 1, NOM: 1 };
+  let piano: PianoSessione<Word> = { passi: [], chiusura: undefined };
+  // Non serve all'interfaccia: solo al generatore e alla chiusura, quindi niente SvelteMap.
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity
+  let progressi = new Map<string, WordProgress>();
   let sessionId: string | undefined;
   let tentativi: Attempt[] = [];
+  const conquiste: string[] = [];
+  let msOggiPrima = 0;
   let tempo = STATO_TEMPO_INIZIALE;
   let inizioPasso = Date.now();
 
   let risposta = $state<
     { esito: EsitoDilloTu; livello: LivelloFeedback; giorni: number } | undefined
   >(undefined);
+  let riepilogo = $state<Riepilogo | undefined>(undefined);
   let inPausa = $state(false);
   let caricata = $state(false);
-  const finita = $derived(caricata && indice >= passi.length);
   const passo = $derived(passi[indice]);
+  /** La chiusura in «Facile» vale solo per il suo passo (F1). */
+  const modalitaPasso = $derived<HintMode>(
+    passo?.esercizio === 'NOM' && passo.modalita ? passo.modalita : modalita,
+  );
 
   function evento(tipo: TipoEvento): void {
     tempo = accumulaTempo(tempo, { at: Date.now(), tipo });
   }
 
   async function salvaTempo(): Promise<void> {
-    if (sessionId) await aggiornaTempoAttivo(db, sessionId, tempo.activeMs);
+    if (sessionId && !riepilogo) await aggiornaTempoAttivo(db, sessionId, tempo.activeMs);
   }
 
   async function prepara(): Promise<void> {
+    const now = Date.now();
     const s = await leggiImpostazioni(db);
     impostazioni = s;
     modalita = s.defaultHintMode;
     livelli = { ASC: await livelloEsercizio(db, 'ASC'), NOM: await livelloEsercizio(db, 'NOM') };
-    const attive = (await paroleAttive(db)).filter((w) => w.imageId);
-    const nuoviPassi: Passo[] = [];
+    const parole = (await paroleAttive(db)).filter((w) => w.imageId);
+    const lista = await db.wordProgress.bulkGet(parole.map((w) => w.id));
+    progressi = new Map(lista.flatMap((p) => (p ? [[p.wordId, p] as const] : [])));
+    const riconosciute = new Set(
+      (await db.attempts.where('exercise').equals('ASC').toArray()).flatMap((a) =>
+        a.result === 'said' && a.wordId ? [a.wordId] : [],
+      ),
+    );
+    msOggiPrima = msOggi(await tutteLeSessioni(db), now);
 
-    if (s.enabledExercises.includes('ASC')) {
-      const progressi = await db.wordProgress.bulkGet(attive.map((w) => w.id));
-      const giorni = new Map(progressi.map((p) => [p?.wordId, p?.daysSaidUnaided ?? []]));
-      const conVoce = attive.filter((w) => w.audioWordId);
-      // Riscaldamento sulle parole già conquistate (§7.2); se non ce ne sono, su tutte.
-      const conquistate = conVoce.filter((w) => eConquistata(giorni.get(w.id) ?? []));
-      const insieme = conquistate.length > 0 ? conquistate : conVoce;
-      for (const target of mescola(insieme)
-        .filter((w) => puoiAscoltare(w, attive))
-        .slice(0, RISCALDAMENTO)) {
-        nuoviPassi.push({
-          tipo: 'ASC',
-          target,
-          scelte: preparaScelte(target, attive, livelli.ASC),
-        });
-      }
-    }
-
-    if (s.enabledExercises.includes('NOM')) {
-      const dovute = (await paroleDaRipassare(db, Date.now())).filter((w) => w.imageId);
-      const adatte = adatteAlLivello(dovute, livelli.NOM);
-      const scelte = adatte.length > 0 ? adatte : dovute.length > 0 ? dovute : mescola(attive);
-      for (const parola of scelte.slice(0, s.sessionSize)) nuoviPassi.push({ tipo: 'NOM', parola });
-    }
-
-    passi = nuoviPassi;
-    if (passi.length > 0) {
-      const esercizi = [...new Set(passi.map((p) => p.tipo))];
-      sessionId = (await iniziaSessione(db, esercizi)).id;
+    piano = generaSessione({
+      parole,
+      progressi,
+      livelli,
+      eserciziAttivi: s.enabledExercises,
+      parolePerSessione: s.sessionSize,
+      riconosciute,
+      now,
+    });
+    passi = piano.passi;
+    totale = passiPrevisti(piano);
+    if (totale > 0) {
+      const esercizi = [...new Set([...passi.map((p) => p.esercizio), piano.chiusura?.esercizio])];
+      sessionId = (
+        await iniziaSessione(
+          db,
+          esercizi.filter((e) => e !== undefined),
+        )
+      ).id;
     }
     evento('interazione');
     inizioPasso = Date.now();
@@ -114,17 +132,16 @@
   }
 
   async function registra(
-    p: Passo,
+    p: PassoSessione<Word>,
     esito: Pick<Attempt, 'result' | 'hintsUsed'>,
   ): Promise<{ nuovaConquista: boolean; giorni: number }> {
     if (!sessionId) return { nuovaConquista: false, giorni: 0 };
-    const tipo = p.tipo;
     const r = await registraTentativo(db, {
-      wordId: tipo === 'ASC' ? p.target.id : p.parola.id,
+      wordId: p.parola.id,
       sessionId,
-      exercise: tipo,
-      level: livelli[tipo],
-      hintMode: modalita,
+      exercise: p.esercizio,
+      level: livelli[p.esercizio],
+      hintMode: p.esercizio === 'NOM' ? modalitaPasso : modalita,
       at: Date.now(),
       hintsUsed: esito.hintsUsed,
       result: esito.result,
@@ -132,13 +149,15 @@
       durationMs: Date.now() - inizioPasso,
     });
     tentativi.push(r.tentativo);
+    if (r.progresso) progressi.set(r.progresso.wordId, r.progresso);
+    if (r.nuovaConquista && !conquiste.includes(p.parola.text)) conquiste.push(p.parola.text);
     await salvaTempo();
     return { nuovaConquista: r.nuovaConquista, giorni: r.progresso?.daysSaidUnaided.length ?? 0 };
   }
 
   async function esitoNom(esito: EsitoDilloTu): Promise<void> {
     const p = passo;
-    if (p?.tipo !== 'NOM') return;
+    if (p?.esercizio !== 'NOM') return;
     const { nuovaConquista, giorni } = await registra(p, esito);
     risposta = { esito, livello: livelloFeedback(esito, nuovaConquista), giorni };
     // FB-2, decisione E6: sotto il 60% la sessione continua in «Facile».
@@ -147,12 +166,34 @@
 
   function esitoAsc(giusta: boolean): void {
     const p = passo;
-    if (p?.tipo !== 'ASC') return;
+    if (p?.esercizio !== 'ASC') return;
     void registra(p, { result: giusta ? 'said' : 'again', hintsUsed: 0 });
   }
 
   async function etichetta(chiave: EtichettaParlata): Promise<void> {
     if (impostazioni?.speakLabels) await diciEtichetta(chiave);
+  }
+
+  async function concludi(): Promise<void> {
+    const now = Date.now();
+    if (sessionId) {
+      await chiudiSessione(db, sessionId, { endedAt: now, activeMs: tempo.activeMs });
+    }
+    const recenti = (
+      await db.attempts
+        .where('at')
+        .above(now - DUE_SETTIMANE_MS)
+        .toArray()
+    ).filter((a) => a.exercise === 'NOM');
+    riepilogo = riepilogoSessione({
+      tentativiSessione: tentativi,
+      msOggiPrima,
+      msSessione: tempo.activeMs,
+      traguardoMinuti: impostazioni?.dailyGoalMin ?? 15,
+      conquistate: conquiste,
+      tentativiRecenti: recenti,
+      now,
+    });
   }
 
   /** Mentre suona l'etichetta «Avanti» i tocchi si ignorano: un doppio tocco non salta parole. */
@@ -162,13 +203,17 @@
     if (inPassaggio) return;
     inPassaggio = true;
     await etichetta('avanti');
-    inPassaggio = false;
+    if (indice + 1 >= passi.length && passi.length < totale) {
+      // Fine del nucleo: la chiusura si sceglie adesso, sugli esiti di questa sessione (F1).
+      const chiusura = risolviChiusura(piano, tentativi, progressi);
+      if (chiusura) passi = [...passi, chiusura];
+      else totale = passi.length;
+    }
     risposta = undefined;
     indice++;
     inizioPasso = Date.now();
-    if (indice >= passi.length && sessionId) {
-      await chiudiSessione(db, sessionId, { endedAt: Date.now(), activeMs: tempo.activeMs });
-    }
+    if (indice >= passi.length) await concludi();
+    inPassaggio = false;
   }
 
   function pausa(): void {
@@ -186,9 +231,14 @@
 
   async function casa(): Promise<void> {
     await etichetta('casa');
-    if (sessionId && !finita) {
+    if (sessionId && !riepilogo) {
       await chiudiSessione(db, sessionId, { endedAt: Date.now(), activeMs: tempo.activeMs });
     }
+    tornaACasa();
+  }
+
+  function tornaACasa(): void {
+    salutaDiNuovo();
     vai({ nome: 'home' });
   }
 
@@ -200,39 +250,32 @@
 
 <main
   class={['sessione', { 'in-passaggio': inPassaggio }]}
-  onpointerdown={() => !inPausa && evento('interazione')}
+  onpointerdown={() => !inPausa && !riepilogo && evento('interazione')}
 >
-  {#if !caricata}
+  {#if !caricata || !impostazioni}
     <!-- caricamento: niente da mostrare -->
-  {:else if passi.length === 0 || finita}
-    <div class="fine">
-      {#if passi.length === 0}
-        <p class="messaggio">{t.nessunaParola}</p>
-      {:else}
-        <span class="stella" aria-hidden="true">
-          <Star size={140} fill="currentColor" strokeWidth={0} />
-        </span>
-        <p class="titolo">
-          {perGenere(testi.paziente.brava, impostazioni?.patientGender ?? 'f')}
-        </p>
-      {/if}
+  {:else if riepilogo}
+    <FineSessione {riepilogo} contesto={impostazioni} onfine={tornaACasa} />
+  {:else if totale === 0}
+    <div class="vuota">
+      <p class="messaggio">{t.nessunaParola}</p>
       <BigButton etichetta={t.casa} icona={House} onclick={casa} />
     </div>
-  {:else if passo && impostazioni}
+  {:else if passo}
     <header>
       <BigButton etichetta={t.pausa} icona={Pause} variante="secondario" onclick={pausa} />
       <PuntiniAvanzamento
-        totale={passi.length}
+        {totale}
         attuale={indice}
-        colore={passo.tipo === 'ASC' ? 'ascolto' : 'primario'}
+        colore={passo.esercizio === 'ASC' ? 'ascolto' : 'primario'}
       />
       <span class="spazio"></span>
     </header>
 
     {#key indice}
-      {#if passo.tipo === 'ASC'}
+      {#if passo.esercizio === 'ASC'}
         <AscoltaEScegli
-          target={passo.target}
+          target={passo.parola}
           scelte={passo.scelte}
           contesto={impostazioni}
           onesito={esitoAsc}
@@ -250,7 +293,7 @@
       {:else}
         <DilloTu
           parola={passo.parola}
-          {modalita}
+          modalita={modalitaPasso}
           aiutiAttivi={impostazioni.hintsEnabled}
           suoni={impostazioni.soundsOn}
           onesito={esitoNom}
@@ -266,7 +309,7 @@
 
 <style>
   .sessione {
-    height: 100dvh;
+    min-height: 100dvh;
     padding: 32px 48px 40px;
     display: flex;
     flex-direction: column;
@@ -289,7 +332,7 @@
     width: 0;
   }
 
-  .fine {
+  .vuota {
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -297,18 +340,6 @@
     justify-content: center;
     gap: 32px;
     text-align: center;
-  }
-
-  .stella {
-    color: var(--colore-aiuto);
-    display: inline-flex;
-  }
-
-  .titolo {
-    margin: 0;
-    font-size: 64px;
-    font-weight: 700;
-    color: var(--colore-primario-inchiostro);
   }
 
   .messaggio {

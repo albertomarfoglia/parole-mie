@@ -1,5 +1,6 @@
 /**
- * Esercizi della paziente (M1.3): Ascolta e scegli, Dillo tu con aiuti, «Ancora», pausa.
+ * Sessione completa della paziente (M1.3, M1.4, §13): riscaldamento con Ascolta e scegli,
+ * Dillo tu con aiuti, «Ancora», pausa, chiusura in «Facile» (F1), fine sessione, home e progressi.
  * Le parole si creano dall'area caregiver con disegni originali (tests/fixtures/).
  */
 import { expect, test, type Page } from '@playwright/test';
@@ -22,12 +23,15 @@ async function preparaParole(page: Page): Promise<void> {
   await expect(page.getByRole('button', { name: 'Allenati' })).toBeVisible();
 }
 
-test('sessione: Ascolta e scegli, poi Dillo tu con aiuti, Ancora e pausa', async ({ page }) => {
+test('sessione completa: riscaldamento, Dillo tu, chiusura facile e fine sessione', async ({
+  page,
+}) => {
   await preparaParole(page);
   await page.getByRole('button', { name: 'Allenati' }).click();
 
+  // 2 di riscaldamento + 4 del nucleo + 1 di chiusura (PATH-2, §7.2).
   // Riscaldamento: 2 parole di Ascolta e scegli (livello 1: 2 foto).
-  const parola = (n: number) => page.getByRole('img', { name: `Parola ${n} di 6` });
+  const parola = (n: number) => page.getByRole('img', { name: `Parola ${n} di 7` });
   for (let i = 0; i < 2; i++) {
     await expect(parola(i + 1)).toBeVisible();
     await expect(page.getByRole('button', { name: 'Ascolta', exact: true })).toBeVisible();
@@ -66,6 +70,7 @@ test('sessione: Ascolta e scegli, poi Dillo tu con aiuti, Ancora e pausa', async
   await page.getByRole('button', { name: 'Avanti' }).click();
 
   // «Ancora»: la parola si vede comunque, con «Ci riproviamo insieme» (FB-1).
+  await expect(parola(4)).toBeVisible();
   await page.getByRole('button', { name: 'Ancora' }).click();
   await expect(risposta).toHaveAttribute('data-esito', 'again');
   await expect(risposta).toContainText('Ci riproviamo insieme');
@@ -78,38 +83,87 @@ test('sessione: Ascolta e scegli, poi Dillo tu con aiuti, Ancora e pausa', async
   await page.getByRole('button', { name: 'Riprendi' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.getByRole('button', { name: 'Avanti' }).click();
+  await expect(parola(5)).toBeVisible();
 
-  // Le ultime parole senza aiuti, fino alla chiusura.
+  // Le ultime parole del nucleo senza aiuti.
   for (let i = 0; i < 2; i++) {
     await page.getByRole('button', { name: 'Detta!' }).click();
     await expect(risposta).toContainText('Senza aiuti: 1 giorni su 3');
     await page.getByRole('button', { name: 'Avanti' }).click();
+    await expect(parola(6 + i)).toBeVisible();
   }
-  await expect(page.getByText('Brava!')).toBeVisible();
-  await page.getByRole('button', { name: 'Casa' }).click();
+
+  // Chiusura (FB-5, F1): una parola già detta, in «Facile», quindi con il modello già visibile.
+  await expect(parola(7)).toBeVisible();
+  await expect(page.getByTestId('aiuto-visibile')).toBeVisible();
+  // In «Facile» ogni «Detta!» toglie un aiuto (E1), fino alla risposta giusta.
+  for (let i = 0; i < 4 && (await risposta.count()) === 0; i++) {
+    await page.getByRole('button', { name: 'Detta!' }).click();
+    await page.waitForTimeout(300);
+  }
+  await expect(risposta).toHaveAttribute('data-esito', 'said');
+  await page.getByRole('button', { name: 'Avanti' }).click();
+
+  // Fine sessione (FB-4, FB-5): solo cose positive, mai errori.
+  await expect(page.getByRole('heading', { name: 'Che bella sessione!' })).toBeVisible();
+  await expect(page.getByTestId('minuti')).toContainText('di pratica');
+  await expect(page.getByTestId('dette')).toContainText('2');
+  await expect(page.getByTestId('dette')).toContainText('parole dette da sola');
+  await expect(page.getByTestId('conquistate')).toHaveCount(0);
+  await expect(page.getByTestId('meno-aiuti')).toHaveCount(0);
+  await expect(page.getByText(/ancora|sbagli|errori/i)).toHaveCount(0);
+  await controllaBersagli(page, 'Fine sessione');
+  await controllaNessunRosso(page, 'Fine sessione');
+  await page.getByRole('button', { name: 'Fine' }).click();
+
+  // Home (HOME-1…3): saluto, anello del traguardo, giorni della settimana.
   await expect(page.getByRole('heading', { name: 'Ciao!' })).toBeVisible();
+  await expect(
+    page.getByRole('list', { name: 'Questa settimana' }).getByRole('listitem'),
+  ).toHaveCount(7);
+  await controllaBersagli(page, 'Home');
+  await controllaNessunRosso(page, 'Home');
+
+  // I miei progressi (PROG-1, PROG-2).
+  await page.getByRole('button', { name: 'I miei progressi' }).click();
+  await expect(page.getByRole('heading', { name: 'I miei progressi' })).toBeVisible();
+  await expect(page.getByTestId('ore')).toContainText('su 50');
+  await expect(page.getByTestId('conquistate')).toContainText('0');
+  await controllaBersagli(page, 'Progressi');
+  await controllaNessunRosso(page, 'Progressi');
+  await page.getByRole('button', { name: 'Indietro' }).click();
+  await expect(page.getByRole('button', { name: 'Allenati' })).toBeVisible();
 
   // I tentativi sono registrati con esercizio, aiuti ed esito (NAME-4).
   const tentativi = await page.evaluate(
     () =>
-      new Promise<{ exercise: string; hintsUsed: number; result: string; at: number }[]>(
-        (risolvi) => {
-          const apertura = indexedDB.open('parole-mie');
-          apertura.onsuccess = () => {
-            const richiesta = apertura.result
-              .transaction('attempts')
-              .objectStore('attempts')
-              .getAll();
-            richiesta.onsuccess = () => risolvi([...richiesta.result].sort((a, b) => a.at - b.at));
-          };
-        },
-      ),
+      new Promise<
+        { exercise: string; hintsUsed: number; result: string; hintMode: string; at: number }[]
+      >((risolvi) => {
+        const apertura = indexedDB.open('parole-mie');
+        apertura.onsuccess = () => {
+          const richiesta = apertura.result
+            .transaction('attempts')
+            .objectStore('attempts')
+            .getAll();
+          richiesta.onsuccess = () => risolvi([...richiesta.result].sort((a, b) => a.at - b.at));
+        };
+      }),
   );
-  expect(tentativi.map((t) => t.exercise)).toEqual(['ASC', 'ASC', 'NOM', 'NOM', 'NOM', 'NOM']);
-  expect(tentativi.slice(2).map((t) => [t.result, t.hintsUsed])).toEqual([
+  expect(tentativi.map((t) => t.exercise)).toEqual([
+    'ASC',
+    'ASC',
+    'NOM',
+    'NOM',
+    'NOM',
+    'NOM',
+    'NOM',
+  ]);
+  expect(tentativi.slice(2, 6).map((t) => [t.result, t.hintsUsed])).toEqual([
     ['said', 3],
     ['again', 0],
     ['said', 0],
     ['said', 0],
   ]);
+  expect(tentativi.at(-1)).toMatchObject({ result: 'said', hintMode: 'facile' });
 });

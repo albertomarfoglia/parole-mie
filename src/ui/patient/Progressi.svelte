@@ -34,6 +34,10 @@
   let caricato = $state(false);
 
   const giorniPraticati = $derived(settimana.filter((g) => g.praticato).length);
+  /** Un decimale, per difetto: anche le prime sessioni si vedono («0,3 su 50»). */
+  const oreMostrate = $derived(
+    (Math.floor(ore * 10) / 10).toLocaleString('it-IT', { maximumFractionDigits: 1 }),
+  );
 
   async function indietro(): Promise<void> {
     if (parlaEtichette) await diciEtichetta('indietro');
@@ -51,7 +55,7 @@
       ]);
       parlaEtichette = s.speakLabels;
       const now = Date.now();
-      ore = Math.floor(oreTotali(sessioni));
+      ore = oreTotali(sessioni);
       minutiSettimana = inMinuti(msSettimana(sessioni, now));
       settimana = settimanaDiPratica(sessioni, now);
       const esistenti = new Set(attive.map((w) => w.id));
@@ -74,7 +78,7 @@
       <section class="scheda" data-testid="ore">
         <h2>{t.ore}</h2>
         <p class="numero">
-          {ore} <span class="su">{fmt(t.suObiettivo, { totale: OBIETTIVO_ORE })}</span>
+          {oreMostrate} <span class="su">{fmt(t.suObiettivo, { totale: OBIETTIVO_ORE })}</span>
         </p>
         <div class="barra" aria-hidden="true">
           <span style:width="{Math.min(100, (ore / OBIETTIVO_ORE) * 100)}%"></span>
