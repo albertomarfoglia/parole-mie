@@ -147,7 +147,7 @@ Memoria e attenzione contano per il recupero del linguaggio. Questi esercizi per
 
 - **COG-1 (S)** Ogni esercizio COG dura 3–4 minuti, usa le stesse regole di difficoltà adattiva (EX-3) e di gratificazione (FB-1–FB-5).
 - **COG-2 (S)** Nessun punteggio cognitivo mostrato come misura delle capacità: al caregiver solo minuti svolti e livello raggiunto, con la nota che non è un test.
-- **COG-3 (S)** Le sequenze per COG-ORD si creano nell'area caregiver: foto in ordine + audio di ogni passo.
+- **COG-3 (S)** Le sequenze per COG-ORD si creano nell'area caregiver: foto in ordine + audio di ogni passo. Scheda «Sequenze»: da 3 a 5 passi, ognuno con una o due parole; la foto si ritaglia al centro, quadrata; i passi si spostano con «su» e «giù».
 - **COG-4 (C)** Agenda illustrata con promemoria (COG-AGE), integrata con FB-9 per non moltiplicare le notifiche.
 - **COG-5 (S)** Gli esercizi COG si attivano solo dopo il parere del logopedista o del neuropsicologo.
 - **COG-6 (S)** Colore dedicato al modulo cognitivo (viola) per distinguerlo a colpo d'occhio dagli esercizi di linguaggio.

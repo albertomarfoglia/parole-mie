@@ -7,6 +7,8 @@
   import { accesso, blocca } from './accesso.svelte';
   import Accesso from './Accesso.svelte';
   import EditorParola from './EditorParola.svelte';
+  import EditorSequenza from './EditorSequenza.svelte';
+  import TabSequenze from './TabSequenze.svelte';
   import { sorvegliaInattivita } from './inattivita';
   import TabBackup from './TabBackup.svelte';
   import TabImpostazioni from './TabImpostazioni.svelte';
@@ -20,8 +22,14 @@
 
   let { percorso }: Props = $props();
 
-  const SCHEDE: readonly Scheda[] = ['parole', 'temi', 'impostazioni', 'backup'];
-  const schedaAttiva = $derived<Scheda>(percorso.nome === 'caregiver' ? percorso.scheda : 'parole');
+  const SCHEDE: readonly Scheda[] = ['parole', 'temi', 'sequenze', 'impostazioni', 'backup'];
+  const schedaAttiva = $derived<Scheda>(
+    percorso.nome === 'caregiver'
+      ? percorso.scheda
+      : percorso.nome === 'nuova-sequenza' || percorso.nome === 'modifica-sequenza'
+        ? 'sequenze'
+        : 'parole',
+  );
 
   let segnala: () => void = () => {};
 
@@ -73,6 +81,12 @@
         <EditorParola />
       {:else if percorso.nome === 'modifica-parola'}
         {#key percorso.id}<EditorParola id={percorso.id} />{/key}
+      {:else if percorso.nome === 'nuova-sequenza'}
+        <EditorSequenza />
+      {:else if percorso.nome === 'modifica-sequenza'}
+        {#key percorso.id}<EditorSequenza id={percorso.id} />{/key}
+      {:else if schedaAttiva === 'sequenze'}
+        <TabSequenze />
       {:else if schedaAttiva === 'temi'}
         <TabTemi />
       {:else if schedaAttiva === 'impostazioni'}
