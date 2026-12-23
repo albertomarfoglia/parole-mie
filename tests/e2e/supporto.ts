@@ -41,19 +41,31 @@ export async function aggiungiParola(page: Page, testo: string, foto: string): P
   await expect(page.getByRole('listitem').filter({ hasText: testo })).toBeVisible();
 }
 
-/** A11Y-2: bersagli visibili di almeno 72 × 72 px e distanti almeno 24 px. */
-export async function controllaBersagli(page: Page, dove: string, radice = 'body'): Promise<void> {
+/**
+ * A11Y-2: bersagli visibili di almeno 72 × 72 px e distanti almeno 24 px. La tastiera di
+ * «Scrivi» ha 12 px tra i tasti (decisione H2): si controlla a parte con `spazio = 12`.
+ */
+export async function controllaBersagli(
+  page: Page,
+  dove: string,
+  radice = 'body',
+  spazio = 24,
+  escludi = '',
+): Promise<void> {
   const scatole = await page
     .locator(radice)
     .locator('button, a[href], input, select, textarea, [role="button"]')
-    .evaluateAll((elementi) =>
-      elementi
-        .filter((el) => (el as HTMLElement).offsetParent !== null)
-        .map((el) => {
-          const r = el.getBoundingClientRect();
-          const nome = el.getAttribute('aria-label') ?? el.textContent?.trim() ?? el.tagName;
-          return { nome, x: r.x, y: r.y, w: r.width, h: r.height };
-        }),
+    .evaluateAll(
+      (elementi, escludi) =>
+        elementi
+          .filter((el) => (el as HTMLElement).offsetParent !== null)
+          .filter((el) => !escludi || !el.closest(escludi))
+          .map((el) => {
+            const r = el.getBoundingClientRect();
+            const nome = el.getAttribute('aria-label') ?? el.textContent?.trim() ?? el.tagName;
+            return { nome, x: r.x, y: r.y, w: r.width, h: r.height };
+          }),
+      escludi,
     );
   expect(scatole.length, dove).toBeGreaterThan(0);
   for (const [i, a] of scatole.entries()) {
@@ -63,7 +75,7 @@ export async function controllaBersagli(page: Page, dove: string, radice = 'body
       const dy = Math.max(b.y - (a.y + a.h), a.y - (b.y + b.h), 0);
       expect
         .soft(Math.max(dx, dy), `${dove}: spazio tra «${a.nome}» e «${b.nome}»`)
-        .toBeGreaterThanOrEqual(24);
+        .toBeGreaterThanOrEqual(spazio);
     }
   }
 }

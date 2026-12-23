@@ -64,6 +64,12 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
   - «Componi»: foto, caselle vuote e tessere delle sillabe in disordine; una tessera sbagliata non si muove e quella giusta si illumina in arancio, e conta come aiuto; a parola composta si sente la parola intera. Si sente anche la sillaba iniziale, l'unica registrata (EX-SIL, SYL-2, decisione H3).
   - Nella sessione arrivano nel secondo canale, dopo «Dillo tu»; nell'area caregiver si attivano tra gli esercizi (§7.2, H4).
   - Test dei componenti e test end-to-end del secondo canale, in orizzontale e in verticale, con bersagli ≥ 72 px e nessun rosso.
+- **M2.3 · Scrivi**
+  - «Scrivi»: 3 copie con il modello visibile e tre pallini per le copie, poi a memoria con la sola foto, poi l'invito «Ripetila!» e la parola che si sente (EX-SCR, mockup 07).
+  - Tastiera a lettere grandi: QWERTY con È in orizzontale, alfabetica a 7 lettere per riga in verticale; le altre accentate solo se servono alla parola; tasti da 80 px con 12 px di spazio (decisione H2).
+  - Senza errori: una lettera sbagliata non viene scritta e il tasto giusto si illumina in arancio; conta come aiuto solo a memoria. Niente tasto per cancellare (H3).
+  - Nel secondo canale si alterna con «Leggi e abbina», al massimo 2 per sessione; si attiva tra gli esercizi dell'area caregiver.
+  - Il controllo end-to-end dei bersagli accetta 12 px solo tra i tasti della tastiera.
 
 ### Modificato
 - SPEC A11Y-4: contrasto ≥ 4,5:1 per il testo grande e ≥ 3:1 per le icone, con le tonalità derivate del tema (decisione D1).

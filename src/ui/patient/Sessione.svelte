@@ -1,6 +1,6 @@
 <!--
   Sessione di allenamento (PATH-2, §7.2): riscaldamento con «Ascolta e scegli», nucleo di
-  «Dillo tu» sulle parole in scadenza, secondo canale con «Leggi e abbina» o «Componi»
+  «Dillo tu» sulle parole in scadenza, secondo canale con «Leggi e abbina», «Scrivi» o «Componi»
   (decisione H4), chiusura con una parola facile (FB-5, decisione F1),
   poi la fine sessione (FB-4). Registra sessione, tempo attivo (§11) e tentativi (NAME-4).
 -->
@@ -53,6 +53,7 @@
   import AscoltaEScegli from '../../exercises/asc/AscoltaEScegli.svelte';
   import DilloTu from '../../exercises/nom/DilloTu.svelte';
   import RispostaGiusta from '../../exercises/nom/RispostaGiusta.svelte';
+  import Scrivi from '../../exercises/scr/Scrivi.svelte';
   import Componi from '../../exercises/sil/Componi.svelte';
   import { testi } from '../../i18n/it';
   import BigButton from '../components/BigButton.svelte';
@@ -64,8 +65,8 @@
 
   const t = testi.esercizi;
   const db = getDb();
-  /** Esercizi che hanno già la loro schermata; gli altri arrivano in M2.3–M2.4 e si saltano. */
-  const CON_SCHERMATA: ReadonlySet<ExerciseCode> = new Set(['ASC', 'NOM', 'LEG', 'SIL']);
+  /** Esercizi che hanno già la loro schermata; gli altri arrivano in M2.4 e si saltano. */
+  const CON_SCHERMATA: ReadonlySet<ExerciseCode> = new Set(['ASC', 'NOM', 'LEG', 'SCR', 'SIL']);
   const conSchermata = (p: PassoSessione<Word>): boolean => CON_SCHERMATA.has(p.esercizio);
   /**
    * Breve attesa silenziosa dopo «Allenati», prima che la prima parola parta da sola: il tempo
@@ -211,9 +212,10 @@
     void registra(p, { result: giusta ? 'said' : 'again', hintsUsed: 0 });
   }
 
-  function esitoSil(esito: EsitoEsercizio): void {
+  /** «Componi» e «Scrivi»: gli aiuti sono i tasti o le tessere illuminate (H3). */
+  function esitoConAiuti(esito: EsitoEsercizio): void {
     const p = passo;
-    if (p?.esercizio !== 'SIL') return;
+    if (p?.esercizio !== 'SIL' && p?.esercizio !== 'SCR') return;
     void registra(p, esito);
   }
 
@@ -341,7 +343,14 @@
         <Componi
           parola={passo.parola}
           contesto={impostazioni}
-          onesito={esitoSil}
+          onesito={esitoConAiuti}
+          onavanti={avanti}
+        />
+      {:else if passo.esercizio === 'SCR'}
+        <Scrivi
+          parola={passo.parola}
+          contesto={impostazioni}
+          onesito={esitoConAiuti}
           onavanti={avanti}
         />
       {:else if passo.esercizio === 'NOM' && risposta}

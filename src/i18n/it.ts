@@ -74,6 +74,12 @@ export const testi = {
     /** Solo per gli screen reader (EX-SIL). */
     parolaDaComporre: 'Parola da comporre',
     sillaba: 'Sillaba {s}',
+    /** «Scrivi» (EX-SCR): invito a dire la parola appena scritta; non è un pulsante. */
+    ripetila: 'Ripetila!',
+    /** Solo per gli screen reader (EX-SCR). */
+    copie: 'Copia {n} di {totale}',
+    parolaScritta: 'Parola scritta',
+    tastiera: 'Tastiera',
     /** Schermata breve e silenziosa prima della prima parola, senza numeri né conto alla rovescia. */
     iniziamo: 'Iniziamo!',
     si: 'Sì!',
@@ -222,6 +228,7 @@ export const testi = {
         NOM: 'Dillo tu',
         LEG: 'Leggi e abbina',
         SIL: 'Componi',
+        SCR: 'Scrivi',
       },
       modoAiuto: 'Aiuti',
       modi: {
