@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
   import type { LucideIcon } from '@lucide/svelte';
+  import { riproduci } from '../../audio/riproduttore';
 
   export type Variante = 'primario' | 'secondario' | 'aiuto' | 'ascolto' | 'cognitivo';
 
@@ -18,8 +19,8 @@
     /** Icona sopra il testo invece che a sinistra (come "Detta!" nel mockup 02). */
     verticale?: boolean;
     /**
-     * URL dell'etichetta parlata. Provvisorio: in M0 suona al tocco; quando suonare
-     * (al tocco o con un altoparlante dedicato) si decide in M1 (D2).
+     * URL dell'etichetta parlata, che suona al tocco. Decisione E3: si passa solo ai pulsanti
+     * il cui risultato non ha già un suono proprio (Pausa, Riprendi, Casa, Avanti, Allenati).
      */
     audio?: string;
     disabilitato?: boolean;
@@ -38,12 +39,8 @@
   }: Props = $props();
 
   function tocco(): void {
-    if (audio) {
-      const voce = new Audio(audio);
-      voce.play().catch(() => {
-        // Audio non disponibile: l'azione parte comunque (il testo e l'icona restano).
-      });
-    }
+    // Se l'audio non è disponibile l'azione parte comunque: testo e icona restano.
+    if (audio) void riproduci(audio);
     onclick?.();
   }
 </script>

@@ -115,6 +115,8 @@ export interface Settings {
   phase: 1 | 2 | 3 | 4;
   praiseAudioIds: string[];
   soundsOn: boolean;
+  /** Etichette parlate dei pulsanti della paziente (A11Y-1, decisione E3). */
+  speakLabels: boolean;
   asrEnabled: boolean;
   asrThreshold: number;
   /** es. "17:30" */

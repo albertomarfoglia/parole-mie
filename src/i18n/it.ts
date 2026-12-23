@@ -26,6 +26,31 @@ export const testi = {
     brava: { f: 'Brava!', m: 'Bravo!' },
     daSola: { f: 'da sola', m: 'da solo' },
   },
+  /** Schermate degli esercizi della paziente (mockup 02, 03, 06). */
+  esercizi: {
+    pausa: 'Pausa',
+    riprendi: 'Riprendi',
+    casa: 'Casa',
+    aiuto: 'Aiuto',
+    altroAiuto: 'Altro aiuto',
+    detta: 'Detta!',
+    ancora: 'Ancora',
+    ascolta: 'Ascolta',
+    avanti: 'Avanti',
+    si: 'Sì!',
+    /** Frase che si sente dopo «Ancora» (FB-3): non è l'etichetta di un pulsante. */
+    riproviamo: 'Ci riproviamo insieme',
+    conquistata: 'Conquistata!',
+    senzaAiuti: 'Senza aiuti: {n} giorni su 3',
+    /** Solo per gli screen reader: la foto da nominare non deve suggerire la parola. */
+    fotoDaNominare: 'Foto da nominare',
+    foto: 'Foto {n}',
+    avanzamento: 'Parola {n} di {totale}',
+    ascoltaSillaba: 'Ascolta la sillaba',
+    ascoltaParola: 'Ascolta la parola',
+    inPausa: 'In pausa',
+    nessunaParola: 'Nessuna parola da allenare: chiedi al caregiver di aggiungerne.',
+  },
   caregiver: {
     titolo: 'Area caregiver',
     esci: 'Esci',
@@ -147,9 +172,12 @@ export const testi = {
       },
       aiutiAttivi: 'Pulsante «Aiuto» disponibile',
       suoni: 'Suoni',
+      leggiPulsanti: 'Leggi i pulsanti ad alta voce',
       complimenti: 'Frasi di complimento',
       complimentiNota: 'Registra da 5 a 10 frasi con una voce di famiglia (es. «Bravissima!»).',
       complimentiConteggio: '{n} frasi registrate',
+      complimentiPochi:
+        'Finché non ne registri almeno 5, l’app usa anche la voce sintetica «{brava}».',
       nuovoComplimento: 'Nuova frase',
       elimina: 'Elimina',
       sicurezza: 'PIN',
@@ -178,6 +206,31 @@ export const testi = {
     },
   },
 } as const;
+
+/**
+ * Testi pronunciati dalle etichette parlate (A11Y-1, decisione E3). I file audio si generano
+ * in fase di sviluppo con `npm run audio:etichette` (Piper, voce Paola lenta) e finiscono
+ * in `public/audio/ui/<chiave>.opus`. Un test verifica che siano aggiornati.
+ */
+export const etichetteParlate = {
+  allenati: testi.home.allenati,
+  pausa: testi.esercizi.pausa,
+  riprendi: testi.esercizi.riprendi,
+  casa: testi.esercizi.casa,
+  avanti: testi.esercizi.avanti,
+  aiuto: testi.esercizi.aiuto,
+  altroAiuto: testi.esercizi.altroAiuto,
+  detta: testi.esercizi.detta,
+  ancora: testi.esercizi.ancora,
+  ascolta: testi.esercizi.ascolta,
+  si: testi.esercizi.si,
+  riproviamo: testi.esercizi.riproviamo,
+  conquistata: testi.esercizi.conquistata,
+  brava: testi.paziente.brava.f,
+  bravo: testi.paziente.brava.m,
+} as const;
+
+export type EtichettaParlata = keyof typeof etichetteParlate;
 
 /** Testo nella forma giusta per la paziente (C2). */
 export function perGenere(

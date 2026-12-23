@@ -1,7 +1,7 @@
 <!-- Impostazioni (CARE-5, HOME-2, FB-3, C2). Ogni modifica si salva subito. -->
 <script lang="ts">
   import Play from '@lucide/svelte/icons/play';
-  import { fmt, testi } from '../../i18n/it';
+  import { fmt, perGenere, testi } from '../../i18n/it';
   import type { ExerciseCode, Settings } from '../../domain/types';
   import { getDb } from '../../data/db';
   import { leggiImpostazioni, salvaImpostazioni } from '../../data/repository/impostazioni';
@@ -191,6 +191,14 @@
           />
           {t.suoni}
         </label>
+        <label class="scelta">
+          <input
+            type="checkbox"
+            checked={s.speakLabels}
+            onchange={(e) => salva({ speakLabels: e.currentTarget.checked })}
+          />
+          {t.leggiPulsanti}
+        </label>
       </div>
     </fieldset>
 
@@ -200,6 +208,11 @@
         {t.complimentiNota}
         {fmt(t.complimentiConteggio, { n: complimenti.length })}
       </p>
+      {#if complimenti.length < 5}
+        <p class="nota">
+          {fmt(t.complimentiPochi, { brava: perGenere(testi.paziente.brava, s.patientGender) })}
+        </p>
+      {/if}
       <ul class="complimenti">
         {#each complimenti as c, i (c.id)}
           <li class="riga">

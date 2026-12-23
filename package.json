@@ -18,7 +18,8 @@
     "lint": "eslint . && prettier --check . && svelte-check --tsconfig ./tsconfig.app.json --fail-on-warnings && tsc -p tsconfig.node.json",
     "format": "prettier --write .",
     "icons": "pwa-assets-generator",
-    "check:privacy": "sh scripts/check-no-personal-data.sh"
+    "check:privacy": "sh scripts/check-no-personal-data.sh",
+    "audio:etichette": "\"${PIPER_PYTHON:-python3}\" scripts/genera-audio-etichette.py"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "5.3.1",

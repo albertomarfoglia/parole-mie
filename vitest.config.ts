@@ -9,7 +9,7 @@ process.env['TZ'] = 'Europe/Rome';
 export default defineConfig({
   plugins: [svelte(), svelteTesting()],
   test: {
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'tests/unit/**/*.test.ts'],
     // La logica di dominio gira in Node; i test dei componenti scelgono jsdom con
     // il commento `// @vitest-environment jsdom` in cima al file.
     environment: 'node',
