@@ -24,6 +24,7 @@
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "5.3.1",
     "@lucide/svelte": "1.96.0",
+    "canvas-confetti": "1.9.4",
     "dexie": "4.4.7",
     "fflate": "0.8.4",
     "svelte": "5.63.0",
@@ -37,6 +38,7 @@
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/svelte": "5.4.2",
     "@tsconfig/svelte": "5.0.9",
+    "@types/canvas-confetti": "1.9.0",
     "@types/node": "24.19.5",
     "@vite-pwa/assets-generator": "2.0.0",
     "eslint": "10.17.0",
