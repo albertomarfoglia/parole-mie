@@ -85,11 +85,11 @@ Priorità: **M** = obbligatorio per la prima versione usabile, **S** = dopo, **C
 
 ### 4.7 Area caregiver (CARE)
 
-- **CARE-1 (M)** Accesso con PIN; uscita automatica dopo 5 minuti di inattività.
+- **CARE-1 (M)** Accesso con PIN di 4 cifre, salvato come impronta con sale; uscita automatica dopo 5 minuti di inattività. «PIN dimenticato» si sblocca scrivendo «CANCELLA PIN» e fa scegliere un PIN nuovo, senza perdere dati.
 - **CARE-2 (M)** Aggiungi parola: foto (fotocamera o galleria, ritaglio quadrato), parola, sillabe, tema, audio della parola e della sillaba iniziale registrati con MediaRecorder.
-- **CARE-3 (M)** Modifica, disattiva, elimina parole; gestione dei temi.
-- **CARE-4 (M)** Backup ed esportazione di tutto in un file .zip; importazione su altro dispositivo.
-- **CARE-5 (M)** Impostazioni: traguardo giornaliero, durata sessione, esercizi attivi, modalità di aiuto, suoni, ASR, frasi di complimento registrate.
+- **CARE-3 (M)** Modifica, disattiva, elimina parole; gestione dei temi. Al primo accesso ci sono quattro temi modificabili (Famiglia, Casa, Cibo e bevande, Fuori casa); un tema si elimina solo se è vuoto.
+- **CARE-4 (M)** Backup ed esportazione di tutto in un file .zip; importazione su altro dispositivo. L'importazione sostituisce tutti i dati, dopo una conferma. Promemoria se l'ultimo backup ha più di 7 giorni o non è mai stato fatto.
+- **CARE-5 (M)** Impostazioni: nome della paziente e forma dei complimenti («Brava!» o «Bravo!»), saluto registrato, traguardo giornaliero, durata sessione, esercizi attivi, modalità di aiuto, suoni, ASR, frasi di complimento registrate.
 - **CARE-6 (S)** Report per il logopedista (CSV + pagina stampabile): parole, accuratezza senza aiuti per esercizio, aiuto medio e suo andamento, minuti per settimana.
 - **CARE-7 (S)** Pacchetto dimostrativo di 30 parole comuni con immagini libere, per provare l'app senza dati personali.
 
@@ -359,7 +359,8 @@ interface WordProgress {  // derivato, ricalcolabile dagli Attempt
 }
 
 interface Settings {
-  pinHash: string; patientName: string; greetingAudioId?: string;
+  pinHash: string; patientName: string; patientGender: 'f' | 'm';
+  greetingAudioId?: string; lastBackupAt?: number;
   dailyGoalMin: number; sessionSize: number;
   hintsEnabled: boolean; defaultHintMode: 'prova' | 'facile';
   enabledExercises: ExerciseCode[]; phase: 1 | 2 | 3 | 4;
