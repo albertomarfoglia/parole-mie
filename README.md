@@ -59,6 +59,8 @@ Lo sviluppo procede per milestone (vedi `docs/SPEC.md`, sezione 12) con l'aiuto 
 
 Nessun dato personale va nel repository. La cartella `content/` è esclusa da git; per sviluppo e test si usa solo il pacchetto dimostrativo in `public/demo/`. L'app non fa richieste di rete dopo l'installazione.
 
+Il PIN dell'area caregiver evita che la paziente entri per sbaglio, ma **non protegge i dati**: non c'è crittografia, e chi ha il tablet in mano può leggerli (PRIV-4). Il backup `.zip` contiene foto e voci di famiglia: conservalo in un posto sicuro e non caricarlo nel repository.
+
 ## Dipendenze e licenze
 
 Incluse nell'app:
@@ -70,12 +72,12 @@ Incluse nell'app:
 | workbox-window | 7.4.1 | MIT |
 | Atkinson Hyperlegible (font, @fontsource) | 5.3.1 | SIL Open Font License 1.1 |
 | Lucide (icone, @lucide/svelte) | 1.96.0 | ISC |
+| fflate (backup .zip) | 0.8.4 | MIT |
 
 Previste nelle milestone successive:
 
 | Componente | Licenza |
 | --- | --- |
-| fflate | MIT |
 | canvas-confetti | ISC |
 | OpenMoji (immagini demo) | CC BY-SA 4.0 |
 | vosk-browser (opzionale) | Apache-2.0 |

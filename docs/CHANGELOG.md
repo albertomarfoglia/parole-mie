@@ -24,6 +24,14 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
   - `src/domain/`: giorni in ora locale; scheduler Leitner a 5 scatole, mosso solo da «Dillo tu» (NAME-6); livelli adattivi per esercizio, sopra l'85% / sotto il 60% su 10 tentativi senza aiuti (EX-2, EX-3); tempo attivo che esclude le pause oltre 60 s e la «Pausa», minuti di oggi e della settimana, ore verso le 50, giorni di pratica da 5 minuti (PROG-1, HOME-3); parole conquistate in 3 giorni senza aiuto (PROG-2); gradini della scala con quelli senza esercizio attivo saltati (PATH-1); ricalcolo di `WordProgress` dai tentativi; impostazioni predefinite della fase 1 (CARE-5).
   - Sillabazione italiana con 121 casi di test, comprese doppie, gl, gn, sc, dittonghi, trittonghi e iati, ed eccezioni per gli iati senza accento scritto (SYL-1).
   - `src/data/repository/`: parole (sillabe proposte e verificate, media eliminati se non usati, tentativi conservati), temi, media, tentativi con aggiornamento del progresso nella stessa transazione e segnale di nuova conquista, sessioni, impostazioni (EX-1, NAME-4, CARE-3).
+- **M1.2 · Area caregiver**
+  - Accesso dal lucchetto della home con PIN di 4 cifre, salvato come impronta PBKDF2-SHA-256 con sale; «PIN dimenticato» chiede di scrivere «CANCELLA PIN» e non cancella i dati; uscita automatica dopo 5 minuti senza interazione (CARE-1, PRIV-4, decisione C1).
+  - Schede Parole, Temi, Impostazioni e Backup; la scheda Report resta nascosta fino a M2 (C5). Al primo accesso si creano i temi Famiglia, Casa, Cibo e bevande, Fuori casa (C4).
+  - Editor della parola: foto dalla fotocamera o dalla galleria con ritaglio quadrato e zoom, salvata in WebP fino a 1024 px; sillabe proposte e correggibili, controllate perché ricompongano la parola; audio della parola e della sillaba iniziale registrati in Opus, con ascolto e forma d'onda (CARE-2, SYL-1, PERF-3).
+  - Elenco delle parole con filtro per tema, gradino della scala e interruttore attiva/disattiva; modifica ed eliminazione; temi rinominabili, ordinabili ed eliminabili se vuoti (CARE-3).
+  - Impostazioni: nome, «Brava!»/«Bravo!» (C2), saluto registrato, traguardo, parole per sessione, esercizi attivi, modalità di aiuto, aiuti, suoni, 5–10 complimenti registrati, cambio PIN (CARE-5, HOME-2, FB-3).
+  - Backup in un file `.zip` con fflate (dati, foto e audio); l'importazione verifica il file e sostituisce tutto dopo una conferma (C3); promemoria se l'ultimo backup ha più di 7 giorni o non è mai stato fatto; spazio usato (CARE-4).
+  - Test: PIN, ritaglio, percorsi, inattività, forma d'onda, editor delle sillabe, tastierino, giro completo del backup con byte identici; e2e «aggiungi parola» con fotocamera e microfono finti, in orizzontale e in verticale (§13).
 - Verifica di M0: installazione e apertura in modalità aereo riuscite sul tablet Android.
 
 ### Modificato
