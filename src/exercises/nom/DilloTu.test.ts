@@ -5,14 +5,15 @@ import type { Word } from '../../domain/types';
 import DilloTu from './DilloTu.svelte';
 import RispostaGiusta from './RispostaGiusta.svelte';
 
-const voci = vi.hoisted(() => ({ riproduciMedia: vi.fn(() => Promise.resolve()) }));
+const voci = vi.hoisted(() => ({ riproduciMedia: vi.fn(() => Promise.resolve(true)) }));
 vi.mock('../../audio/voci', () => voci);
 vi.mock('../../audio/suoni', () => ({ suonoMorbido: vi.fn(), suonoFesta: vi.fn() }));
-vi.mock('../../audio/etichette', () => ({ diciEtichetta: vi.fn(() => Promise.resolve()) }));
+const etichette = vi.hoisted(() => ({ diciEtichetta: vi.fn(() => Promise.resolve(true)) }));
+vi.mock('../../audio/etichette', () => etichette);
 vi.mock('../../data/repository/media', () => ({ leggiMedia: () => Promise.resolve(undefined) }));
 const festa = vi.hoisted(() => ({
   avviaFesta: vi.fn(),
-  diciComplimento: vi.fn(() => Promise.resolve()),
+  diciComplimento: vi.fn(() => Promise.resolve(true)),
 }));
 vi.mock('../../ui/patient/festa', () => festa);
 
@@ -138,6 +139,34 @@ describe('RispostaGiusta (FB-1, FB-3)', () => {
     });
     expect(screen.getByText('Conquistata!')).toBeInTheDocument();
     expect(festa.avviaFesta).toHaveBeenCalledWith('grande', expect.anything());
+  });
+
+  it('dopo «Ancora» la parola è seguita da «Ci riproviamo insieme»', async () => {
+    render(RispostaGiusta, {
+      parola: caffe,
+      esito: { result: 'again', hintsUsed: 0 },
+      livello: 'piccolo',
+      giorniSenzaAiuto: 0,
+      contesto,
+      onavanti: vi.fn(),
+    });
+    await vi.waitFor(() => expect(etichette.diciEtichetta).toHaveBeenCalledWith('riproviamo'));
+  });
+
+  it('se «Ascolta» interrompe la parola, la sequenza automatica si ferma', async () => {
+    voci.riproduciMedia.mockResolvedValueOnce(false);
+    render(RispostaGiusta, {
+      parola: caffe,
+      esito: { result: 'said', hintsUsed: 0 },
+      livello: 'medio',
+      giorniSenzaAiuto: 1,
+      contesto,
+      onavanti: vi.fn(),
+    });
+    await fireEvent.click(screen.getByRole('button', { name: 'Ascolta' }));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(voci.riproduciMedia).toHaveBeenCalledTimes(2);
+    expect(festa.diciComplimento).not.toHaveBeenCalled();
   });
 
   it('«Avanti» prosegue', async () => {

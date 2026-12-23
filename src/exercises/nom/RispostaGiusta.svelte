@@ -40,8 +40,8 @@
     if (detta) avviaFesta(livello, contesto);
     else avviaFesta('piccolo', contesto);
     void (async () => {
-      await riproduciMedia(parola.audioWordId);
-      if (chiuso) return;
+      // Se la paziente tocca «Ascolta» mentre la parola suona, la sequenza si ferma.
+      if (!(await riproduciMedia(parola.audioWordId)) || chiuso) return;
       if (!detta) await diciEtichetta('riproviamo');
       else if (livello !== 'piccolo') await diciComplimento(contesto);
     })();

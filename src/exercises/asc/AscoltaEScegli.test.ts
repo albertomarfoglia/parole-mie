@@ -4,12 +4,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Word } from '../../domain/types';
 import AscoltaEScegli from './AscoltaEScegli.svelte';
 
-const voci = vi.hoisted(() => ({ riproduciMedia: vi.fn(() => Promise.resolve()) }));
+const voci = vi.hoisted(() => ({ riproduciMedia: vi.fn(() => Promise.resolve(true)) }));
 vi.mock('../../audio/voci', () => voci);
 vi.mock('../../data/repository/media', () => ({ leggiMedia: () => Promise.resolve(undefined) }));
 const festa = vi.hoisted(() => ({
   avviaFesta: vi.fn(),
-  diciComplimento: vi.fn(() => Promise.resolve()),
+  diciComplimento: vi.fn(() => Promise.resolve(true)),
 }));
 vi.mock('../../ui/patient/festa', () => festa);
 

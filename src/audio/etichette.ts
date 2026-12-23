@@ -12,6 +12,6 @@ export function urlEtichetta(chiave: EtichettaParlata): string {
   return `${import.meta.env.BASE_URL}${CARTELLA_ETICHETTE}/${chiave}.opus`;
 }
 
-export function diciEtichetta(chiave: EtichettaParlata): Promise<void> {
+export function diciEtichetta(chiave: EtichettaParlata): Promise<boolean> {
   return riproduci(urlEtichetta(chiave));
 }

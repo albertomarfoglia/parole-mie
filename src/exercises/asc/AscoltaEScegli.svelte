@@ -42,8 +42,9 @@
     onesito(ok);
     avviaFesta(ok ? 'medio' : 'piccolo', contesto);
     void (async () => {
-      await riproduciMedia(target.audioWordId);
-      if (ok && !chiuso) await diciComplimento(contesto);
+      // Se la paziente tocca «Ascolta» mentre la parola suona, la sequenza si ferma.
+      const finita = await riproduciMedia(target.audioWordId);
+      if (ok && finita && !chiuso) await diciComplimento(contesto);
     })();
   }
 

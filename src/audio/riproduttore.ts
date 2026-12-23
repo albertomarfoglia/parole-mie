@@ -2,21 +2,24 @@
  * Riproduce un audio alla volta: un nuovo audio ferma quello in corso, così le voci
  * (etichette, aiuti, complimenti) non si sovrappongono mai.
  */
-let attuale: { audio: HTMLAudioElement; url?: string; fine: () => void } | undefined;
+let attuale: { audio: HTMLAudioElement; url?: string; fine: (finito: boolean) => void } | undefined;
 
 export function fermaRiproduzione(): void {
   if (!attuale) return;
   attuale.audio.pause();
   if (attuale.url) URL.revokeObjectURL(attuale.url);
-  attuale.fine();
+  attuale.fine(false);
   attuale = undefined;
 }
 
 /**
  * Riproduce un Blob (voce registrata) o un URL (etichetta inclusa nell'app).
- * Si risolve alla fine dell'audio, anche se non parte o viene interrotto.
+ * Si risolve sempre: con `true` se l'audio è arrivato alla fine (o non è potuto partire),
+ * con `false` se un altro audio o `fermaRiproduzione` l'ha interrotto. Le sequenze
+ * automatiche (parola → complimento) si fermano quando l'audio è stato interrotto:
+ * così un tocco su «Ascolta» non viene coperto dal passo successivo.
  */
-export function riproduci(sorgente: Blob | string): Promise<void> {
+export function riproduci(sorgente: Blob | string): Promise<boolean> {
   fermaRiproduzione();
   return new Promise((risolvi) => {
     const url = typeof sorgente === 'string' ? undefined : URL.createObjectURL(sorgente);
@@ -24,8 +27,10 @@ export function riproduci(sorgente: Blob | string): Promise<void> {
     const voce = { audio, ...(url ? { url } : {}), fine: risolvi };
     attuale = voce;
     const chiudi = (): void => {
-      if (attuale === voce) fermaRiproduzione();
-      else risolvi();
+      if (attuale !== voce) return;
+      if (url) URL.revokeObjectURL(url);
+      attuale = undefined;
+      risolvi(true);
     };
     audio.onended = chiudi;
     audio.onerror = chiudi;

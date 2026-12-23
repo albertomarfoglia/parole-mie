@@ -24,12 +24,9 @@ export function avviaFesta(livello: LivelloFeedback, contesto: ContestoFesta): v
 }
 
 /** Il complimento a voce, alla fine della sequenza audio. */
-export async function diciComplimento(contesto: ContestoFesta): Promise<void> {
+export async function diciComplimento(contesto: ContestoFesta): Promise<boolean> {
   const id = scegliComplimento(contesto.praiseAudioIds, ultimoComplimento);
-  if (id) {
-    ultimoComplimento = id;
-    await riproduciMedia(id);
-  } else {
-    await diciEtichetta(contesto.patientGender === 'm' ? 'bravo' : 'brava');
-  }
+  if (!id) return diciEtichetta(contesto.patientGender === 'm' ? 'bravo' : 'brava');
+  ultimoComplimento = id;
+  return riproduciMedia(id);
 }
