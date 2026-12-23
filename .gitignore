@@ -1,0 +1,29 @@
+# Dipendenze e build
+node_modules/
+dist/
+dev-dist/
+coverage/
+playwright-report/
+test-results/
+
+# DATI PERSONALI: mai nel repository
+content/
+backup/
+*.parolemie.zip
+*-backup.zip
+
+# Modelli ASR scaricati in locale
+public/models/
+
+# Ambiente
+.env
+.env.*
+!.env.example
+
+# Editor e sistema
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log

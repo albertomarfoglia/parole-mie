@@ -1,0 +1,3 @@
+#!/bin/sh
+# Attivazione (una volta per clone): git config core.hooksPath .githooks
+exec sh scripts/check-no-personal-data.sh --staged

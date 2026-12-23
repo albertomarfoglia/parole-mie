@@ -1,0 +1,110 @@
+# Parole Mie
+
+App web open-source per allenare a casa il linguaggio dopo un ictus, pensata per persone con **afasia cronica** e per chi le assiste.
+
+Si installa su un tablet Android come app (PWA), funziona **completamente offline** e tiene tutti i dati **solo sul dispositivo**.
+
+> ⚠️ **Avvertenza.** Parole Mie è un progetto personale e sperimentale. **Non è un dispositivo medico** e non sostituisce la logopedia. Va usato con la supervisione di un logopedista, che sceglie parole, esercizi e livelli adatti alla persona.
+
+## Cosa fa
+
+- **Esercizi di linguaggio** basati su terapie pubblicate: ascolta e scegli, dillo tu (denominazione con aiuti), leggi e abbina, scrivi (copia e richiama), azioni, chi fa cosa, dialoghi.
+- **Stimolazione cognitiva** leggera e personale: ricorda la sequenza, metti in ordine, ascolta e fermati.
+- **Parole personali**: foto e voce dei familiari, caricate dal caregiver.
+- **Gratificazione gentile**: nessun errore mostrato, complimenti con la voce di casa, album delle parole conquistate.
+- **Percorso a tappe** e report dei progressi per il logopedista.
+
+La specifica completa, con le fonti scientifiche, è in [`docs/SPEC.md`](docs/SPEC.md).
+
+## Stato
+
+In sviluppo. Vedi [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
+
+## Installazione sul tablet
+
+1. Apri con **Chrome** l'indirizzo dell'app pubblicata su GitHub Pages.
+2. Menu ⋮ → **Aggiungi a schermata Home** (o **Installa app**).
+3. Apri l'app una volta con la connessione attiva: da quel momento funziona offline.
+4. Consigliato: attiva il **blocco app** di Android (Impostazioni → Sicurezza → Blocco app, il nome varia per produttore), così la paziente non esce dall'app per sbaglio.
+
+Fai un **backup** regolare dall'area caregiver (file .zip): i dati vivono solo sul tablet.
+
+## Sviluppo
+
+Requisiti: Node.js LTS.
+
+```bash
+npm install
+git config core.hooksPath .githooks   # una volta: blocca i commit di dati personali
+npx playwright install chromium       # una volta: browser per i test end-to-end
+npm run dev        # sviluppo
+npm run lint       # ESLint, Prettier, svelte-check
+npm run test       # test unitari (Vitest)
+npm run test:e2e   # test end-to-end sulla build (Playwright)
+npm run build      # build di produzione
+npm run icons      # rigenera le icone PNG da public/favicon.svg
+```
+
+### Pubblicazione
+
+La CI (`.github/workflows/ci.yml`) esegue lint, test, build ed end-to-end su ogni pull request. La pubblicazione su GitHub Pages (`deploy.yml`) parte solo dai push su `main`. Va abilitata una volta su GitHub: *Settings → Pages → Source: GitHub Actions*.
+
+### Aggiornamenti dell'app
+
+Quando esce una nuova versione, il tablet la scarica in background e la usa dalla **riapertura successiva** dell'app (chiudila dalle app recenti e riaprila). Durante l'uso non compaiono avvisi e la pagina non si ricarica.
+
+Lo sviluppo procede per milestone (vedi `docs/SPEC.md`, sezione 12) con l'aiuto di Claude Code; i prompt usati sono in [`docs/PROMPTS.md`](docs/PROMPTS.md).
+
+### Privacy
+
+Nessun dato personale va nel repository. La cartella `content/` è esclusa da git; per sviluppo e test si usa solo il pacchetto dimostrativo in `public/demo/`. L'app non fa richieste di rete dopo l'installazione.
+
+## Dipendenze e licenze
+
+Incluse nell'app:
+
+| Componente | Versione | Licenza |
+| --- | --- | --- |
+| Svelte | 5.63.0 | MIT |
+| Dexie.js | 4.4.7 | Apache-2.0 |
+| workbox-window | 7.4.1 | MIT |
+| Atkinson Hyperlegible (font, @fontsource) | 5.3.1 | SIL Open Font License 1.1 |
+| Lucide (icone, @lucide/svelte) | 1.96.0 | ISC |
+
+Previste nelle milestone successive:
+
+| Componente | Licenza |
+| --- | --- |
+| fflate | MIT |
+| canvas-confetti | ISC |
+| OpenMoji (immagini demo) | CC BY-SA 4.0 |
+| vosk-browser (opzionale) | Apache-2.0 |
+
+Strumenti di sviluppo, build e test (non finiscono nell'app, tranne il service worker generato da Workbox, MIT):
+
+| Componente | Versione | Licenza |
+| --- | --- | --- |
+| Vite | 8.4.5 | MIT |
+| @sveltejs/vite-plugin-svelte | 7.4.0 | MIT |
+| TypeScript | 6.0.3 | Apache-2.0 |
+| svelte-check, @tsconfig/svelte | 4.8.2, 5.0.9 | MIT |
+| vite-plugin-pwa (Workbox) | 2.0.0 | MIT |
+| @vite-pwa/assets-generator | 2.0.0 | MIT |
+| Vitest, jsdom | 5.1.2, 31.3.0 | MIT |
+| @testing-library/svelte, /jest-dom, /dom | 5.4.2, 8.0.0, 10.4.2 | MIT |
+| fake-indexeddb | 6.2.9 | Apache-2.0 |
+| Playwright | 1.66.1 | Apache-2.0 |
+| ESLint, @eslint/js, typescript-eslint | 10.17.0, 10.0.1, 8.77.0 | MIT |
+| eslint-plugin-svelte, eslint-config-prettier, globals | 3.24.1, 10.2.0, 17.15.1 | MIT |
+| Prettier, prettier-plugin-svelte | 3.10.3, 4.2.0 | MIT |
+| @types/node | 24.19.5 | MIT |
+
+TypeScript resta alla 6.0 perché typescript-eslint 8.77 non supporta ancora la 7.
+
+*Aggiornare queste tabelle a ogni nuova dipendenza.*
+
+Immagini dimostrative: [OpenMoji](https://openmoji.org/), il progetto emoji open-source, licenza CC BY-SA 4.0.
+
+## Licenza
+
+Il codice è distribuito con licenza **GNU GPL v3.0 o successiva**. Vedi [`LICENSE`](LICENSE).

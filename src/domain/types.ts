@@ -1,0 +1,120 @@
+/**
+ * Tipi del modello dati (SPEC §11). Solo tipi: nessuna dipendenza da UI o da Dexie.
+ */
+
+export const EXERCISE_CODES = [
+  'ASC',
+  'NOM',
+  'LEG',
+  'SCR',
+  'SIL',
+  'AZI',
+  'FRA',
+  'DIA',
+  'RIT',
+  'COG-ASF',
+  'COG-SEQ',
+  'COG-NBK',
+  'COG-ORD',
+] as const;
+
+export type ExerciseCode = (typeof EXERCISE_CODES)[number];
+
+export type HintMode = 'prova' | 'facile';
+
+export interface Word {
+  /** uuid */
+  id: string;
+  /** es. "caffè" */
+  text: string;
+  /** es. ["caf", "fè"] (SYL-1) */
+  syllables: string[];
+  themeId: string;
+  /** -> Media */
+  imageId: string;
+  /** -> Media, voce del caregiver */
+  audioWordId?: string;
+  audioFirstSyllableId?: string;
+  /** -> Media, per EX-AZI (verbi) */
+  videoId?: string;
+  kind: 'noun' | 'verb' | 'name';
+  /** Non indicizzabile in IndexedDB: si filtra in memoria (decisione D6). */
+  active: boolean;
+  createdAt: number;
+}
+
+export interface Theme {
+  id: string;
+  name: string;
+  imageId?: string;
+  order: number;
+}
+
+export interface Media {
+  id: string;
+  kind: 'image' | 'audio' | 'video';
+  mime: string;
+  blob: Blob;
+}
+
+/** Per COG-ORD. */
+export interface Sequence {
+  id: string;
+  title: string;
+  steps: { imageId: string; audioId?: string; label: string }[];
+}
+
+export interface Attempt {
+  id: string;
+  /** Assente per esercizi COG non legati a una parola. */
+  wordId?: string;
+  sessionId: string;
+  exercise: ExerciseCode;
+  level: 1 | 2 | 3;
+  hintMode: HintMode;
+  at: number;
+  hintsUsed: 0 | 1 | 2 | 3;
+  result: 'said' | 'again';
+  source: 'self' | 'asr' | 'caregiver';
+  asrConfidence?: number;
+  durationMs: number;
+}
+
+export interface Session {
+  id: string;
+  startedAt: number;
+  endedAt?: number;
+  /** Esclude le pause oltre 60 s senza interazione. */
+  activeMs: number;
+  exercises: ExerciseCode[];
+  mood?: 1 | 2 | 3;
+}
+
+/** Derivato, ricalcolabile dagli Attempt. */
+export interface WordProgress {
+  wordId: string;
+  /** Leitner */
+  box: 1 | 2 | 3 | 4 | 5;
+  dueAt: number;
+  /** Date ISO; "conquistata" a 3 (PROG-2). */
+  daysSaidUnaided: string[];
+  ladderStep: 1 | 2 | 3 | 4 | 5 | 6;
+}
+
+export interface Settings {
+  pinHash: string;
+  patientName: string;
+  greetingAudioId?: string;
+  dailyGoalMin: number;
+  sessionSize: number;
+  hintsEnabled: boolean;
+  defaultHintMode: HintMode;
+  enabledExercises: ExerciseCode[];
+  phase: 1 | 2 | 3 | 4;
+  praiseAudioIds: string[];
+  soundsOn: boolean;
+  asrEnabled: boolean;
+  asrThreshold: number;
+  /** es. "17:30" */
+  reminderTime?: string;
+}
