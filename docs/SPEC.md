@@ -45,7 +45,7 @@ Priorità: **M** = obbligatorio per la prima versione usabile, **S** = dopo, **C
 
 - **HOME-1 (M)** Schermata con 2–4 grandi pulsanti a icona: "Allenati", "I miei progressi", "Il mio cammino". Nessun menu nascosto.
 - **HOME-2 (M)** Saluto con nome e una frase audio registrata dal caregiver (es. "Ciao mamma, iniziamo?").
-- **HOME-3 (M)** Indicatore visivo del traguardo giornaliero (es. 15 minuti) come anello che si riempie, più i giorni di pratica della settimana.
+- **HOME-3 (M)** Indicatore visivo del traguardo giornaliero (es. 15 minuti) come anello che si riempie, più i giorni di pratica della settimana (da lunedì). Un giorno conta come giorno di pratica con almeno 5 minuti attivi; con meno il pallino resta vuoto, ma nulla si perde.
 - **HOME-4 (S)** Scelta del tema (Famiglia, Casa, Cibo, …) tramite schede con foto.
 
 ### 4.2 Esercizio di denominazione (NAME) — è l'esercizio EX-NOM
@@ -55,7 +55,7 @@ Priorità: **M** = obbligatorio per la prima versione usabile, **S** = dopo, **C
 - **NAME-3 (M)** Autovalutazione con due pulsanti grandi e non giudicanti: "Detta!" (verde) e "Ancora" (neutro, mai rosso).
 - **NAME-4 (M)** Registrare per ogni tentativo: parola, esercizio, numero di aiuti usati, esito, durata.
 - **NAME-5 (M)** Sessione di 10 parole o tempo libero; pausa possibile in ogni momento.
-- **NAME-6 (M)** Selezione delle parole con ripetizione spaziata semplice (Leitner a 5 scatole): le parole difficili tornano più spesso.
+- **NAME-6 (M)** Selezione delle parole con ripetizione spaziata semplice (Leitner a 5 scatole): le parole difficili tornano più spesso. Muove le scatole solo EX-NOM: detta senza aiuto → sale di una scatola; con l'aiuto 1 o 2 → resta; con l'aiuto 3 o «Ancora» → torna alla scatola 1. Attese: scatola 1 alla sessione successiva, poi 1, 3, 7 e 14 giorni (dall'inizio del giorno stabilito). La paziente non vede le scatole.
 - **NAME-7 (S)** Difficoltà adattiva: se 3 parole di fila richiedono l'aiuto 3, il sistema propone parole più facili o passa alla modalità "Facile" (FB-2).
 
 ### 4.3 Sillabe come supporto (SYL)
@@ -79,7 +79,7 @@ Priorità: **M** = obbligatorio per la prima versione usabile, **S** = dopo, **C
 ### 4.6 Progressi (PROG)
 
 - **PROG-1 (M)** Minuti di pratica di oggi e della settimana; ore totali verso l'obiettivo di 50 h.
-- **PROG-2 (M)** Parole "conquistate": dette senza aiuto in 3 giorni diversi.
+- **PROG-2 (M)** Parole "conquistate": dette senza aiuto in 3 giorni diversi del calendario locale. Contano solo i successi in EX-NOM (la parola detta, non solo riconosciuta), con qualsiasi fonte dell'esito.
 - **PROG-3 (S)** Serie di giorni clemente (vedi FB-6).
 - **PROG-4 (S)** Album: ogni parola conquistata diventa una figurina colorata.
 
@@ -115,7 +115,7 @@ Rimane fuori, per ora, la **Semantic Feature Analysis**: funziona meglio nelle a
 
 - **EX-1 (M)** Ogni esercizio legge la stessa entità `Word` e scrive `Attempt` con il campo `exercise`, per misurare ogni parola su ogni canale.
 - **EX-2 (M)** Ogni esercizio ha 3 livelli di difficoltà e un algoritmo comune che sale o scende di livello in base al successo recente (EX-3).
-- **EX-3 (M)** Obiettivo di successo per esercizio intorno al 75%: sopra l'85% su 10 tentativi si sale di livello, sotto il 60% si scende. Soglie iniziali, da tarare con il logopedista.
+- **EX-3 (M)** Obiettivo di successo per esercizio intorno al 75%: sopra l'85% su 10 tentativi si sale di livello, sotto il 60% si scende. Soglie iniziali, da tarare con il logopedista. Successo = detta, o scelta giusta, senza aiuti. Si guardano gli ultimi 10 tentativi al livello attuale; dopo un cambio di livello il conteggio riparte. Il livello si ricalcola dai tentativi, non si salva.
 - **EX-4 (S)** Il caregiver attiva o disattiva ciascun esercizio; quelli di livello C partono sempre disattivati.
 
 ## 6. Stimolazione cognitiva (COG)
@@ -189,7 +189,7 @@ Con 2 sessioni al giorno per 4–5 giorni si arriva a circa 3 ore a settimana, l
 
 Una fase sbloccata non chiude le precedenti: le parole già conquistate tornano nel riscaldamento e nel ripasso.
 
-- **PATH-1 (M)** Stato di ogni parola sulla scala, visibile al caregiver.
+- **PATH-1 (M)** Stato di ogni parola sulla scala, visibile al caregiver. I gradini 1, 2, 3, 5 e 6 si superano con un esito positivo del loro esercizio (ASC, LEG, NOM anche con aiuti, SCR, FRA o DIA) in 2 giorni diversi; il gradino 4 coincide con «parola conquistata». I gradini il cui esercizio non è attivo si saltano. Il gradino attuale è quello dopo il più alto superato: chi dice la parola la sa anche riconoscere, anche se non ha mai fatto EX-ASC su di essa.
 - **PATH-2 (M)** Generatore di sessione che segue lo schema 7.2.
 - **PATH-3 (S)** Sblocco delle fasi con conferma del caregiver e schermata «Il mio cammino» per la paziente.
 
@@ -369,7 +369,7 @@ interface Settings {
 }
 ```
 
-- Il tempo di pratica (`activeMs`) esclude le pause oltre 60 s senza interazione.
+- Il tempo di pratica (`activeMs`) esclude le pause oltre 60 s senza interazione: un intervallo più lungo non conta per niente, e non conta il tempo passato in «Pausa». Una sessione conta nel giorno in cui è iniziata.
 - Lo schema è versionato con le migrazioni di Dexie; il backup include `schemaVersion`.
 
 ## 12. Piano di sviluppo
