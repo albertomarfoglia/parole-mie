@@ -10,18 +10,272 @@ export const testi = {
   },
   home: {
     saluto: 'Ciao!',
+    salutoNome: 'Ciao {nome}!',
     ascoltaSaluto: 'Ascolta il saluto',
     allenati: 'Allenati',
-    /** Testo del mockup 01; 3 parole contro le 1–2 di A11Y-1: da decidere in M1. */
+    /** Mockup 01: unica eccezione alle 1–2 parole di A11Y-1 (decisione F2, il possessivo conta). */
     progressi: 'I miei progressi',
     areaCaregiver: 'Area caregiver',
+    /** Solo per gli screen reader: i pallini della settimana. */
+    giornoPraticato: '{giorno}: praticato',
+    giornoNonPraticato: '{giorno}',
+    giorniSettimana: ['L', 'M', 'M', 'G', 'V', 'S', 'D'],
+    nomiGiorni: ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica'],
+    settimana: 'Giorni di pratica di questa settimana',
+  },
+  /** Fine sessione (FB-4, FB-5, mockup 08). */
+  fine: {
+    titolo: 'Che bella sessione!',
+    traguardo: 'Traguardo di oggi raggiunto',
+    minuti: 'minuti di pratica',
+    minuto: 'minuto di pratica',
+    dette: { f: 'parole dette da sola', m: 'parole dette da solo' },
+    detta: { f: 'parola detta da sola', m: 'parola detta da solo' },
+    conquistata: 'parola conquistata!',
+    conquistate: 'parole conquistate!',
+    menoAiuti: 'Ti servono meno aiuti della settimana scorsa',
+    fine: 'Fine',
+  },
+  /** I miei progressi, versione base (PROG-1, PROG-2, mockup 04). */
+  progressi: {
+    titolo: 'I miei progressi',
+    indietro: 'Indietro',
+    ore: 'Ore di pratica',
+    suObiettivo: 'su {totale}',
+    settimana: 'Questa settimana',
+    minutiSettimana: 'minuti',
+    giorniSettimana: 'giorni su 7',
+    conquistate: 'parole conquistate',
+    conquistata: 'parola conquistata',
   },
   traguardo: {
     /** Sotto il numero dei minuti fatti oggi, es. "di 15 min". */
     diMinuti: 'di {totale} min',
     descrizione: '{fatti} minuti di pratica su {totale}',
   },
+  /** Testi rivolti alla paziente che cambiano con il genere (decisione C2). */
+  paziente: {
+    brava: { f: 'Brava!', m: 'Bravo!' },
+    daSola: { f: 'da sola', m: 'da solo' },
+  },
+  /** Schermate degli esercizi della paziente (mockup 02, 03, 06). */
+  esercizi: {
+    pausa: 'Pausa',
+    riprendi: 'Riprendi',
+    casa: 'Casa',
+    aiuto: 'Aiuto',
+    altroAiuto: 'Altro aiuto',
+    detta: 'Detta!',
+    ancora: 'Ancora',
+    ascolta: 'Ascolta',
+    avanti: 'Avanti',
+    /** Schermata breve e silenziosa prima della prima parola, senza numeri né conto alla rovescia. */
+    iniziamo: 'Iniziamo!',
+    si: 'Sì!',
+    /** Frase che si sente dopo «Ancora» (FB-3): non è l'etichetta di un pulsante. */
+    riproviamo: 'Ci riproviamo insieme',
+    conquistata: 'Conquistata!',
+    senzaAiuti: 'Senza aiuti: {n} giorni su 3',
+    /** Solo per gli screen reader: la foto da nominare non deve suggerire la parola. */
+    fotoDaNominare: 'Foto da nominare',
+    foto: 'Foto {n}',
+    avanzamento: 'Parola {n} di {totale}',
+    ascoltaSillaba: 'Ascolta la sillaba',
+    ascoltaParola: 'Ascolta la parola',
+    inPausa: 'In pausa',
+    nessunaParola: 'Nessuna parola da allenare: chiedi al caregiver di aggiungerne.',
+  },
+  caregiver: {
+    titolo: 'Area caregiver',
+    esci: 'Esci',
+    schede: {
+      parole: 'Parole',
+      temi: 'Temi',
+      impostazioni: 'Impostazioni',
+      backup: 'Backup',
+    },
+    pin: {
+      indietro: 'Indietro',
+      inserisci: 'Inserisci il PIN',
+      scegli: 'Scegli un PIN di 4 cifre',
+      conferma: 'Scrivi di nuovo il PIN',
+      diversi: 'I due PIN non coincidono. Riprova.',
+      sbagliato: 'PIN non corretto. Riprova.',
+      cancellaCifra: 'Cancella l’ultima cifra',
+      cifreInserite: '{n} cifre su 4',
+      dimenticato: 'PIN dimenticato?',
+      reimpostaTitolo: 'Reimposta il PIN',
+      reimpostaSpiega: 'Per scegliere un PIN nuovo scrivi «{frase}». I dati restano tutti.',
+      reimpostaConferma: 'Reimposta',
+      annulla: 'Annulla',
+      nota: 'Il PIN evita gli ingressi per sbaglio ma non protegge i dati: chi ha il tablet in mano può leggerli.',
+    },
+    temi: {
+      titolo: 'Temi',
+      nomeNuovo: 'Nome del nuovo tema',
+      aggiungi: 'Aggiungi',
+      rinomina: 'Rinomina',
+      salva: 'Salva',
+      annulla: 'Annulla',
+      elimina: 'Elimina',
+      su: 'Sposta su',
+      giu: 'Sposta giù',
+      foto: 'Foto del tema',
+      nonVuoto: 'Il tema «{tema}» contiene parole: spostale o eliminale prima.',
+      numeroParole: '{n} parole',
+      nessuno: 'Nessun tema. Creane uno per iniziare.',
+      /** Decisione C4: temi creati al primo accesso, modificabili. */
+      iniziali: ['Famiglia', 'Casa', 'Cibo e bevande', 'Fuori casa'],
+    },
+    parole: {
+      titolo: 'Parole',
+      nuova: 'Nuova parola',
+      nessuna: 'Nessuna parola. Aggiungi la prima!',
+      tuttiITemi: 'Tutti i temi',
+      filtroTema: 'Mostra',
+      attiva: 'Attiva',
+      disattivata: 'Disattivata',
+      cambiaStato: 'Attiva o disattiva «{parola}»',
+      gradino: 'Gradino {n} · {nome}',
+      gradini: {
+        1: 'Ascolta e scegli',
+        2: 'Leggi e abbina',
+        3: 'Dillo con aiuto',
+        4: 'Dillo da sola',
+        5: 'Scrivila',
+        6: 'Usala',
+      },
+      demo: {
+        titolo: 'Parole di prova',
+        spiega:
+          '80 parole d’uso quotidiano, soprattutto oggetti di casa e cibi, con immagini e voce sintetica, per provare l’app. Le foto e le voci di casa funzionano meglio: quando hai le parole vere, togli queste.',
+        carica: 'Carica parole di prova',
+        togli: 'Togli parole di prova',
+        caricando: 'Sto preparando le parole…',
+        caricate: 'Parole di prova caricate: {n}.',
+        tolte: 'Parole di prova tolte: {n}.',
+        conferma:
+          'Togliere le parole di prova? Vanno via anche i loro progressi. Le parole che hai aggiunto tu restano.',
+        errore: 'Non sono riuscito a caricare le parole di prova. Riprova.',
+        crediti: 'Immagini: OpenMoji, licenza CC BY-SA 4.0. Voce: Piper, voce Paola.',
+      },
+    },
+    editor: {
+      nuova: 'Nuova parola',
+      modifica: 'Modifica parola',
+      foto: 'Foto',
+      scattaFoto: 'Scatta foto',
+      galleria: 'Dalla galleria',
+      zoom: 'Ingrandimento',
+      spostaFoto: 'Trascina la foto per centrarla',
+      fotoErrore: 'Non riesco ad aprire questa foto. Prova con un’altra.',
+      parola: 'Parola',
+      tema: 'Tema',
+      tipo: 'Tipo',
+      tipi: { noun: 'Oggetto', verb: 'Azione', name: 'Persona' },
+      sillabe: 'Sillabe',
+      sillabeNota: '(proposte in automatico, tocca per correggere)',
+      sillabeCampo: 'Separa le sillabe con un trattino',
+      sillabeErrate: 'Le sillabe devono ricomporre la parola.',
+      applica: 'Applica',
+      annulla: 'Annulla',
+      audio: 'Audio con la tua voce',
+      parolaIntera: 'Parola intera',
+      sillabaIniziale: 'Sillaba iniziale «{sillaba}»',
+      attiva: 'Usa negli esercizi',
+      salva: 'Salva parola',
+      elimina: 'Elimina parola',
+      confermaElimina: 'Eliminare «{parola}»? La foto e gli audio verranno cancellati.',
+      mancaFoto: 'Aggiungi una foto.',
+      mancaParola: 'Scrivi la parola.',
+      mancaTema: 'Scegli un tema.',
+    },
+    audio: {
+      registra: 'Registra',
+      ferma: 'Ferma',
+      ascolta: 'Ascolta',
+      registraDiNuovo: 'Registra di nuovo',
+      nonRegistrato: 'Non ancora registrato',
+      inRegistrazione: 'Sto registrando…',
+      microfonoNegato: 'Il microfono non è disponibile. Controlla i permessi di Chrome.',
+      durata: '{secondi} s',
+    },
+    impostazioni: {
+      titolo: 'Impostazioni',
+      paziente: 'La paziente',
+      nome: 'Nome',
+      genere: 'Le diciamo',
+      generi: { f: '«Brava!»', m: '«Bravo!»' },
+      saluto: 'Saluto in apertura (es. «Ciao mamma, iniziamo?»)',
+      salutoBreve: 'Saluto',
+      allenamento: 'Allenamento',
+      traguardo: 'Traguardo giornaliero, in minuti',
+      parolePerSessione: 'Parole per sessione',
+      esercizi: 'Esercizi attivi',
+      nomiEsercizi: { ASC: 'Ascolta e scegli', NOM: 'Dillo tu' },
+      modoAiuto: 'Aiuti',
+      modi: {
+        prova: 'Prova tu: prima il tentativo, poi gli aiuti',
+        facile: 'Facile: prima il modello',
+      },
+      aiutiAttivi: 'Pulsante «Aiuto» disponibile',
+      suoni: 'Suoni',
+      complimenti: 'Frasi di complimento',
+      complimentiNota: 'Registra da 5 a 10 frasi con una voce di famiglia (es. «Bravissima!»).',
+      complimentiConteggio: '{n} frasi registrate',
+      complimentiPochi:
+        'Finché non ne registri almeno 5, l’app usa anche la voce sintetica «{brava}».',
+      nuovoComplimento: 'Nuova frase',
+      elimina: 'Elimina',
+      sicurezza: 'PIN',
+      cambiaPin: 'Cambia PIN',
+      pinCambiato: 'PIN cambiato.',
+      salvato: 'Salvato',
+    },
+    backup: {
+      titolo: 'Backup',
+      esporta: 'Esporta backup',
+      esportaNota:
+        'Crea un file .zip con parole, foto, audio e progressi. Copialo fuori dal tablet.',
+      importa: 'Importa backup',
+      importaNota: 'Sostituisce tutti i dati di questo tablet con quelli del file.',
+      confermaImporta:
+        'Tutti i dati di questo tablet saranno sostituiti da quelli del backup. Continuare?',
+      esportato: 'Backup creato: {nome}',
+      importato: 'Backup importato: {parole} parole.',
+      errore: 'Questo file non è un backup valido di Parole Mie.',
+      troppoNuovo: 'Il backup viene da una versione più nuova dell’app: aggiorna l’app e riprova.',
+      ultimo: 'Ultimo backup: {data}',
+      mai: 'Non hai ancora fatto un backup.',
+      promemoria: 'È passata più di una settimana dall’ultimo backup: conviene farne uno.',
+      promemoriaMai: 'Non hai ancora fatto un backup: conviene farne uno.',
+      spazio: 'Spazio usato sul tablet: {mb} MB',
+    },
+  },
 } as const;
+
+/**
+ * Frasi dette dalla voce sintetica (A11Y-1): solo frasi di feedback, nessun pulsante parla.
+ * I file audio si generano in fase di sviluppo con `npm run audio:genera` (Piper, voce Paola
+ * lenta) e finiscono in `public/audio/ui/<chiave>.opus`. Un test verifica che siano aggiornati.
+ */
+export const etichetteParlate = {
+  cheBella: testi.fine.titolo,
+  traguardo: testi.fine.traguardo,
+  riproviamo: testi.esercizi.riproviamo,
+  brava: testi.paziente.brava.f,
+  bravo: testi.paziente.brava.m,
+} as const;
+
+export type EtichettaParlata = keyof typeof etichetteParlate;
+
+/** Testo nella forma giusta per la paziente (C2). */
+export function perGenere(
+  forme: { readonly f: string; readonly m: string },
+  genere: 'f' | 'm',
+): string {
+  return forme[genere];
+}
 
 type Stringhe<T> = { readonly [K in keyof T]: T[K] extends string ? string : Stringhe<T[K]> };
 

@@ -73,6 +73,7 @@ describe('schema Dexie (§11)', () => {
       {
         pinHash: '',
         patientName: 'Prova',
+        patientGender: 'f',
         dailyGoalMin: 15,
         sessionSize: 10,
         hintsEnabled: true,

@@ -1,0 +1,163 @@
+<!-- Area caregiver (CARE-1…5, mockup 05): barra con le schede, contenuto, uscita automatica. -->
+<script lang="ts">
+  import LockIcon from '@lucide/svelte/icons/lock';
+  import { testi } from '../../i18n/it';
+  import type { Percorso, Scheda } from '../percorso';
+  import { vai } from '../router.svelte';
+  import { accesso, blocca } from './accesso.svelte';
+  import Accesso from './Accesso.svelte';
+  import EditorParola from './EditorParola.svelte';
+  import { sorvegliaInattivita } from './inattivita';
+  import TabBackup from './TabBackup.svelte';
+  import TabImpostazioni from './TabImpostazioni.svelte';
+  import TabParole from './TabParole.svelte';
+  import TabTemi from './TabTemi.svelte';
+  import './caregiver.css';
+
+  interface Props {
+    percorso: Percorso;
+  }
+
+  let { percorso }: Props = $props();
+
+  const SCHEDE: readonly Scheda[] = ['parole', 'temi', 'impostazioni', 'backup'];
+  const schedaAttiva = $derived<Scheda>(percorso.nome === 'caregiver' ? percorso.scheda : 'parole');
+
+  let segnala: () => void = () => {};
+
+  // CARE-1: dopo 5 minuti senza interazione si torna alla home, bloccati.
+  $effect(() => {
+    if (!accesso.sbloccato) return;
+    const sorveglianza = sorvegliaInattivita(esci);
+    segnala = sorveglianza.segnala;
+    return () => sorveglianza.ferma();
+  });
+
+  // Uscendo dall'area (anche con il tasto indietro) si torna bloccati.
+  $effect(() => () => blocca());
+
+  function esci(): void {
+    blocca();
+    vai({ nome: 'home' });
+  }
+</script>
+
+{#if !accesso.sbloccato}
+  <div class="area-caregiver"><Accesso /></div>
+{:else}
+  <div
+    class="area-caregiver"
+    role="presentation"
+    onpointerdown={() => segnala()}
+    onkeydown={() => segnala()}
+  >
+    <header class="barra">
+      <span class="titolo"><LockIcon size={26} aria-hidden="true" /> {testi.caregiver.titolo}</span>
+      <nav aria-label={testi.caregiver.titolo}>
+        {#each SCHEDE as scheda (scheda)}
+          <button
+            type="button"
+            class="scheda-nav"
+            aria-current={schedaAttiva === scheda ? 'page' : undefined}
+            onclick={() => vai({ nome: 'caregiver', scheda })}
+          >
+            {testi.caregiver.schede[scheda]}
+          </button>
+        {/each}
+      </nav>
+      <button type="button" class="esci" onclick={esci}>{testi.caregiver.esci}</button>
+    </header>
+
+    <main class="contenuto">
+      {#if percorso.nome === 'nuova-parola'}
+        <EditorParola />
+      {:else if percorso.nome === 'modifica-parola'}
+        {#key percorso.id}<EditorParola id={percorso.id} />{/key}
+      {:else if schedaAttiva === 'temi'}
+        <TabTemi />
+      {:else if schedaAttiva === 'impostazioni'}
+        <TabImpostazioni />
+      {:else if schedaAttiva === 'backup'}
+        <TabBackup />
+      {:else}
+        <TabParole />
+      {/if}
+    </main>
+  </div>
+{/if}
+
+<style>
+  .barra {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 14px 32px;
+    background: var(--colore-testo);
+    color: var(--colore-su-colore);
+  }
+
+  .titolo {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 26px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  nav {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .scheda-nav {
+    min-height: 52px;
+    padding: 0 20px;
+    font: inherit;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--colore-traccia);
+    cursor: pointer;
+  }
+
+  .scheda-nav[aria-current='page'] {
+    background: var(--colore-superficie);
+    color: var(--colore-testo);
+    font-weight: 700;
+  }
+
+  .esci {
+    min-height: 52px;
+    padding: 0 22px;
+    font: inherit;
+    font-weight: 700;
+    border-radius: 12px;
+    border: 2px solid var(--colore-testo-secondario);
+    background: transparent;
+    color: var(--colore-su-colore);
+    cursor: pointer;
+  }
+
+  .contenuto {
+    padding: 32px;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  @media (orientation: portrait) {
+    .barra {
+      flex-wrap: wrap;
+      padding: 12px 20px;
+    }
+    .contenuto {
+      padding: 20px;
+    }
+  }
+</style>

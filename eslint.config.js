@@ -7,7 +7,7 @@ import svelteConfig from './svelte.config.js';
 
 /**
  * PRIV-1: nessuna richiesta di rete a runtime e nessuna Web Speech API.
- * Un'eccezione motivata (es. leggere un file di public/demo/) va segnata con
+ * Un'eccezione motivata va segnata con
  * `// eslint-disable-next-line no-restricted-globals -- motivo`.
  */
 const reteVietata = 'PRIV-1: niente richieste di rete a runtime (vedi CLAUDE.md).';

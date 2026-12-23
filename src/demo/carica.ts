@@ -1,0 +1,42 @@
+/**
+ * Prepara i file di una parola di prova nel browser: l'SVG di OpenMoji diventa un WebP
+ * quadrato di 1024 px su fondo bianco, come le foto del caregiver (PERF-3).
+ */
+import type { FileDemo } from '../data/repository/demo';
+import type { ParolaDemo } from './parole';
+
+const LATO = 1024;
+/** Margine intorno al disegno, in proporzione al lato. */
+const MARGINE = 0.12;
+
+async function svgInWebp(svg: string): Promise<Blob> {
+  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  try {
+    const img = new Image(LATO, LATO);
+    img.src = url;
+    await img.decode();
+    const tela = document.createElement('canvas');
+    tela.width = LATO;
+    tela.height = LATO;
+    const ctx = tela.getContext('2d');
+    if (!ctx) throw new Error('Canvas non disponibile');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, LATO, LATO);
+    const m = LATO * MARGINE;
+    ctx.drawImage(img, m, m, LATO - 2 * m, LATO - 2 * m);
+    return await new Promise<Blob>((risolvi, rifiuta) =>
+      tela.toBlob((b) => (b ? risolvi(b) : rifiuta(new Error('WebP'))), 'image/webp', 0.9),
+    );
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+export async function fileDemoNelBrowser(p: ParolaDemo): Promise<FileDemo> {
+  const { audioDi, svgDi } = await import('./file');
+  return {
+    immagine: await svgInWebp(await svgDi(p)),
+    parola: await audioDi(p, 'parola'),
+    sillaba: await audioDi(p, 'sillaba'),
+  };
+}

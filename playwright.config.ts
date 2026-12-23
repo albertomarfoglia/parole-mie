@@ -19,6 +19,11 @@ export default defineConfig({
     hasTouch: true,
     serviceWorkers: 'allow',
     trace: 'retain-on-failure',
+    // Microfono finto di Chromium per registrare gli audio del caregiver (CARE-2).
+    permissions: ['microphone'],
+    launchOptions: {
+      args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'],
+    },
   },
   projects: [
     {

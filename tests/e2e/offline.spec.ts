@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { primoAccesso } from './supporto';
 
 /** Attende che il service worker abbia finito la precache e controlli la pagina. */
 async function installaApp(page: import('@playwright/test').Page): Promise<void> {
@@ -89,4 +90,22 @@ test('i bersagli tattili misurano almeno 72 px e distano almeno 24 px (A11Y-2)',
         .toBeGreaterThanOrEqual(24);
     }
   }
+});
+
+test('le parole di prova si caricano in modalità aereo (PERF-1, PRIV-3)', async ({
+  page,
+  context,
+}) => {
+  await installaApp(page);
+  await context.setOffline(true);
+  await page.reload();
+
+  await primoAccesso(page);
+  await page.getByRole('button', { name: 'Carica parole di prova' }).click();
+  await expect(page.getByRole('status')).toHaveText('Parole di prova caricate: 80.', {
+    timeout: 60_000,
+  });
+  await page.getByRole('button', { name: 'Esci' }).click();
+  await page.getByRole('button', { name: 'Allenati' }).click();
+  await expect(page.getByRole('button', { name: 'Foto 1' })).toBeVisible();
 });

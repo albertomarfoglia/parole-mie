@@ -17,11 +17,6 @@
     variante?: Variante;
     /** Icona sopra il testo invece che a sinistra (come "Detta!" nel mockup 02). */
     verticale?: boolean;
-    /**
-     * URL dell'etichetta parlata. Provvisorio: in M0 suona al tocco; quando suonare
-     * (al tocco o con un altoparlante dedicato) si decide in M1 (D2).
-     */
-    audio?: string;
     disabilitato?: boolean;
     onclick?: () => void;
   }
@@ -32,18 +27,11 @@
     icona: Icona,
     variante = 'primario',
     verticale = false,
-    audio,
     disabilitato = false,
     onclick,
   }: Props = $props();
 
   function tocco(): void {
-    if (audio) {
-      const voce = new Audio(audio);
-      voce.play().catch(() => {
-        // Audio non disponibile: l'azione parte comunque (il testo e l'icona restano).
-      });
-    }
     onclick?.();
   }
 </script>

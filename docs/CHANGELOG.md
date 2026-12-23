@@ -20,6 +20,49 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
   - Struttura delle cartelle della sezione 10.
   - Verifica: installazione e apertura offline provate in locale con Chrome; la prova sul tablet Android in modalità aereo si fa dopo la pubblicazione su GitHub Pages.
 
+- **M1.1 · Dominio e dati**
+  - `src/domain/`: giorni in ora locale; scheduler Leitner a 5 scatole, mosso solo da «Dillo tu» (NAME-6); livelli adattivi per esercizio, sopra l'85% / sotto il 60% su 10 tentativi senza aiuti (EX-2, EX-3); tempo attivo che esclude le pause oltre 60 s e la «Pausa», minuti di oggi e della settimana, ore verso le 50, giorni di pratica da 5 minuti (PROG-1, HOME-3); parole conquistate in 3 giorni senza aiuto (PROG-2); gradini della scala con quelli senza esercizio attivo saltati (PATH-1); ricalcolo di `WordProgress` dai tentativi; impostazioni predefinite della fase 1 (CARE-5).
+  - Sillabazione italiana con 121 casi di test, comprese doppie, gl, gn, sc, dittonghi, trittonghi e iati, ed eccezioni per gli iati senza accento scritto (SYL-1).
+  - `src/data/repository/`: parole (sillabe proposte e verificate, media eliminati se non usati, tentativi conservati), temi, media, tentativi con aggiornamento del progresso nella stessa transazione e segnale di nuova conquista, sessioni, impostazioni (EX-1, NAME-4, CARE-3).
+- **M1.2 · Area caregiver**
+  - Accesso dal lucchetto della home con PIN di 4 cifre, salvato come impronta PBKDF2-SHA-256 con sale; «PIN dimenticato» chiede di scrivere «CANCELLA PIN» e non cancella i dati; uscita automatica dopo 5 minuti senza interazione (CARE-1, PRIV-4, decisione C1).
+  - Schede Parole, Temi, Impostazioni e Backup; la scheda Report resta nascosta fino a M2 (C5). Al primo accesso si creano i temi Famiglia, Casa, Cibo e bevande, Fuori casa (C4).
+  - Editor della parola: foto dalla fotocamera o dalla galleria con ritaglio quadrato e zoom, salvata in WebP fino a 1024 px; sillabe proposte e correggibili, controllate perché ricompongano la parola; audio della parola e della sillaba iniziale registrati in Opus, con ascolto e forma d'onda (CARE-2, SYL-1, PERF-3).
+  - Elenco delle parole con filtro per tema, gradino della scala e interruttore attiva/disattiva; modifica ed eliminazione; temi rinominabili, ordinabili ed eliminabili se vuoti (CARE-3).
+  - Impostazioni: nome, «Brava!»/«Bravo!» (C2), saluto registrato, traguardo, parole per sessione, esercizi attivi, modalità di aiuto, aiuti, suoni, 5–10 complimenti registrati, cambio PIN (CARE-5, HOME-2, FB-3).
+  - Backup in un file `.zip` con fflate (dati, foto e audio); l'importazione verifica il file e sostituisce tutto dopo una conferma (C3); promemoria se l'ultimo backup ha più di 7 giorni o non è mai stato fatto; spazio usato (CARE-4).
+  - Test: PIN, ritaglio, percorsi, inattività, forma d'onda, editor delle sillabe, tastierino, giro completo del backup con byte identici; e2e «aggiungi parola» con fotocamera e microfono finti, in orizzontale e in verticale (§13).
+- **M1.3 · Ascolta e scegli + Dillo tu**
+  - «Dillo tu» (EX-NOM): foto a tutto schermo, aiuti graduati sillaba → parola scritta → modello con la voce del caregiver, «Detta!» come unica azione principale e «Ancora» neutro (NAME-1–3, A11Y-5).
+  - Modalità «Facile» con aiuti decrescenti, e passaggio automatico a «Facile» dopo 5 tentativi sotto il 60% (FB-2, decisioni E1, E6).
+  - Risposta giusta dopo ogni tentativo, con parola grande, sillabe e audio; «Ci riproviamo insieme» dopo «Ancora» (FB-1, E5).
+  - Feedback a tre livelli: suono morbido sintetizzato con Web Audio, coriandoli con canvas-confetti (senza animazioni se il tablet chiede meno movimento), complimento di famiglia a caso senza ripetizioni, «Conquistata!» per una parola appena conquistata (FB-3, E4).
+  - «Ascolta e scegli» (EX-ASC): la parola con la voce del caregiver, 2 o 4 foto, distrattori simili al livello 3; nessun segnale negativo (EX-2, E2, E5).
+  - Etichette parlate generate con Piper (voce Paola lenta), incluse nell'app e nella cache offline, con un test che segnala i file non aggiornati; impostazione «Leggi i pulsanti» (A11Y-1, E3).
+  - Pausa in ogni momento e sessione provvisoria da «Allenati»: 2 parole di riscaldamento, poi le parole in scadenza; registra tentativi, sessione e tempo attivo. In M1.4 la sostituisce il generatore di sessione (NAME-4, NAME-5).
+  - Test: stati di «Dillo tu», distrattori, feedback, componenti degli esercizi; e2e della sessione con controllo di bersagli ≥ 72 px e assenza di rosso, in orizzontale e verticale.
+- **M1.4 · Sessione, home e fine sessione**
+  - Generatore di sessione: riscaldamento con «Ascolta e scegli» sulle parole conquistate, nucleo di «Dillo tu» sulle parole in scadenza completato da quelle che scadono prima, chiusura con una parola facile scelta a fine nucleo (PATH-2, NAME-5, NAME-6, FB-5, decisioni F1, F5). Sostituisce la sessione provvisoria di M1.3.
+  - Fine sessione sempre positiva: minuti di oggi, parole dette da sola, parole conquistate con il nome, «meno aiuti della settimana scorsa» solo quando è vero, festa grande se il traguardo di oggi è raggiunto (FB-3, FB-4, FB-5, decisioni F4, F6).
+  - Home vera: saluto con nome e voce di casa, anello del traguardo di oggi, giorni di pratica della settimana, «Allenati» e «I miei progressi» (HOME-1–3, decisioni F2, F3).
+  - «I miei progressi», versione base: ore verso le 50, minuti e giorni di questa settimana, parole conquistate (PROG-1, PROG-2).
+  - Nuove etichette parlate (Indietro, Fine, «Che bella sessione!», traguardo, «I miei progressi»); lo script audio rigenera solo i testi cambiati.
+  - Test: generatore (16 casi), riepilogo, pallini della settimana; e2e della sessione completa con aiuti, «Ancora», pausa, chiusura in «Facile», fine sessione, home e progressi (§13).
+  - Verifica §13 in locale: Lighthouse sulla home con Accessibility 100, Best Practices 100, Performance 95 e nessuna richiesta esterna.
+- **Parole di prova** (pacchetto dimostrativo): 16 parole d'uso quotidiano, 4 per tema, con immagini OpenMoji 16.0.0 (CC BY-SA 4.0) e audio della parola e della sillaba iniziale generati con Piper; «Carica parole di prova» e «Togli parole di prova» nella scheda Parole. I file sono nel bundle, in un pezzo caricato solo a richiesta, e le immagini diventano WebP 1024 px (PRIV-3, PERF-1, PERF-3). Lo script `scripts/genera-audio.py` (`npm run audio:genera`) sostituisce `genera-audio-etichette.py`.
+- Verifica di M0: installazione e apertura in modalità aereo riuscite sul tablet Android.
+
 ### Modificato
 - SPEC A11Y-4: contrasto ≥ 4,5:1 per il testo grande e ≥ 3:1 per le icone, con le tonalità derivate del tema (decisione D1).
 - SPEC §11: le tabelle Dexie sono otto, non sette; i booleani si filtrano in memoria (D5, D6).
+- SPEC: decisioni F1–F6 di M1.4 in HOME-1, HOME-2, NAME-5, §7.2 (chiusura), FB-4, FB-5 e A11Y-1 (eccezione «I miei progressi»).
+- Il pacchetto dimostrativo sta in `src/demo/` e non in `public/demo/`, così i file entrano nell'app senza `fetch` (PRIV-1, PRIV-3).
+
+- Nessun pulsante dice più la sua etichetta: tolti i file audio delle etichette e l'impostazione «Leggi i pulsanti» (`speakLabels`). La voce sintetica resta solo per «Che bella sessione!», il traguardo, «Ci riproviamo insieme» e «Brava!»/«Bravo!» (A11Y-1). Dopo «Allenati» una breve schermata «Iniziamo!» senza conto alla rovescia precede la prima parola (A11Y-1, PATH-2).
+
+- Parole di prova portate da 16 a 80: 28 oggetti di casa, 28 cibi, 12 di famiglia e 12 fuori casa, con nuove icone OpenMoji e audio generati con Piper. Ogni immagine e ogni audio è ora un piccolo file a sé, caricato solo a richiesta, così nessun file si avvicina al limite di 2 MB della cache offline (PRIV-3, PERF-1, PERF-2).
+
+### Corretto
+- «Ascolta» durante la risposta giusta non viene più coperto dal complimento o da «Ci riproviamo insieme»: la sequenza audio automatica si ferma quando la paziente riascolta (FB-1, FB-3).
+- In «Ascolta e scegli» un doppio tocco su «Avanti» non fa più saltare una parola.
+- Le foto non vengono più ingrandite e tagliate quando il riquadro è più alto che largo: si vedono sempre intere. In verticale le due foto di «Ascolta e scegli» stanno una sopra l'altra, e la sessione resta nello schermo senza scorrere (A11Y-2, EX-ASC).

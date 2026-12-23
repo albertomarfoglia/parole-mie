@@ -43,6 +43,17 @@ npm run test       # test unitari (Vitest)
 npm run test:e2e   # test end-to-end sulla build (Playwright)
 npm run build      # build di produzione
 npm run icons      # rigenera le icone PNG da public/favicon.svg
+npm run audio:genera      # rigenera le frasi parlate e gli audio delle parole di prova (vedi sotto)
+```
+
+### Etichette parlate
+
+Le poche frasi di feedback dette dalla voce sintetica (A11Y-1; i pulsanti non parlano) sono file Ogg Opus in `public/audio/ui/`, generati **sul computer di sviluppo** con [Piper](https://github.com/OHF-Voice/piper1-gpl) e inclusi nell'app: il tablet non fa sintesi vocale e non scarica nulla. I testi stanno in `etichetteParlate` dentro `src/i18n/it.ts`. Lo stesso script genera anche parola e sillaba iniziale delle parole di prova (`src/demo/parole.ts`). Se un testo cambia, un test fallisce finché non si rigenerano i file:
+
+```bash
+python3 -m venv ~/.venv-piper && ~/.venv-piper/bin/pip install piper-tts==1.9.2 soundfile==0.14.0 numpy
+# modello della voce: it_IT-paola-medium.onnx e .onnx.json da huggingface.co/rhasspy/piper-voices
+PIPER_PYTHON=~/.venv-piper/bin/python PIPER_VOCE=/percorso/it_IT-paola-medium.onnx npm run audio:genera
 ```
 
 ### Pubblicazione
@@ -57,7 +68,9 @@ Lo sviluppo procede per milestone (vedi `docs/SPEC.md`, sezione 12) con l'aiuto 
 
 ### Privacy
 
-Nessun dato personale va nel repository. La cartella `content/` è esclusa da git; per sviluppo e test si usa solo il pacchetto dimostrativo in `public/demo/`. L'app non fa richieste di rete dopo l'installazione.
+Nessun dato personale va nel repository. La cartella `content/` è esclusa da git; per sviluppo e test si usa solo il pacchetto dimostrativo in `src/demo/` (vedi «Parole di prova»). L'app non fa richieste di rete dopo l'installazione.
+
+Il PIN dell'area caregiver evita che la paziente entri per sbaglio, ma **non protegge i dati**: non c'è crittografia, e chi ha il tablet in mano può leggerli (PRIV-4). Il backup `.zip` contiene foto e voci di famiglia: conservalo in un posto sicuro e non caricarlo nel repository.
 
 ## Dipendenze e licenze
 
@@ -70,14 +83,15 @@ Incluse nell'app:
 | workbox-window | 7.4.1 | MIT |
 | Atkinson Hyperlegible (font, @fontsource) | 5.3.1 | SIL Open Font License 1.1 |
 | Lucide (icone, @lucide/svelte) | 1.96.0 | ISC |
+| fflate (backup .zip) | 0.8.4 | MIT |
+| canvas-confetti (festa) | 1.9.4 | ISC |
+| Immagini OpenMoji delle parole di prova (`src/demo/immagini/`) | 16.0.0 | CC BY-SA 4.0 |
+| Etichette parlate e audio delle parole di prova generati con Piper, voce `it_IT-paola-medium` (`public/audio/ui/`, `src/demo/audio/`) | — | dati della voce CC0; modello di base addestrato su Hi-Fi TTS, CC BY 4.0 (vedi sotto) |
 
 Previste nelle milestone successive:
 
 | Componente | Licenza |
 | --- | --- |
-| fflate | MIT |
-| canvas-confetti | ISC |
-| OpenMoji (immagini demo) | CC BY-SA 4.0 |
 | vosk-browser (opzionale) | Apache-2.0 |
 
 Strumenti di sviluppo, build e test (non finiscono nell'app, tranne il service worker generato da Workbox, MIT):
@@ -97,13 +111,21 @@ Strumenti di sviluppo, build e test (non finiscono nell'app, tranne il service w
 | ESLint, @eslint/js, typescript-eslint | 10.17.0, 10.0.1, 8.77.0 | MIT |
 | eslint-plugin-svelte, eslint-config-prettier, globals | 3.24.1, 10.2.0, 17.15.1 | MIT |
 | Prettier, prettier-plugin-svelte | 3.10.3, 4.2.0 | MIT |
-| @types/node | 24.19.5 | MIT |
+| @types/node, @types/canvas-confetti | 24.19.5, 1.9.0 | MIT |
+| piper-tts (Python, solo per `npm run audio:genera`) | 1.9.2 | GPL-3.0 |
+| soundfile, numpy (Python, idem) | 0.14.0, 2.x | BSD-3-Clause |
 
 TypeScript resta alla 6.0 perché typescript-eslint 8.77 non supporta ancora la 7.
 
 *Aggiornare queste tabelle a ogni nuova dipendenza.*
 
-Immagini dimostrative: [OpenMoji](https://openmoji.org/), il progetto emoji open-source, licenza CC BY-SA 4.0.
+### Parole di prova
+
+Nell'area caregiver, scheda Parole, «Carica parole di prova» aggiunge 80 parole d'uso quotidiano (28 oggetti di casa, 28 cibi, 12 di famiglia e 12 fuori casa) con immagine, sillabe e i due audio, per provare l'app senza dati personali (PRIV-3). «Togli parole di prova» le elimina con i loro progressi e tentativi; le parole del caregiver restano. I file stanno in `src/demo/` e si caricano solo quando servono.
+
+Immagini delle parole di prova: [OpenMoji](https://openmoji.org/) 16.0.0, «the open-source emoji and icon project», licenza [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). I file SVG in `src/demo/immagini/` sono quelli originali; nell'app diventano WebP quadrati su fondo bianco. Chi li modifica deve ridistribuirli con la stessa licenza.
+
+Voce sintetica delle frasi di feedback: Piper `it_IT-paola-medium` ([rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices/tree/main/it/it_IT/paola/medium)), addestrata su registrazioni di Paola rilasciate CC0 a partire da un modello di base addestrato sul dataset Hi-Fi TTS (Bakhturina et al., 2021, CC BY 4.0). I disegni in `tests/fixtures/` sono originali del progetto.
 
 ## Licenza
 

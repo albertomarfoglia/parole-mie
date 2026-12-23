@@ -1,0 +1,62 @@
+<!--
+  Avanzamento della sessione (mockup 02 e 06): pallini pieni per le parole fatte, un anello
+  per quella attuale. Mostra solo quanto si è fatto: nessun conteggio di errori.
+-->
+<script lang="ts">
+  import { fmt, testi } from '../../i18n/it';
+
+  interface Props {
+    totale: number;
+    /** Indice della parola attuale, da 0. */
+    attuale: number;
+    colore?: 'primario' | 'ascolto';
+  }
+
+  let { totale, attuale, colore = 'primario' }: Props = $props();
+</script>
+
+<div
+  class={['puntini', colore]}
+  role="img"
+  aria-label={fmt(testi.esercizi.avanzamento, { n: Math.min(attuale + 1, totale), totale })}
+>
+  {#each Array.from({ length: totale }, (_, i) => i) as i (i)}
+    <span class={['puntino', { fatto: i < attuale, attuale: i === attuale }]}></span>
+  {/each}
+</div>
+
+<style>
+  .puntini {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .puntino {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--colore-traccia);
+    box-sizing: border-box;
+  }
+
+  .primario .fatto {
+    background: var(--colore-primario);
+  }
+
+  .primario .attuale {
+    border: 4px solid var(--colore-primario);
+    background: var(--colore-superficie);
+  }
+
+  .ascolto .fatto {
+    background: var(--colore-ascolto);
+  }
+
+  .ascolto .attuale {
+    border: 4px solid var(--colore-ascolto);
+    background: var(--colore-superficie);
+  }
+</style>

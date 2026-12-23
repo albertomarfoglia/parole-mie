@@ -1,0 +1,326 @@
+<!-- Impostazioni (CARE-5, HOME-2, FB-3, C2). Ogni modifica si salva subito. -->
+<script lang="ts">
+  import Play from '@lucide/svelte/icons/play';
+  import { fmt, perGenere, testi } from '../../i18n/it';
+  import type { ExerciseCode, Settings } from '../../domain/types';
+  import { getDb } from '../../data/db';
+  import { leggiImpostazioni, salvaImpostazioni } from '../../data/repository/impostazioni';
+  import { eliminaMediaNonUsati, leggiMedia, salvaMedia } from '../../data/repository/media';
+  import { riproduci } from '../../audio/riproduttore';
+  import RegistraAudio from './RegistraAudio.svelte';
+  import SceltaPin from './SceltaPin.svelte';
+
+  const t = testi.caregiver.impostazioni;
+  const db = getDb();
+  /** Esercizi disponibili in questa versione (fase 1). */
+  const ESERCIZI = ['ASC', 'NOM'] as const satisfies readonly ExerciseCode[];
+  const MASSIMO_COMPLIMENTI = 10;
+
+  let s = $state<Settings | undefined>(undefined);
+  let saluto = $state<Blob | undefined>(undefined);
+  let complimenti = $state<{ id: string; blob: Blob }[]>([]);
+  let nuovoComplimento = $state(0);
+  let salvato = $state(false);
+  let sceltaPin = $state(false);
+  let pinCambiato = $state(false);
+  let timerSalvato: ReturnType<typeof setTimeout> | undefined;
+
+  async function carica(): Promise<void> {
+    const imp = await leggiImpostazioni(db);
+    s = imp;
+    saluto = imp.greetingAudioId ? (await leggiMedia(db, imp.greetingAudioId))?.blob : undefined;
+    const media = await Promise.all(imp.praiseAudioIds.map((id) => leggiMedia(db, id)));
+    complimenti = media.flatMap((m) => (m ? [{ id: m.id, blob: m.blob }] : []));
+  }
+
+  $effect(() => {
+    void carica();
+  });
+
+  async function salva(modifiche: Partial<Settings>): Promise<void> {
+    s = await salvaImpostazioni(db, modifiche);
+    salvato = true;
+    clearTimeout(timerSalvato);
+    timerSalvato = setTimeout(() => (salvato = false), 2000);
+  }
+
+  async function cambiaSaluto(blob: Blob): Promise<void> {
+    const vecchio = s?.greetingAudioId;
+    const m = await salvaMedia(db, 'audio', blob);
+    await salva({ greetingAudioId: m.id });
+    await eliminaMediaNonUsati(db, [vecchio]);
+    saluto = blob;
+  }
+
+  async function aggiungiComplimento(blob: Blob): Promise<void> {
+    if (!s) return;
+    const m = await salvaMedia(db, 'audio', blob);
+    await salva({ praiseAudioIds: [...s.praiseAudioIds, m.id] });
+    complimenti = [...complimenti, { id: m.id, blob }];
+    nuovoComplimento++;
+  }
+
+  async function eliminaComplimento(id: string): Promise<void> {
+    if (!s) return;
+    await salva({ praiseAudioIds: s.praiseAudioIds.filter((p) => p !== id) });
+    await eliminaMediaNonUsati(db, [id]);
+    complimenti = complimenti.filter((c) => c.id !== id);
+  }
+
+  function cambiaEsercizio(es: ExerciseCode, attivo: boolean): void {
+    if (!s) return;
+    const altri = s.enabledExercises.filter((e) => e !== es);
+    const nuovi = attivo ? [...altri, es] : altri;
+    // Almeno un esercizio deve restare attivo.
+    if (nuovi.length > 0) void salva({ enabledExercises: nuovi });
+  }
+
+  const numero = (v: string, min: number, max: number): number =>
+    Math.min(max, Math.max(min, Math.round(Number(v) || min)));
+</script>
+
+{#if s}
+  <section class="impostazioni">
+    <div class="riga">
+      <h1>{t.titolo}</h1>
+      {#if salvato}<span class="conferma" role="status">{t.salvato}</span>{/if}
+    </div>
+
+    <fieldset class="scheda">
+      <legend>{t.paziente}</legend>
+      <label>
+        <span class="etichetta">{t.nome}</span>
+        <input
+          class="campo"
+          value={s.patientName}
+          onchange={(e) => salva({ patientName: e.currentTarget.value.trim() })}
+        />
+      </label>
+      <div role="radiogroup" aria-label={t.genere}>
+        <span class="etichetta">{t.genere}</span>
+        <div class="riga">
+          {#each ['f', 'm'] as const as g (g)}
+            <label class="scelta">
+              <input
+                type="radio"
+                name="genere"
+                checked={s.patientGender === g}
+                onchange={() => salva({ patientGender: g })}
+              />
+              {t.generi[g]}
+            </label>
+          {/each}
+        </div>
+      </div>
+      <div>
+        <span class="etichetta">{t.saluto}</span>
+        <RegistraAudio etichetta={t.salutoBreve} audio={saluto} oncambia={cambiaSaluto} />
+      </div>
+    </fieldset>
+
+    <fieldset class="scheda">
+      <legend>{t.allenamento}</legend>
+      <div class="riga">
+        <label>
+          <span class="etichetta">{t.traguardo}</span>
+          <input
+            class="campo numero"
+            type="number"
+            min="5"
+            max="60"
+            step="5"
+            value={s.dailyGoalMin}
+            onchange={(e) => salva({ dailyGoalMin: numero(e.currentTarget.value, 5, 60) })}
+          />
+        </label>
+        <label>
+          <span class="etichetta">{t.parolePerSessione}</span>
+          <input
+            class="campo numero"
+            type="number"
+            min="5"
+            max="20"
+            value={s.sessionSize}
+            onchange={(e) => salva({ sessionSize: numero(e.currentTarget.value, 5, 20) })}
+          />
+        </label>
+      </div>
+      <div>
+        <span class="etichetta">{t.esercizi}</span>
+        <div class="riga">
+          {#each ESERCIZI as es (es)}
+            <label class="scelta">
+              <input
+                type="checkbox"
+                checked={s.enabledExercises.includes(es)}
+                onchange={(e) => cambiaEsercizio(es, e.currentTarget.checked)}
+              />
+              {t.nomiEsercizi[es]}
+            </label>
+          {/each}
+        </div>
+      </div>
+      <div role="radiogroup" aria-label={t.modoAiuto}>
+        <span class="etichetta">{t.modoAiuto}</span>
+        {#each ['prova', 'facile'] as const as m (m)}
+          <label class="scelta">
+            <input
+              type="radio"
+              name="modo"
+              checked={s.defaultHintMode === m}
+              onchange={() => salva({ defaultHintMode: m })}
+            />
+            {t.modi[m]}
+          </label>
+        {/each}
+      </div>
+      <div class="riga">
+        <label class="scelta">
+          <input
+            type="checkbox"
+            checked={s.hintsEnabled}
+            onchange={(e) => salva({ hintsEnabled: e.currentTarget.checked })}
+          />
+          {t.aiutiAttivi}
+        </label>
+        <label class="scelta">
+          <input
+            type="checkbox"
+            checked={s.soundsOn}
+            onchange={(e) => salva({ soundsOn: e.currentTarget.checked })}
+          />
+          {t.suoni}
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="scheda">
+      <legend>{t.complimenti}</legend>
+      <p class="nota">
+        {t.complimentiNota}
+        {fmt(t.complimentiConteggio, { n: complimenti.length })}
+      </p>
+      {#if complimenti.length < 5}
+        <p class="nota">
+          {fmt(t.complimentiPochi, { brava: perGenere(testi.paziente.brava, s.patientGender) })}
+        </p>
+      {/if}
+      <ul class="complimenti">
+        {#each complimenti as c, i (c.id)}
+          <li class="riga">
+            <button
+              type="button"
+              class="pulsante tondo primario"
+              aria-label={`${testi.caregiver.audio.ascolta} ${i + 1}`}
+              onclick={() => riproduci(c.blob)}
+            >
+              <Play size={22} aria-hidden="true" />
+            </button>
+            <span>{i + 1}</span>
+            <button type="button" class="pulsante" onclick={() => eliminaComplimento(c.id)}>
+              {t.elimina}
+            </button>
+          </li>
+        {/each}
+      </ul>
+      {#if complimenti.length < MASSIMO_COMPLIMENTI}
+        {#key nuovoComplimento}
+          <RegistraAudio
+            etichetta={t.nuovoComplimento}
+            audio={undefined}
+            oncambia={aggiungiComplimento}
+          />
+        {/key}
+      {/if}
+    </fieldset>
+
+    <fieldset class="scheda">
+      <legend>{t.sicurezza}</legend>
+      {#if sceltaPin}
+        <SceltaPin
+          onscelto={async (impronta) => {
+            await salva({ pinHash: impronta });
+            sceltaPin = false;
+            pinCambiato = true;
+          }}
+        />
+        <button type="button" class="pulsante" onclick={() => (sceltaPin = false)}>
+          {testi.caregiver.pin.annulla}
+        </button>
+      {:else}
+        <div class="riga">
+          <button
+            type="button"
+            class="pulsante"
+            onclick={() => {
+              sceltaPin = true;
+              pinCambiato = false;
+            }}
+          >
+            {t.cambiaPin}
+          </button>
+          {#if pinCambiato}<span class="conferma" role="status">{t.pinCambiato}</span>{/if}
+        </div>
+      {/if}
+      <p class="nota">{testi.caregiver.pin.nota}</p>
+    </fieldset>
+  </section>
+{/if}
+
+<style>
+  .impostazioni {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .impostazioni h1 {
+    flex: 1;
+  }
+
+  fieldset {
+    border: none;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin: 0;
+  }
+
+  legend {
+    font-size: 24px;
+    font-weight: 700;
+    padding: 0;
+    margin-bottom: 8px;
+    float: left;
+    width: 100%;
+  }
+
+  .numero {
+    width: 160px;
+  }
+
+  .scelta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+  }
+
+  .scelta input {
+    width: 28px;
+    height: 28px;
+  }
+
+  .complimenti {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  p {
+    margin: 0;
+  }
+</style>
