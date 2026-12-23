@@ -43,7 +43,8 @@
     display: block;
     width: 100%;
     aspect-ratio: 1;
-    object-fit: cover;
+    /* Sempre intera, mai tagliata né deformata, anche se il riquadro non è quadrato. */
+    object-fit: contain;
   }
 
   .vuota {

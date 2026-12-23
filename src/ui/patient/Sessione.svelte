@@ -327,7 +327,8 @@
 
 <style>
   .sessione {
-    min-height: 100dvh;
+    /* Altezza fissa: gli esercizi si adattano allo schermo, senza scorrere. */
+    height: 100dvh;
     padding: 32px 48px 40px;
     display: flex;
     flex-direction: column;

@@ -186,8 +186,7 @@
   .carta :global(.vuota) {
     flex: 1;
     min-height: 0;
-    width: auto;
-    max-width: 100%;
+    width: 100%;
     border-radius: var(--misura-raggio-piccolo);
   }
 
@@ -247,6 +246,11 @@
 
     .lato > * {
       flex: 1;
+    }
+
+    /* Due foto una sopra l'altra: affiancate verrebbero strette e alte. */
+    .griglia.n2 {
+      grid-template-columns: 1fr;
     }
   }
 </style>

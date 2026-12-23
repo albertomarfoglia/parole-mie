@@ -63,3 +63,4 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
 ### Corretto
 - «Ascolta» durante la risposta giusta non viene più coperto dal complimento o da «Ci riproviamo insieme»: la sequenza audio automatica si ferma quando la paziente riascolta (FB-1, FB-3).
 - In «Ascolta e scegli» un doppio tocco su «Avanti» non fa più saltare una parola.
+- Le foto non vengono più ingrandite e tagliate quando il riquadro è più alto che largo: si vedono sempre intere. In verticale le due foto di «Ascolta e scegli» stanno una sopra l'altra, e la sessione resta nello schermo senza scorrere (A11Y-2, EX-ASC).
