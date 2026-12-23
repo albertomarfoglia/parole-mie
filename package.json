@@ -19,7 +19,7 @@
     "format": "prettier --write .",
     "icons": "pwa-assets-generator",
     "check:privacy": "sh scripts/check-no-personal-data.sh",
-    "audio:etichette": "\"${PIPER_PYTHON:-python3}\" scripts/genera-audio-etichette.py"
+    "audio:genera": "\"${PIPER_PYTHON:-python3}\" scripts/genera-audio.py"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "5.3.1",

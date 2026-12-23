@@ -26,7 +26,7 @@ export async function primoAccesso(page: Page, pin = '2580'): Promise<void> {
   await digitaPin(page, pin);
   await expect(page.getByText('Scrivi di nuovo il PIN')).toBeVisible();
   await digitaPin(page, pin);
-  await expect(page.getByRole('heading', { name: 'Parole' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Parole', exact: true })).toBeVisible();
 }
 
 /** Aggiunge una parola dall'elenco: foto, testo e i due audio. */

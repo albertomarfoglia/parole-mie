@@ -111,6 +111,20 @@ export const testi = {
         5: 'Scrivila',
         6: 'Usala',
       },
+      demo: {
+        titolo: 'Parole di prova',
+        spiega:
+          '16 parole d’uso quotidiano con immagini e voce sintetica, per provare l’app. Le foto e le voci di casa funzionano meglio: quando hai le parole vere, togli queste.',
+        carica: 'Carica parole di prova',
+        togli: 'Togli parole di prova',
+        caricando: 'Sto preparando le parole…',
+        caricate: 'Parole di prova caricate: {n}.',
+        tolte: 'Parole di prova tolte: {n}.',
+        conferma:
+          'Togliere le parole di prova? Vanno via anche i loro progressi. Le parole che hai aggiunto tu restano.',
+        errore: 'Non sono riuscito a caricare le parole di prova. Riprova.',
+        crediti: 'Immagini: OpenMoji, licenza CC BY-SA 4.0. Voce: Piper, voce Paola.',
+      },
     },
     editor: {
       nuova: 'Nuova parola',

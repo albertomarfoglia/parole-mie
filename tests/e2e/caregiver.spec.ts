@@ -20,7 +20,7 @@ test('il caregiver sceglie il PIN e aggiunge una parola completa (CARE-1, CARE-2
   await digitaPin(page, '2580');
   await expect(page.getByText('Scrivi di nuovo il PIN')).toBeVisible();
   await digitaPin(page, '2580');
-  await expect(page.getByRole('heading', { name: 'Parole' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Parole', exact: true })).toBeVisible();
   await expect(page.getByText('Nessuna parola')).toBeVisible();
 
   await page.getByRole('button', { name: 'Nuova parola' }).click();
@@ -36,7 +36,7 @@ test('il caregiver sceglie il PIN e aggiunge una parola completa (CARE-1, CARE-2
   await registra(page, 'Ascolta: Sillaba iniziale «caf»');
 
   await page.getByRole('button', { name: 'Salva parola' }).click();
-  await expect(page.getByRole('heading', { name: 'Parole' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Parole', exact: true })).toBeVisible();
   const carta = page.getByRole('listitem').filter({ hasText: 'caffè' });
   await expect(carta).toContainText('Famiglia');
   await expect(carta).toContainText('Gradino 1 · Ascolta e scegli');

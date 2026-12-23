@@ -1,9 +1,12 @@
 <!-- Elenco delle parole (CARE-3, PATH-1): miniatura, tema, gradino, attiva o no. -->
 <script lang="ts">
+  import PackageOpen from '@lucide/svelte/icons/package-open';
   import Plus from '@lucide/svelte/icons/plus';
+  import Trash2 from '@lucide/svelte/icons/trash-2';
   import { fmt, testi } from '../../i18n/it';
   import type { Theme, Word, WordProgress } from '../../domain/types';
   import { getDb } from '../../data/db';
+  import { caricaParoleDemo, ciSonoParoleDemo, togliParoleDemo } from '../../data/repository/demo';
   import { impostaAttiva, tutteLeParole } from '../../data/repository/parole';
   import { elencoTemi } from '../../data/repository/temi';
   import ImmagineMedia from '../components/ImmagineMedia.svelte';
@@ -16,6 +19,9 @@
   let temi = $state<Theme[]>([]);
   let progressi = $state<Record<string, WordProgress>>({});
   let filtro = $state('');
+  let conDemo = $state(false);
+  let occupato = $state(false);
+  let messaggio = $state<{ testo: string; tipo: 'nota' | 'avviso' } | undefined>(undefined);
 
   const visibili = $derived(filtro ? parole.filter((p) => p.themeId === filtro) : parole);
   const nomeTema = $derived(Object.fromEntries(temi.map((tema) => [tema.id, tema.name])));
@@ -28,6 +34,7 @@
     ]);
     parole = elenco;
     temi = elencoTemiDb;
+    conDemo = await ciSonoParoleDemo(db);
     progressi = Object.fromEntries(prog.map((p) => [p.wordId, p]));
   }
 
@@ -38,6 +45,28 @@
   function etichettaGradino(id: string): string {
     const gradino = progressi[id]?.ladderStep ?? 1;
     return fmt(t.gradino, { n: gradino, nome: t.gradini[gradino] });
+  }
+
+  async function caricaDemo(): Promise<void> {
+    occupato = true;
+    messaggio = { testo: t.demo.caricando, tipo: 'nota' };
+    try {
+      const { fileDemoNelBrowser } = await import('../../demo/carica');
+      const n = await caricaParoleDemo(db, testi.caregiver.temi.iniziali, fileDemoNelBrowser);
+      messaggio = { testo: fmt(t.demo.caricate, { n }), tipo: 'nota' };
+    } catch {
+      messaggio = { testo: t.demo.errore, tipo: 'avviso' };
+    } finally {
+      occupato = false;
+      await carica();
+    }
+  }
+
+  async function togliDemo(): Promise<void> {
+    if (!confirm(t.demo.conferma)) return;
+    const n = await togliParoleDemo(db);
+    messaggio = { testo: fmt(t.demo.tolte, { n }), tipo: 'nota' };
+    await carica();
   }
 
   async function cambiaStato(parola: Word): Promise<void> {
@@ -91,6 +120,25 @@
       {/each}
     </ul>
   {/if}
+
+  <div class="scheda demo">
+    <h2>{t.demo.titolo}</h2>
+    <p class="nota">{t.demo.spiega}</p>
+    {#if messaggio}<p class={messaggio.tipo} role="status">{messaggio.testo}</p>{/if}
+    <div class="riga">
+      <button type="button" class="pulsante" disabled={occupato} onclick={caricaDemo}>
+        <PackageOpen aria-hidden="true" />
+        {t.demo.carica}
+      </button>
+      {#if conDemo}
+        <button type="button" class="pulsante" disabled={occupato} onclick={togliDemo}>
+          <Trash2 aria-hidden="true" />
+          {t.demo.togli}
+        </button>
+      {/if}
+    </div>
+    <p class="nota crediti">{t.demo.crediti}</p>
+  </div>
 </section>
 
 <style>
@@ -153,6 +201,21 @@
 
   .nota {
     font-size: 16px;
+  }
+
+  .demo {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .demo h2 {
+    margin: 0;
+  }
+
+  .crediti {
+    font-size: 14px;
   }
 
   .stato[aria-pressed='true'] {
