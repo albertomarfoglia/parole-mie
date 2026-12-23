@@ -23,9 +23,14 @@
   import type { Livello } from '../../domain/livelli';
   import { riepilogoSessione, type Riepilogo } from '../../domain/riepilogo';
   import {
+    eLegatoAParola,
     generaSessione,
     passiPrevisti,
+    piuFacili,
     risolviChiusura,
+    risolviSecondoCanale,
+    troppiAiutiDiFila,
+    type DatiSessione,
     type PassoSessione,
     type PianoSessione,
   } from '../../domain/sessione';
@@ -35,7 +40,14 @@
     STATO_TEMPO_INIZIALE,
     type TipoEvento,
   } from '../../domain/tempoAttivo';
-  import type { Attempt, HintMode, Settings, Word, WordProgress } from '../../domain/types';
+  import type {
+    Attempt,
+    ExerciseCode,
+    HintMode,
+    Settings,
+    Word,
+    WordProgress,
+  } from '../../domain/types';
   import AscoltaEScegli from '../../exercises/asc/AscoltaEScegli.svelte';
   import DilloTu from '../../exercises/nom/DilloTu.svelte';
   import RispostaGiusta from '../../exercises/nom/RispostaGiusta.svelte';
@@ -49,6 +61,9 @@
 
   const t = testi.esercizi;
   const db = getDb();
+  /** Esercizi che hanno già la loro schermata; gli altri arrivano in M2.2–M2.4 e si saltano. */
+  const CON_SCHERMATA: ReadonlySet<ExerciseCode> = new Set(['ASC', 'NOM']);
+  const conSchermata = (p: PassoSessione<Word>): boolean => CON_SCHERMATA.has(p.esercizio);
   /**
    * Breve attesa silenziosa dopo «Allenati», prima che la prima parola parta da sola: il tempo
    * di guardare lo schermo. Senza numeri né conto alla rovescia (niente timer, §8).
@@ -62,8 +77,11 @@
   let totale = $state(0);
   let indice = $state(0);
   let modalita = $state<HintMode>('prova');
-  let livelli: Record<'ASC' | 'NOM', Livello> = { ASC: 1, NOM: 1 };
-  let piano: PianoSessione<Word> = { passi: [], chiusura: undefined };
+  let livelli: Partial<Record<ExerciseCode, Livello>> = {};
+  let piano: PianoSessione<Word> = { passi: [], secondoCanale: 0, chiusura: undefined };
+  let dati: DatiSessione<Word> | undefined;
+  let secondoRisolto = false;
+  let chiusuraRisolta = false;
   // Non serve all'interfaccia: solo al generatore e alla chiusura, quindi niente SvelteMap.
   // eslint-disable-next-line svelte/prefer-svelte-reactivity
   let progressi = new Map<string, WordProgress>();
@@ -101,7 +119,8 @@
     const s = await leggiImpostazioni(db);
     impostazioni = s;
     modalita = s.defaultHintMode;
-    livelli = { ASC: await livelloEsercizio(db, 'ASC'), NOM: await livelloEsercizio(db, 'NOM') };
+    livelli = {};
+    for (const e of s.enabledExercises) livelli[e] = await livelloEsercizio(db, e);
     const parole = (await paroleAttive(db)).filter((w) => w.imageId);
     const lista = await db.wordProgress.bulkGet(parole.map((w) => w.id));
     progressi = new Map(lista.flatMap((p) => (p ? [[p.wordId, p] as const] : [])));
@@ -112,7 +131,7 @@
     );
     msOggiPrima = msOggi(await tutteLeSessioni(db), now);
 
-    piano = generaSessione({
+    dati = {
       parole,
       progressi,
       livelli,
@@ -120,9 +139,12 @@
       parolePerSessione: s.sessionSize,
       riconosciute,
       now,
-    });
-    passi = piano.passi;
-    totale = passiPrevisti(piano);
+      fotoCognitive: parole.map((w) => w.imageId),
+      sequenze: (await db.sequences.toArray()).map((q) => ({ id: q.id, passi: q.steps.length })),
+    };
+    piano = generaSessione(dati);
+    passi = piano.passi.filter(conSchermata);
+    totale = passiPrevisti(piano) - (piano.passi.length - passi.length);
     if (totale > 0) {
       const esercizi = [...new Set([...passi.map((p) => p.esercizio), piano.chiusura?.esercizio])];
       sessionId = (
@@ -145,11 +167,12 @@
     esito: Pick<Attempt, 'result' | 'hintsUsed'>,
   ): Promise<{ nuovaConquista: boolean; giorni: number }> {
     if (!sessionId) return { nuovaConquista: false, giorni: 0 };
+    const parola = eLegatoAParola(p) ? p.parola : undefined;
     const r = await registraTentativo(db, {
-      wordId: p.parola.id,
+      ...(parola ? { wordId: parola.id } : {}),
       sessionId,
       exercise: p.esercizio,
-      level: livelli[p.esercizio],
+      level: livelli[p.esercizio] ?? 1,
       hintMode: p.esercizio === 'NOM' ? modalitaPasso : modalita,
       at: Date.now(),
       hintsUsed: esito.hintsUsed,
@@ -159,7 +182,7 @@
     });
     tentativi.push(r.tentativo);
     if (r.progresso) progressi.set(r.progresso.wordId, r.progresso);
-    if (r.nuovaConquista && !conquiste.includes(p.parola.text)) conquiste.push(p.parola.text);
+    if (parola && r.nuovaConquista && !conquiste.includes(parola.text)) conquiste.push(parola.text);
     await salvaTempo();
     return { nuovaConquista: r.nuovaConquista, giorni: r.progresso?.daysSaidUnaided.length ?? 0 };
   }
@@ -171,6 +194,11 @@
     risposta = { esito, livello: livelloFeedback(esito, nuovaConquista), giorni };
     // FB-2, decisione E6: sotto il 60% la sessione continua in «Facile».
     if (modalita === 'prova' && passaAFacile(tentativi)) modalita = 'facile';
+    // NAME-7: 3 parole di fila con l'aiuto 3: «Facile» e poi le parole più corte.
+    if (modalita === 'prova' && troppiAiutiDiFila(tentativi)) {
+      modalita = 'facile';
+      passi = piuFacili(passi, indice + 1);
+    }
   }
 
   function esitoAsc(giusta: boolean): void {
@@ -207,11 +235,19 @@
   async function avanti(): Promise<void> {
     if (inPassaggio) return;
     inPassaggio = true;
-    if (indice + 1 >= passi.length && passi.length < totale) {
-      // Fine del nucleo: la chiusura si sceglie adesso, sugli esiti di questa sessione (F1).
-      const chiusura = risolviChiusura(piano, tentativi, progressi);
+    if (indice + 1 >= passi.length && !secondoRisolto && dati) {
+      // Fine del nucleo: il secondo canale si sceglie sugli esiti di questa sessione (H4).
+      secondoRisolto = true;
+      const secondo = risolviSecondoCanale(piano, dati, tentativi).filter(conSchermata);
+      passi = [...passi, ...secondo];
+      totale -= piano.secondoCanale - secondo.length;
+    }
+    if (indice + 1 >= passi.length && !chiusuraRisolta && piano.chiusura) {
+      // Ultimo passo: la chiusura si sceglie adesso, sugli esiti di questa sessione (F1).
+      chiusuraRisolta = true;
+      const chiusura = risolviChiusura(piano, tentativi, progressi, passi.at(-1));
       if (chiusura) passi = [...passi, chiusura];
-      else totale = passi.length;
+      else totale--;
     }
     risposta = undefined;
     indice++;
@@ -290,7 +326,7 @@
           onesito={esitoAsc}
           onavanti={avanti}
         />
-      {:else if risposta}
+      {:else if passo.esercizio === 'NOM' && risposta}
         <RispostaGiusta
           parola={passo.parola}
           esito={risposta.esito}
@@ -299,7 +335,7 @@
           contesto={impostazioni}
           onavanti={avanti}
         />
-      {:else}
+      {:else if passo.esercizio === 'NOM'}
         <DilloTu
           parola={passo.parola}
           modalita={modalitaPasso}
