@@ -6,6 +6,7 @@
   import Lock from '@lucide/svelte/icons/lock';
   import Play from '@lucide/svelte/icons/play';
   import Star from '@lucide/svelte/icons/star';
+  import { urlEtichetta } from '../../audio/etichette';
   import { fmt, testi } from '../../i18n/it';
   import BigButton from '../components/BigButton.svelte';
   import ProgressRing from '../components/ProgressRing.svelte';
@@ -41,7 +42,12 @@
     </section>
 
     <div class="azioni">
-      <BigButton etichetta={testi.home.allenati} icona={Play} />
+      <BigButton
+        etichetta={testi.home.allenati}
+        icona={Play}
+        audio={urlEtichetta('allenati')}
+        onclick={() => vai({ nome: 'sessione' })}
+      />
       <BigButton etichetta={testi.home.progressi} icona={Star} variante="secondario" />
     </div>
   </div>

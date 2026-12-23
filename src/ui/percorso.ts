@@ -7,6 +7,7 @@ export type Scheda = 'parole' | 'temi' | 'impostazioni' | 'backup';
 
 export type Percorso =
   | { nome: 'home' }
+  | { nome: 'sessione' }
   | { nome: 'caregiver'; scheda: Scheda }
   | { nome: 'nuova-parola' }
   | { nome: 'modifica-parola'; id: string };
@@ -15,6 +16,7 @@ const SCHEDE: readonly Scheda[] = ['parole', 'temi', 'impostazioni', 'backup'];
 
 export function leggiPercorso(hash: string): Percorso {
   const parti = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
+  if (parti[0] === 'sessione') return { nome: 'sessione' };
   if (parti[0] !== 'caregiver') return { nome: 'home' };
   const [, scheda, terzo] = parti;
   if (scheda === 'parole' && terzo === 'nuova') return { nome: 'nuova-parola' };
@@ -26,6 +28,8 @@ export function hashDi(p: Percorso): string {
   switch (p.nome) {
     case 'home':
       return '#/';
+    case 'sessione':
+      return '#/sessione';
     case 'caregiver':
       return `#/caregiver/${p.scheda}`;
     case 'nuova-parola':
@@ -36,5 +40,5 @@ export function hashDi(p: Percorso): string {
 }
 
 export function eAreaCaregiver(p: Percorso): boolean {
-  return p.nome !== 'home';
+  return p.nome !== 'home' && p.nome !== 'sessione';
 }
