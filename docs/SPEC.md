@@ -43,8 +43,8 @@ Priorità: **M** = obbligatorio per la prima versione usabile, **S** = dopo, **C
 
 ### 4.1 Home paziente (HOME)
 
-- **HOME-1 (M)** Schermata con 2–4 grandi pulsanti a icona: "Allenati", "I miei progressi", "Il mio cammino". Nessun menu nascosto.
-- **HOME-2 (M)** Saluto con nome e una frase audio registrata dal caregiver (es. "Ciao mamma, iniziamo?").
+- **HOME-1 (M)** Schermata con 2–4 grandi pulsanti a icona: "Allenati", "I miei progressi", "Il mio cammino". Nessun menu nascosto. «Il mio cammino» arriva con PATH-3.
+- **HOME-2 (M)** Saluto con nome e una frase audio registrata dal caregiver (es. "Ciao mamma, iniziamo?"). La frase suona da sola quando la home riappare dopo un tocco (per esempio alla fine di una sessione); all'apertura dell'app, quando il browser non permette ancora l'audio, c'è il pulsante con l'altoparlante.
 - **HOME-3 (M)** Indicatore visivo del traguardo giornaliero (es. 15 minuti) come anello che si riempie, più i giorni di pratica della settimana (da lunedì). Un giorno conta come giorno di pratica con almeno 5 minuti attivi; con meno il pallino resta vuoto, ma nulla si perde.
 - **HOME-4 (S)** Scelta del tema (Famiglia, Casa, Cibo, …) tramite schede con foto.
 
@@ -54,7 +54,7 @@ Priorità: **M** = obbligatorio per la prima versione usabile, **S** = dopo, **C
 - **NAME-2 (M)** Pulsante "Aiuto" che rivela gli aiuti in ordine crescente: 1) audio della sillaba iniziale + sillaba scritta ("CA…"); 2) parola scritta; 3) audio della parola intera da ripetere.
 - **NAME-3 (M)** Autovalutazione con due pulsanti grandi e non giudicanti: "Detta!" (verde) e "Ancora" (neutro, mai rosso).
 - **NAME-4 (M)** Registrare per ogni tentativo: parola, esercizio, numero di aiuti usati, esito, durata.
-- **NAME-5 (M)** Sessione di 10 parole o tempo libero; pausa possibile in ogni momento.
+- **NAME-5 (M)** Sessione di 10 parole o tempo libero; pausa possibile in ogni momento. Se le parole in scadenza sono meno di quelle per sessione, si completa con quelle che scadono prima: «Allenati» ha sempre qualcosa da proporre.
 - **NAME-6 (M)** Selezione delle parole con ripetizione spaziata semplice (Leitner a 5 scatole): le parole difficili tornano più spesso. Muove le scatole solo EX-NOM: detta senza aiuto → sale di una scatola; con l'aiuto 1 o 2 → resta; con l'aiuto 3 o «Ancora» → torna alla scatola 1. Attese: scatola 1 alla sessione successiva, poi 1, 3, 7 e 14 giorni (dall'inizio del giorno stabilito). La paziente non vede le scatole.
 - **NAME-7 (S)** Difficoltà adattiva: se 3 parole di fila richiedono l'aiuto 3, il sistema propone parole più facili o passa alla modalità "Facile" (FB-2).
 
@@ -174,7 +174,7 @@ L'ordine va dal riconoscere al produrre, coerente con l'indicazione ESO di adatt
 1. **Riscaldamento (2 min):** EX-ASC su parole già conquistate, oppure un esercizio COG a giorni alterni, per partire con un successo.
 2. **Nucleo (10 min):** EX-NOM sulle parole in scadenza secondo la ripetizione spaziata.
 3. **Secondo canale (5 min):** EX-LEG o EX-SCR sulle stesse parole del nucleo.
-4. **Chiusura (1 min):** una parola facile, riepilogo positivo, festa.
+4. **Chiusura (1 min):** una parola facile, riepilogo positivo, festa. La parola facile è, in ordine: EX-NOM su una parola conquistata non usata nel nucleo; altrimenti EX-ASC su una parola già riconosciuta; altrimenti EX-NOM in «Facile» sulla parola detta con meno aiuti nella sessione. Se anche lì la risposta è «Ancora», la fine resta positiva e non si aggiungono parole.
 
 Con 2 sessioni al giorno per 4–5 giorni si arriva a circa 3 ore a settimana, la soglia suggerita da ESO 2025, e a 50 ore in circa 4 mesi.
 
@@ -214,8 +214,8 @@ Ogni sessione deve lasciare la sensazione di avercela fatta. Le regole uniscono 
   - *Piccolo*, a ogni tentativo: suono morbido e scintilla sul pulsante; anche «Ancora» riceve un «Ci riproviamo insieme».
   - *Medio*, risposta giusta senza aiuti: coriandoli e un complimento con la voce di un familiare, scelto a caso tra 5–10 frasi registrate, mai lo stesso due volte di fila. Finché non ci sono complimenti registrati si usa «Brava!»/«Bravo!» con la voce sintetica delle etichette (A11Y-1).
   - *Grande*, traguardo giornaliero o parola conquistata: animazione più lunga, figurina nell'album, messaggio speciale di un familiare sbloccato.
-- **FB-4 (M)** I progressi si raccontano come sforzo e conquiste: minuti, parole conquistate, «ti servono meno aiuti della settimana scorsa». Nessuna percentuale di errore mostrata alla paziente: gli errori stanno solo nel report del caregiver.
-- **FB-5 (M)** Fine sessione sempre con una parola facile e un riepilogo positivo: «Oggi 18 minuti, 3 parole dette da sola, 1 figurina nuova».
+- **FB-4 (M)** I progressi si raccontano come sforzo e conquiste: minuti, parole conquistate, «ti servono meno aiuti della settimana scorsa». Quest'ultima frase compare solo se la media degli aiuti per tentativo di EX-NOM di questa settimana è più bassa di quella della settimana prima, con almeno 5 tentativi in ciascuna. Nessuna percentuale di errore mostrata alla paziente: gli errori stanno solo nel report del caregiver.
+- **FB-5 (M)** Fine sessione sempre con una parola facile e un riepilogo positivo: «Oggi 18 minuti, 3 parole dette da sola, 1 figurina nuova». I minuti sono quelli di tutta la giornata, sessione compresa; se il traguardo del giorno viene raggiunto proprio in questa sessione c'è la festa grande (FB-3).
 - **FB-6 (S)** Serie di giorni clemente: conta raggiungere 4 giorni su 7, un giorno saltato non azzera nulla.
 - **FB-7 (S)** Piccole sorprese occasionali scelte dal caregiver: una foto di famiglia nuova, una canzone preferita alla fine della settimana.
 - **FB-8 (S)** Termometro dell'umore facoltativo a fine sessione (tre faccine). Il caregiver vede l'andamento; se resta basso per più giorni, l'app suggerisce di parlarne con il medico o il logopedista. Non è uno strumento diagnostico.
@@ -227,7 +227,7 @@ Ogni sessione deve lasciare la sensazione di avercela fatta. Le regole uniscono 
 
 ### 9.1 Accessibilità per l'afasia (A11Y)
 
-- **A11Y-1** Ogni azione è rappresentata da icona + audio + al massimo 1–2 parole di testo; il testo non è mai l'unico canale. Le etichette parlate sono file audio generati in fase di sviluppo con una sintesi vocale open-source (Piper, voce `it_IT-paola-medium` lenta) e inclusi nell'app: sul tablet non c'è sintesi vocale. L'etichetta suona al tocco solo sui pulsanti il cui risultato non ha già un suono proprio (Allenati, Pausa, Riprendi, Casa, Avanti); «Detta!», «Ancora», «Aiuto» e «Ascolta» si fanno sentire con il loro risultato. Il caregiver può spegnerle («Leggi i pulsanti»).
+- **A11Y-1** Ogni azione è rappresentata da icona + audio + al massimo 1–2 parole di testo; il testo non è mai l'unico canale. Unica eccezione: «I miei progressi» (3 parole), perché il possessivo dà senso di controllo (P6). Le etichette parlate sono file audio generati in fase di sviluppo con una sintesi vocale open-source (Piper, voce `it_IT-paola-medium` lenta) e inclusi nell'app: sul tablet non c'è sintesi vocale. L'etichetta suona al tocco solo sui pulsanti il cui risultato non ha già un suono proprio (Allenati, Pausa, Riprendi, Casa, Avanti); «Detta!», «Ancora», «Aiuto» e «Ascolta» si fanno sentire con il loro risultato. Il caregiver può spegnerle («Leggi i pulsanti»).
 - **A11Y-2** Bersagli tattili ≥ 72 px (uso con la sola mano sinistra in caso di emiparesi destra); spaziatura ≥ 24 px.
 - **A11Y-3** Testo ≥ 28 px per le etichette, ≥ 48 px per la parola target; font Atkinson Hyperlegible (licenza OFL).
 - **A11Y-4** Contrasto WCAG AAA per testo grande: ≥ 4,5:1 per tutto il testo (le etichette sono ≥ 28 px, quindi "testo grande"), ≥ 3:1 per le icone principali. Sull'arancio solo testo scuro; per il testo bianco su blu si usa una tonalità più scura (`#356BAD`); per le icone arancio su bianco `#B86E12`. Verificato da un test automatico sui colori del tema.
