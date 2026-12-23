@@ -1,0 +1,39 @@
+import { defineConfig, devices } from '@playwright/test';
+
+const PORTA = 4173;
+const BASE_URL = `http://localhost:${PORTA}/parole-mie/`;
+
+/**
+ * I test girano sulla build di produzione: il service worker esiste solo lì (PERF-1).
+ * Dimensioni dei mockup: 1280 × 800 orizzontale, più il verticale (A11Y-7).
+ */
+export default defineConfig({
+  testDir: 'tests/e2e',
+  fullyParallel: true,
+  forbidOnly: !!process.env['CI'],
+  retries: process.env['CI'] ? 1 : 0,
+  reporter: process.env['CI'] ? [['list'], ['html', { open: 'never' }]] : 'list',
+  use: {
+    baseURL: BASE_URL,
+    locale: 'it-IT',
+    hasTouch: true,
+    serviceWorkers: 'allow',
+    trace: 'retain-on-failure',
+  },
+  projects: [
+    {
+      name: 'tablet-orizzontale',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 }, hasTouch: true },
+    },
+    {
+      name: 'tablet-verticale',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 800, height: 1280 }, hasTouch: true },
+    },
+  ],
+  webServer: {
+    command: `npm run build && npm run preview -- --port ${PORTA} --strictPort`,
+    url: BASE_URL,
+    reuseExistingServer: !process.env['CI'],
+    timeout: 120_000,
+  },
+});
