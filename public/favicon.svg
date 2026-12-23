@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Icona originale di Parole Mie: fumetto di dialogo con tre punti. GPL-3.0-or-later. -->
+  <rect width="512" height="512" rx="112" fill="#0F7C6E"/>
+  <path d="M136 128h240a40 40 0 0 1 40 40v136a40 40 0 0 1-40 40H244l-76 60v-60h-32a40 40 0 0 1-40-40V168a40 40 0 0 1 40-40z" fill="#FFFFFF"/>
+  <circle cx="186" cy="236" r="24" fill="#0F7C6E"/>
+  <circle cx="256" cy="236" r="24" fill="#0F7C6E"/>
+  <circle cx="326" cy="236" r="24" fill="#E8901F"/>
+</svg>
