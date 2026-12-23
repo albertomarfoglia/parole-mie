@@ -35,8 +35,8 @@ async function svgInWebp(svg: string): Promise<Blob> {
 export async function fileDemoNelBrowser(p: ParolaDemo): Promise<FileDemo> {
   const { audioDi, svgDi } = await import('./file');
   return {
-    immagine: await svgInWebp(svgDi(p)),
-    parola: audioDi(p, 'parola'),
-    sillaba: audioDi(p, 'sillaba'),
+    immagine: await svgInWebp(await svgDi(p)),
+    parola: await audioDi(p, 'parola'),
+    sillaba: await audioDi(p, 'sillaba'),
   };
 }

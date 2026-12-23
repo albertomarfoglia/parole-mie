@@ -60,7 +60,7 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
 
 - Nessun pulsante dice più la sua etichetta: tolti i file audio delle etichette e l'impostazione «Leggi i pulsanti» (`speakLabels`). La voce sintetica resta solo per «Che bella sessione!», il traguardo, «Ci riproviamo insieme» e «Brava!»/«Bravo!» (A11Y-1). Dopo «Allenati» una breve schermata «Iniziamo!» senza conto alla rovescia precede la prima parola (A11Y-1, PATH-2).
 
-- Parole di prova portate da 16 a 48, 12 per tema: nuove icone OpenMoji e audio generati con Piper (PRIV-3).
+- Parole di prova portate da 16 a 80: 28 oggetti di casa, 28 cibi, 12 di famiglia e 12 fuori casa, con nuove icone OpenMoji e audio generati con Piper. Ogni immagine e ogni audio è ora un piccolo file a sé, caricato solo a richiesta, così nessun file si avvicina al limite di 2 MB della cache offline (PRIV-3, PERF-1, PERF-2).
 
 ### Corretto
 - «Ascolta» durante la risposta giusta non viene più coperto dal complimento o da «Ci riproviamo insieme»: la sequenza audio automatica si ferma quando la paziente riascolta (FB-1, FB-3).

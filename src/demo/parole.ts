@@ -1,5 +1,5 @@
 /**
- * Pacchetto dimostrativo: 48 parole d'uso quotidiano, 12 per tema, per provare l'app senza dati personali
+ * Pacchetto dimostrativo: 80 parole d'uso quotidiano (28 di casa, 28 di cibo, 12 di famiglia e 12 fuori casa), per provare l'app senza dati personali
  * (PRIV-3). Immagini OpenMoji 16.0.0 (CC BY-SA 4.0, https://openmoji.org/), audio generato
  * con Piper, voce Paola (vedi README). Il caregiver le carica e le toglie dalla scheda Parole.
  *
@@ -115,6 +115,104 @@ export const PAROLE_DEMO: readonly ParolaDemo[] = [
   { chiave: 'luna', testo: 'luna', sillabe: ['lu', 'na'], tema: 3, openmoji: '1F319' },
   { chiave: 'mare', testo: 'mare', sillabe: ['ma', 're'], tema: 3, openmoji: '1F30A' },
   { chiave: 'uccello', testo: 'uccello', sillabe: ['uc', 'cel', 'lo'], tema: 3, openmoji: '1F426' },
+  {
+    chiave: 'lampadina',
+    testo: 'lampadina',
+    sillabe: ['lam', 'pa', 'di', 'na'],
+    tema: 1,
+    openmoji: '1F4A1',
+  },
+  {
+    chiave: 'ombrello',
+    testo: 'ombrello',
+    sillabe: ['om', 'brel', 'lo'],
+    tema: 1,
+    openmoji: '2602',
+  },
+  {
+    chiave: 'occhiali',
+    testo: 'occhiali',
+    sillabe: ['oc', 'chia', 'li'],
+    tema: 1,
+    openmoji: '1F453',
+  },
+  { chiave: 'libro', testo: 'libro', sillabe: ['li', 'bro'], tema: 1, openmoji: '1F4D6' },
+  { chiave: 'penna', testo: 'penna', sillabe: ['pen', 'na'], tema: 1, openmoji: '1F58A' },
+  { chiave: 'scopa', testo: 'scopa', sillabe: ['sco', 'pa'], tema: 1, openmoji: '1F9F9' },
+  { chiave: 'specchio', testo: 'specchio', sillabe: ['spec', 'chio'], tema: 1, openmoji: '1FA9E' },
+  { chiave: 'vasca', testo: 'vasca', sillabe: ['va', 'sca'], tema: 1, openmoji: '1F6C1' },
+  {
+    chiave: 'cucchiaio',
+    testo: 'cucchiaio',
+    sillabe: ['cuc', 'chia', 'io'],
+    tema: 1,
+    openmoji: '1F944',
+  },
+  {
+    chiave: 'coltello',
+    testo: 'coltello',
+    sillabe: ['col', 'tel', 'lo'],
+    tema: 1,
+    openmoji: '1F52A',
+  },
+  { chiave: 'pillola', testo: 'pillola', sillabe: ['pil', 'lo', 'la'], tema: 1, openmoji: '1F48A' },
+  {
+    chiave: 'giornale',
+    testo: 'giornale',
+    sillabe: ['gior', 'na', 'le'],
+    tema: 1,
+    openmoji: '1F4F0',
+  },
+  { chiave: 'scarpa', testo: 'scarpa', sillabe: ['scar', 'pa'], tema: 1, openmoji: '1F45E' },
+  {
+    chiave: 'maglietta',
+    testo: 'maglietta',
+    sillabe: ['ma', 'gliet', 'ta'],
+    tema: 1,
+    openmoji: '1F455',
+  },
+  { chiave: 'calzini', testo: 'calzini', sillabe: ['cal', 'zi', 'ni'], tema: 1, openmoji: '1F9E6' },
+  { chiave: 'radio', testo: 'radio', sillabe: ['ra', 'dio'], tema: 1, openmoji: '1F4FB' },
+  { chiave: 'uva', testo: 'uva', sillabe: ['u', 'va'], tema: 2, openmoji: '1F347' },
+  { chiave: 'pera', testo: 'pera', sillabe: ['pe', 'ra'], tema: 2, openmoji: '1F350' },
+  { chiave: 'fragola', testo: 'fragola', sillabe: ['fra', 'go', 'la'], tema: 2, openmoji: '1F353' },
+  { chiave: 'limone', testo: 'limone', sillabe: ['li', 'mo', 'ne'], tema: 2, openmoji: '1F34B' },
+  { chiave: 'carota', testo: 'carota', sillabe: ['ca', 'ro', 'ta'], tema: 2, openmoji: '1F955' },
+  { chiave: 'patata', testo: 'patata', sillabe: ['pa', 'ta', 'ta'], tema: 2, openmoji: '1F954' },
+  { chiave: 'cipolla', testo: 'cipolla', sillabe: ['ci', 'pol', 'la'], tema: 2, openmoji: '1F9C5' },
+  { chiave: 'pasta', testo: 'pasta', sillabe: ['pa', 'sta'], tema: 2, openmoji: '1F35D' },
+  { chiave: 'anguria', testo: 'anguria', sillabe: ['an', 'gu', 'ria'], tema: 2, openmoji: '1F349' },
+  { chiave: 'pesce', testo: 'pesce', sillabe: ['pe', 'sce'], tema: 2, openmoji: '1F41F' },
+  {
+    chiave: 'biscotto',
+    testo: 'biscotto',
+    sillabe: ['bi', 'scot', 'to'],
+    tema: 2,
+    openmoji: '1F36A',
+  },
+  { chiave: 'miele', testo: 'miele', sillabe: ['mie', 'le'], tema: 2, openmoji: '1F36F' },
+  { chiave: 'vino', testo: 'vino', sillabe: ['vi', 'no'], tema: 2, openmoji: '1F377' },
+  {
+    chiave: 'insalata',
+    testo: 'insalata',
+    sillabe: ['in', 'sa', 'la', 'ta'],
+    tema: 2,
+    openmoji: '1F957',
+  },
+  {
+    chiave: 'ciliegie',
+    testo: 'ciliegie',
+    sillabe: ['ci', 'lie', 'gie'],
+    tema: 2,
+    openmoji: '1F352',
+  },
+  {
+    chiave: 'cornetto',
+    testo: 'cornetto',
+    sillabe: ['cor', 'net', 'to'],
+    tema: 2,
+    openmoji: '1F950',
+  },
 ];
 
 export const PREFISSO_DEMO = 'demo-';
