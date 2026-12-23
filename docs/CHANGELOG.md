@@ -51,6 +51,14 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
   - Verifica §13 in locale: Lighthouse sulla home con Accessibility 100, Best Practices 100, Performance 95 e nessuna richiesta esterna.
 - **Parole di prova** (pacchetto dimostrativo): 16 parole d'uso quotidiano, 4 per tema, con immagini OpenMoji 16.0.0 (CC BY-SA 4.0) e audio della parola e della sillaba iniziale generati con Piper; «Carica parole di prova» e «Togli parole di prova» nella scheda Parole. I file sono nel bundle, in un pezzo caricato solo a richiesta, e le immagini diventano WebP 1024 px (PRIV-3, PERF-1, PERF-3). Lo script `scripts/genera-audio.py` (`npm run audio:genera`) sostituisce `genera-audio-etichette.py`.
 - Verifica di M0: installazione e apertura in modalità aereo riuscite sul tablet Android.
+- **M2.1 · Dominio di M2**
+  - Fasi del programma con soglie di 20 e 40 parole conquistate e sblocco confermato dal caregiver; esercizi cognitivi solo se approvati (PATH-3, COG-5).
+  - Serie clemente di 4 giorni su 7, segnale di umore basso per il caregiver (3 giorni su 7 con la faccina più triste) e album delle figurine a pagine di 8 (FB-6, PROG-3, FB-8, PROG-4, decisioni H5, H8).
+  - Logica senza errori di «Scrivi» (copia 3 volte e poi a memoria, tastiera QWERTY o alfabetica), «Componi», «Ricorda la sequenza» e «Metti in ordine»: una scelta sbagliata non viene accettata e conta come aiuto (EX-SCR, EX-SIL, SYL-2, COG-SEQ, COG-ORD, decisioni H2, H3).
+  - Generatore di sessione con secondo canale (LEG e SCR, SIL per le parole con «Ancora»), riscaldamento cognitivo a giorni alterni e parole più corte dopo 3 aiuti massimi di fila (PATH-2, NAME-7, COG-1, decisioni H4, H9).
+  - Report per il logopedista: righe per parola, per settimana e per esercizio cognitivo, andamento degli aiuti, esportazione CSV (CARE-6, COG-2).
+  - Nuove impostazioni `cogApproved`, `moodEnabled`, `themeChoice` e `surprises`, senza migrazione della base dati; i media delle sorprese non vengono eliminati (FB-7, HOME-4).
+  - SPEC aggiornata con le decisioni H1–H10.
 
 ### Modificato
 - SPEC A11Y-4: contrasto ≥ 4,5:1 per il testo grande e ≥ 3:1 per le icone, con le tonalità derivate del tema (decisione D1).
