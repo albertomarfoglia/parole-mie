@@ -20,6 +20,12 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
   - Struttura delle cartelle della sezione 10.
   - Verifica: installazione e apertura offline provate in locale con Chrome; la prova sul tablet Android in modalità aereo si fa dopo la pubblicazione su GitHub Pages.
 
+- **M1.1 · Dominio e dati**
+  - `src/domain/`: giorni in ora locale; scheduler Leitner a 5 scatole, mosso solo da «Dillo tu» (NAME-6); livelli adattivi per esercizio, sopra l'85% / sotto il 60% su 10 tentativi senza aiuti (EX-2, EX-3); tempo attivo che esclude le pause oltre 60 s e la «Pausa», minuti di oggi e della settimana, ore verso le 50, giorni di pratica da 5 minuti (PROG-1, HOME-3); parole conquistate in 3 giorni senza aiuto (PROG-2); gradini della scala con quelli senza esercizio attivo saltati (PATH-1); ricalcolo di `WordProgress` dai tentativi; impostazioni predefinite della fase 1 (CARE-5).
+  - Sillabazione italiana con 121 casi di test, comprese doppie, gl, gn, sc, dittonghi, trittonghi e iati, ed eccezioni per gli iati senza accento scritto (SYL-1).
+  - `src/data/repository/`: parole (sillabe proposte e verificate, media eliminati se non usati, tentativi conservati), temi, media, tentativi con aggiornamento del progresso nella stessa transazione e segnale di nuova conquista, sessioni, impostazioni (EX-1, NAME-4, CARE-3).
+- Verifica di M0: installazione e apertura in modalità aereo riuscite sul tablet Android.
+
 ### Modificato
 - SPEC A11Y-4: contrasto ≥ 4,5:1 per il testo grande e ≥ 3:1 per le icone, con le tonalità derivate del tema (decisione D1).
 - SPEC §11: le tabelle Dexie sono otto, non sette; i booleani si filtrano in memoria (D5, D6).
