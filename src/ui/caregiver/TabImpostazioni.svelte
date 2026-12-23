@@ -2,6 +2,7 @@
 <script lang="ts">
   import Play from '@lucide/svelte/icons/play';
   import { fmt, perGenere, testi } from '../../i18n/it';
+  import { eCognitivo } from '../../domain/fasi';
   import type { ExerciseCode, Settings } from '../../domain/types';
   import { getDb } from '../../data/db';
   import { leggiImpostazioni, salvaImpostazioni } from '../../data/repository/impostazioni';
@@ -14,6 +15,7 @@
   const db = getDb();
   /** Esercizi disponibili in questa versione (fase 1). */
   const ESERCIZI = ['ASC', 'NOM', 'LEG', 'SCR', 'SIL'] as const satisfies readonly ExerciseCode[];
+  const COGNITIVI = ['COG-SEQ', 'COG-ORD'] as const satisfies readonly ExerciseCode[];
   const MASSIMO_COMPLIMENTI = 10;
 
   let s = $state<Settings | undefined>(undefined);
@@ -67,12 +69,33 @@
     complimenti = complimenti.filter((c) => c.id !== id);
   }
 
+  /**
+   * Modifiche calcolate dalle impostazioni salvate, una dopo l'altra: due tocchi rapidi su
+   * caselle diverse non si sovrascrivono a vicenda.
+   */
+  let coda: Promise<void> = Promise.resolve();
+  function aggiorna(calcola: (attuali: Settings) => Partial<Settings> | undefined): void {
+    coda = coda.then(async () => {
+      const modifiche = calcola(await leggiImpostazioni(db));
+      if (modifiche) await salva(modifiche);
+    });
+  }
+
   function cambiaEsercizio(es: ExerciseCode, attivo: boolean): void {
-    if (!s) return;
-    const altri = s.enabledExercises.filter((e) => e !== es);
-    const nuovi = attivo ? [...altri, es] : altri;
-    // Almeno un esercizio deve restare attivo.
-    if (nuovi.length > 0) void salva({ enabledExercises: nuovi });
+    aggiorna((attuali) => {
+      const altri = attuali.enabledExercises.filter((e) => e !== es);
+      const nuovi = attivo ? [...altri, es] : altri;
+      // Almeno un esercizio deve restare attivo.
+      return nuovi.length > 0 ? { enabledExercises: nuovi } : undefined;
+    });
+  }
+
+  /** COG-5: senza il parere del professionista gli esercizi cognitivi si spengono. */
+  function cambiaApprovazione(approvati: boolean): void {
+    aggiorna((attuali) => ({
+      cogApproved: approvati,
+      enabledExercises: attuali.enabledExercises.filter((e) => approvati || !eCognitivo(e)),
+    }));
   }
 
   const numero = (v: string, min: number, max: number): number =>
@@ -159,6 +182,32 @@
             </label>
           {/each}
         </div>
+      </div>
+      <div>
+        <span class="etichetta">{t.cognitivi}</span>
+        <p class="nota">{t.cogNota}</p>
+        <label class="scelta">
+          <input
+            type="checkbox"
+            checked={s.cogApproved}
+            onchange={(e) => cambiaApprovazione(e.currentTarget.checked)}
+          />
+          {t.cogApprovati}
+        </label>
+        {#if s.cogApproved}
+          <div class="riga">
+            {#each COGNITIVI as es (es)}
+              <label class="scelta">
+                <input
+                  type="checkbox"
+                  checked={s.enabledExercises.includes(es)}
+                  onchange={(e) => cambiaEsercizio(es, e.currentTarget.checked)}
+                />
+                {t.nomiEsercizi[es]}
+              </label>
+            {/each}
+          </div>
+        {/if}
       </div>
       <div role="radiogroup" aria-label={t.modoAiuto}>
         <span class="etichetta">{t.modoAiuto}</span>

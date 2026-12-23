@@ -80,6 +80,14 @@ export const testi = {
     copie: 'Copia {n} di {totale}',
     parolaScritta: 'Parola scritta',
     tastiera: 'Tastiera',
+    /** «Ricorda la sequenza» (COG-SEQ). */
+    guarda: 'Guarda',
+    toccaTu: 'Tocca tu!',
+    rivedi: 'Rivedi',
+    /** Solo per gli screen reader (COG-SEQ, COG-ORD). */
+    toccate: '{n} foto toccate su {totale}',
+    sequenzaInOrdine: 'Sequenza in ordine',
+    passoDi: 'Passo {n} di {totale}',
     /** Schermata breve e silenziosa prima della prima parola, senza numeri né conto alla rovescia. */
     iniziamo: 'Iniziamo!',
     si: 'Sì!',
@@ -229,7 +237,13 @@ export const testi = {
         LEG: 'Leggi e abbina',
         SIL: 'Componi',
         SCR: 'Scrivi',
+        'COG-SEQ': 'Ricorda la sequenza',
+        'COG-ORD': 'Metti in ordine',
       },
+      cognitivi: 'Esercizi cognitivi',
+      cogApprovati: 'Il logopedista o il neuropsicologo ha dato il suo parere favorevole',
+      cogNota:
+        'Gli esercizi cognitivi si attivano solo dopo il parere di un professionista (COG-5). Non sono un test: nel report compaiono solo i minuti e il livello.',
       modoAiuto: 'Aiuti',
       modi: {
         prova: 'Prova tu: prima il tentativo, poi gli aiuti',

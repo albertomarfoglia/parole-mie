@@ -1,5 +1,6 @@
 <!--
-  Sessione di allenamento (PATH-2, §7.2): riscaldamento con «Ascolta e scegli», nucleo di
+  Sessione di allenamento (PATH-2, §7.2): riscaldamento con «Ascolta e scegli» o, a giorni
+  alterni, con un esercizio cognitivo (H9), nucleo di
   «Dillo tu» sulle parole in scadenza, secondo canale con «Leggi e abbina», «Scrivi» o «Componi»
   (decisione H4), chiusura con una parola facile (FB-5, decisione F1),
   poi la fine sessione (FB-4). Registra sessione, tempo attivo (§11) e tentativi (NAME-4).
@@ -46,6 +47,7 @@
     Attempt,
     ExerciseCode,
     HintMode,
+    Sequence,
     Settings,
     Word,
     WordProgress,
@@ -55,6 +57,8 @@
   import RispostaGiusta from '../../exercises/nom/RispostaGiusta.svelte';
   import Scrivi from '../../exercises/scr/Scrivi.svelte';
   import Componi from '../../exercises/sil/Componi.svelte';
+  import MettiInOrdine from '../../exercises/cog/MettiInOrdine.svelte';
+  import RicordaSequenza from '../../exercises/cog/RicordaSequenza.svelte';
   import { testi } from '../../i18n/it';
   import BigButton from '../components/BigButton.svelte';
   import PuntiniAvanzamento from '../components/PuntiniAvanzamento.svelte';
@@ -65,8 +69,16 @@
 
   const t = testi.esercizi;
   const db = getDb();
-  /** Esercizi che hanno già la loro schermata; gli altri arrivano in M2.4 e si saltano. */
-  const CON_SCHERMATA: ReadonlySet<ExerciseCode> = new Set(['ASC', 'NOM', 'LEG', 'SCR', 'SIL']);
+  /** Esercizi che hanno già la loro schermata; quelli delle fasi 3 e 4 si saltano. */
+  const CON_SCHERMATA: ReadonlySet<ExerciseCode> = new Set([
+    'ASC',
+    'NOM',
+    'LEG',
+    'SCR',
+    'SIL',
+    'COG-SEQ',
+    'COG-ORD',
+  ]);
   const conSchermata = (p: PassoSessione<Word>): boolean => CON_SCHERMATA.has(p.esercizio);
   /**
    * Breve attesa silenziosa dopo «Allenati», prima che la prima parola parta da sola: il tempo
@@ -81,7 +93,7 @@
   let totale = $state(0);
   let indice = $state(0);
   let modalita = $state<HintMode>('prova');
-  let livelli: Partial<Record<ExerciseCode, Livello>> = {};
+  let livelli = $state.raw<Partial<Record<ExerciseCode, Livello>>>({});
   let piano: PianoSessione<Word> = { passi: [], secondoCanale: 0, chiusura: undefined };
   let dati: DatiSessione<Word> | undefined;
   let secondoRisolto = false;
@@ -89,6 +101,8 @@
   // Non serve all'interfaccia: solo al generatore e alla chiusura, quindi niente SvelteMap.
   // eslint-disable-next-line svelte/prefer-svelte-reactivity
   let progressi = new Map<string, WordProgress>();
+  // Si legge una volta all'inizio e non cambia: niente SvelteMap.
+  let sequenze = $state.raw(new Map<string, Sequence>());
   let sessionId: string | undefined;
   let tentativi: Attempt[] = [];
   const conquiste: string[] = [];
@@ -105,6 +119,9 @@
   let pronta = $state(false);
   let attesaInizio: ReturnType<typeof setTimeout> | undefined;
   const passo = $derived(passi[indice]);
+  const sequenzaAttuale = $derived(
+    passo?.esercizio === 'COG-ORD' ? sequenze.get(passo.sequenza) : undefined,
+  );
   /** La chiusura in «Facile» vale solo per il suo passo (F1). */
   const modalitaPasso = $derived<HintMode>(
     passo?.esercizio === 'NOM' && passo.modalita ? passo.modalita : modalita,
@@ -134,6 +151,7 @@
       ),
     );
     msOggiPrima = msOggi(await tutteLeSessioni(db), now);
+    sequenze = new Map((await db.sequences.toArray()).map((q) => [q.id, q]));
 
     dati = {
       parole,
@@ -144,7 +162,7 @@
       riconosciute,
       now,
       fotoCognitive: parole.map((w) => w.imageId),
-      sequenze: (await db.sequences.toArray()).map((q) => ({ id: q.id, passi: q.steps.length })),
+      sequenze: [...sequenze.values()].map((q) => ({ id: q.id, passi: q.steps.length })),
     };
     piano = generaSessione(dati);
     passi = piano.passi.filter(conSchermata);
@@ -212,10 +230,10 @@
     void registra(p, { result: giusta ? 'said' : 'again', hintsUsed: 0 });
   }
 
-  /** «Componi» e «Scrivi»: gli aiuti sono i tasti o le tessere illuminate (H3). */
+  /** «Componi», «Scrivi» e i cognitivi: gli aiuti sono le scelte illuminate (H3). */
   function esitoConAiuti(esito: EsitoEsercizio): void {
     const p = passo;
-    if (p?.esercizio !== 'SIL' && p?.esercizio !== 'SCR') return;
+    if (!p || p.esercizio === 'ASC' || p.esercizio === 'LEG' || p.esercizio === 'NOM') return;
     void registra(p, esito);
   }
 
@@ -324,7 +342,11 @@
       <PuntiniAvanzamento
         {totale}
         attuale={indice}
-        colore={passo.esercizio === 'ASC' ? 'ascolto' : 'primario'}
+        colore={passo.esercizio === 'ASC'
+          ? 'ascolto'
+          : passo.esercizio.startsWith('COG')
+            ? 'cognitivo'
+            : 'primario'}
       />
       <span class="spazio"></span>
     </header>
@@ -342,6 +364,22 @@
       {:else if passo.esercizio === 'SIL'}
         <Componi
           parola={passo.parola}
+          contesto={impostazioni}
+          onesito={esitoConAiuti}
+          onavanti={avanti}
+        />
+      {:else if passo.esercizio === 'COG-SEQ'}
+        <RicordaSequenza
+          foto={passo.foto}
+          livello={livelli['COG-SEQ'] ?? 1}
+          contesto={impostazioni}
+          onesito={esitoConAiuti}
+          onavanti={avanti}
+        />
+      {:else if passo.esercizio === 'COG-ORD' && sequenzaAttuale}
+        <MettiInOrdine
+          sequenza={sequenzaAttuale}
+          livello={livelli['COG-ORD'] ?? 1}
           contesto={impostazioni}
           onesito={esitoConAiuti}
           onavanti={avanti}

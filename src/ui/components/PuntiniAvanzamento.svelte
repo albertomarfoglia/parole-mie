@@ -9,7 +9,7 @@
     totale: number;
     /** Indice della parola attuale, da 0. */
     attuale: number;
-    colore?: 'primario' | 'ascolto';
+    colore?: 'primario' | 'ascolto' | 'cognitivo';
   }
 
   let { totale, attuale, colore = 'primario' }: Props = $props();
@@ -57,6 +57,15 @@
 
   .ascolto .attuale {
     border: 4px solid var(--colore-ascolto);
+    background: var(--colore-superficie);
+  }
+
+  .cognitivo .fatto {
+    background: var(--colore-cognitivo);
+  }
+
+  .cognitivo .attuale {
+    border: 4px solid var(--colore-cognitivo);
     background: var(--colore-superficie);
   }
 </style>

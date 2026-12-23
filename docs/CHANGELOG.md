@@ -70,6 +70,13 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
   - Senza errori: una lettera sbagliata non viene scritta e il tasto giusto si illumina in arancio; conta come aiuto solo a memoria. Niente tasto per cancellare (H3).
   - Nel secondo canale si alterna con «Leggi e abbina», al massimo 2 per sessione; si attiva tra gli esercizi dell'area caregiver.
   - Il controllo end-to-end dei bersagli accetta 12 px solo tra i tasti della tastiera.
+- **M2.4 · Esercizi cognitivi e sequenze**
+  - Sequenze di «Metti in ordine» salvate nella base dati, con foto e audio dei passi che si eliminano quando non servono più; due sequenze di prova, «Fare il caffè» e «Lavarsi i denti», con icone OpenMoji e audio Piper, caricate e tolte insieme alle parole di prova (COG-3).
+  - «Ricorda la sequenza»: 2, 3 o 4 foto si illuminano una dopo l'altra («Guarda»), poi la paziente le tocca nello stesso ordine («Tocca tu!»), con i cerchi numerati e «Rivedi» senza penalità; una foto sbagliata non conta e quella giusta si illumina in arancio (COG-SEQ, H3).
+  - «Metti in ordine»: il primo passo è già al suo posto; si tocca ogni volta la foto che viene dopo, tra 2, 3 o tutte secondo il livello; ogni passo si fa sentire e alla fine l'app racconta tutta la sequenza (COG-ORD, H3).
+  - Colore viola del modulo cognitivo, anche nei pallini di avanzamento (COG-6).
+  - Nel riscaldamento a giorni alterni, alternando i due esercizi (COG-1, H9).
+  - Impostazioni: gli esercizi cognitivi si possono attivare solo dopo aver segnato il parere favorevole del logopedista o del neuropsicologo; togliendolo si spengono, con la nota che non sono un test (COG-5, COG-2).
 
 ### Modificato
 - SPEC A11Y-4: contrasto ≥ 4,5:1 per il testo grande e ≥ 3:1 per le icone, con le tonalità derivate del tema (decisione D1).
@@ -82,6 +89,7 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
 - Parole di prova portate da 16 a 80: 28 oggetti di casa, 28 cibi, 12 di famiglia e 12 fuori casa, con nuove icone OpenMoji e audio generati con Piper. Ogni immagine e ogni audio è ora un piccolo file a sé, caricato solo a richiesta, così nessun file si avvicina al limite di 2 MB della cache offline (PRIV-3, PERF-1, PERF-2).
 
 ### Corretto
+- Impostazioni del caregiver: due caselle toccate in fretta non si sovrascrivono più (i salvataggi vanno in fila).
 - «Ascolta» durante la risposta giusta non viene più coperto dal complimento o da «Ci riproviamo insieme»: la sequenza audio automatica si ferma quando la paziente riascolta (FB-1, FB-3).
 - In «Ascolta e scegli» un doppio tocco su «Avanti» non fa più saltare una parola.
 - Le foto non vengono più ingrandite e tagliate quando il riquadro è più alto che largo: si vedono sempre intere. In verticale le due foto di «Ascolta e scegli» stanno una sopra l'altra, e la sessione resta nello schermo senza scorrere (A11Y-2, EX-ASC).
