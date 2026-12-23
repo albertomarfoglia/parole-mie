@@ -18,6 +18,7 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
   - Test Vitest (tema, testi, schema e migrazioni, componenti) e Playwright (offline, nessuna richiesta esterna, bersagli ≥ 72 px), in orizzontale e verticale.
   - GitHub Actions: controlli su ogni pull request, pubblicazione su GitHub Pages solo dai push su `main`.
   - Struttura delle cartelle della sezione 10.
+  - Verifica: installazione e apertura offline provate in locale con Chrome; la prova sul tablet Android in modalità aereo si fa dopo la pubblicazione su GitHub Pages.
 
 ### Modificato
 - SPEC A11Y-4: contrasto ≥ 4,5:1 per il testo grande e ≥ 3:1 per le icone, con le tonalità derivate del tema (decisione D1).
