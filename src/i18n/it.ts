@@ -10,11 +10,43 @@ export const testi = {
   },
   home: {
     saluto: 'Ciao!',
+    salutoNome: 'Ciao {nome}!',
     ascoltaSaluto: 'Ascolta il saluto',
     allenati: 'Allenati',
-    /** Testo del mockup 01; 3 parole contro le 1–2 di A11Y-1: da decidere in M1. */
+    /** Mockup 01: unica eccezione alle 1–2 parole di A11Y-1 (decisione F2, il possessivo conta). */
     progressi: 'I miei progressi',
     areaCaregiver: 'Area caregiver',
+    /** Solo per gli screen reader: i pallini della settimana. */
+    giornoPraticato: '{giorno}: praticato',
+    giornoNonPraticato: '{giorno}',
+    giorniSettimana: ['L', 'M', 'M', 'G', 'V', 'S', 'D'],
+    nomiGiorni: ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica'],
+    settimana: 'Giorni di pratica di questa settimana',
+  },
+  /** Fine sessione (FB-4, FB-5, mockup 08). */
+  fine: {
+    titolo: 'Che bella sessione!',
+    traguardo: 'Traguardo di oggi raggiunto',
+    minuti: 'minuti di pratica',
+    minuto: 'minuto di pratica',
+    dette: { f: 'parole dette da sola', m: 'parole dette da solo' },
+    detta: { f: 'parola detta da sola', m: 'parola detta da solo' },
+    conquistata: 'parola conquistata!',
+    conquistate: 'parole conquistate!',
+    menoAiuti: 'Ti servono meno aiuti della settimana scorsa',
+    fine: 'Fine',
+  },
+  /** I miei progressi, versione base (PROG-1, PROG-2, mockup 04). */
+  progressi: {
+    titolo: 'I miei progressi',
+    indietro: 'Indietro',
+    ore: 'Ore di pratica',
+    suObiettivo: 'su {totale}',
+    settimana: 'Questa settimana',
+    minutiSettimana: 'minuti',
+    giorniSettimana: 'giorni su 7',
+    conquistate: 'parole conquistate',
+    conquistata: 'parola conquistata',
   },
   traguardo: {
     /** Sotto il numero dei minuti fatti oggi, es. "di 15 min". */
@@ -228,6 +260,11 @@ export const testi = {
  */
 export const etichetteParlate = {
   allenati: testi.home.allenati,
+  progressi: testi.home.progressi,
+  indietro: testi.progressi.indietro,
+  fine: testi.fine.fine,
+  cheBella: testi.fine.titolo,
+  traguardo: testi.fine.traguardo,
   pausa: testi.esercizi.pausa,
   riprendi: testi.esercizi.riprendi,
   casa: testi.esercizi.casa,

@@ -81,7 +81,14 @@ def genera(voce: PiperVoice, testi: dict[str, str], uscita: Path, voce_onnx: str
     for vecchio in uscita.glob("*.opus"):
         if vecchio.stem not in testi:
             vecchio.unlink()
+    # Si rigenera solo ciò che è cambiato: la codifica Opus non dà mai gli stessi byte.
+    file_indice = uscita / "indice.json"
+    vecchio = json.loads(file_indice.read_text()) if file_indice.exists() else {}
+    stessa_voce = vecchio.get("voce") == Path(voce_onnx).stem and vecchio.get("lentezza") == LENTEZZA
+    vecchi_testi = vecchio.get("testi", {}) if stessa_voce else {}
     for chiave, testo in sorted(testi.items()):
+        if vecchi_testi.get(chiave) == testo and (uscita / f"{chiave}.opus").exists():
+            continue
         sf.write(uscita / f"{chiave}.opus", sintetizza(voce, testo), FREQUENZA_OPUS,
                  format="OGG", subtype="OPUS")
         print(f"  {chiave}.opus  «{testo}»")

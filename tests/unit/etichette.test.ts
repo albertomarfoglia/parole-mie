@@ -30,7 +30,8 @@ describe('etichette parlate (A11Y-1)', () => {
   });
 
   it('le etichette dei pulsanti hanno al massimo 2 parole', () => {
-    const frasi: string[] = ['riproviamo'];
+    // Frasi che si sentono, non etichette di pulsanti; «I miei progressi» è l'eccezione F2.
+    const frasi: string[] = ['riproviamo', 'cheBella', 'traguardo', 'progressi'];
     for (const [chiave, testo] of Object.entries(etichetteParlate)) {
       if (frasi.includes(chiave)) continue;
       expect(testo.split(/\s+/).length, chiave).toBeLessThanOrEqual(2);

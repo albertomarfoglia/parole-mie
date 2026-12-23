@@ -13,7 +13,7 @@ describe('fmt', () => {
 
 describe('testi', () => {
   it('le etichette della home hanno al massimo 3 parole', () => {
-    // A11Y-1 chiede 1–2 parole; "I miei progressi" (mockup 01) ne ha 3, da decidere in M1.
+    // A11Y-1 chiede 1–2 parole; "I miei progressi" (mockup 01) è l'eccezione decisa in F2.
     for (const etichetta of [testi.home.allenati, testi.home.progressi]) {
       expect(etichetta.trim().split(/\s+/).length).toBeLessThanOrEqual(3);
     }
