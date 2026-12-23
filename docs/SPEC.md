@@ -230,7 +230,7 @@ Ogni sessione deve lasciare la sensazione di avercela fatta. Le regole uniscono 
 - **A11Y-1** Ogni azione è rappresentata da icona + audio + al massimo 1–2 parole di testo; il testo non è mai l'unico canale.
 - **A11Y-2** Bersagli tattili ≥ 72 px (uso con la sola mano sinistra in caso di emiparesi destra); spaziatura ≥ 24 px.
 - **A11Y-3** Testo ≥ 28 px per le etichette, ≥ 48 px per la parola target; font Atkinson Hyperlegible (licenza OFL).
-- **A11Y-4** Contrasto ≥ 7:1 (WCAG AAA) per testo e icone principali.
+- **A11Y-4** Contrasto WCAG AAA per testo grande: ≥ 4,5:1 per tutto il testo (le etichette sono ≥ 28 px, quindi "testo grande"), ≥ 3:1 per le icone principali. Sull'arancio solo testo scuro; per il testo bianco su blu si usa una tonalità più scura (`#356BAD`); per le icone arancio su bianco `#B86E12`. Verificato da un test automatico sui colori del tema.
 - **A11Y-5** Una sola azione principale per schermata; nessun gesto complesso (swipe, doppio tocco, pressione prolungata, trascinamento).
 - **A11Y-6** Nessun limite di tempo per rispondere; nessun suono o colore che segnali "errore".
 - **A11Y-7** Orientamento orizzontale prioritario, verticale supportato.
@@ -300,7 +300,7 @@ parole-mie/
 
 ## 11. Modello dati
 
-Sette tabelle Dexie; i media sono Blob nella stessa base dati, così il backup è un unico file.
+Otto tabelle Dexie (`settings` contiene un solo record); i media sono Blob nella stessa base dati, così il backup è un unico file. I booleani, come `Word.active`, non sono indicizzabili in IndexedDB: si filtrano in memoria.
 
 ```ts
 type ExerciseCode =
