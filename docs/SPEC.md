@@ -212,7 +212,7 @@ Ogni sessione deve lasciare la sensazione di avercela fatta. Le regole uniscono 
 - **FB-2 (M)** Due modalità di aiuto: «Prova tu» (crescente, predefinita: prima il tentativo, poi gli aiuti) e «Facile» (decrescente: prima il modello, poi gli aiuti si tolgono). L'app propone «Facile» quando una sessione scende sotto il 60% di successo, oppure su scelta del caregiver. In pratica: dopo almeno 5 tentativi di EX-NOM in «Prova tu» con meno del 60% di successi senza aiuti, la sessione continua da sola in «Facile», senza chiedere niente alla paziente. In «Facile», per ogni parola: si parte dal modello (parola scritta e audio); dopo un «Detta!» resta la sola sillaba iniziale, dopo un altro la sola foto. «Ancora» chiude la parola; il tentativo registra l'aiuto più debole con cui la parola è stata detta (0 se con la sola foto).
 - **FB-3 (M)** Feedback a tre livelli:
   - *Piccolo*, a ogni tentativo: suono morbido e scintilla sul pulsante; anche «Ancora» riceve un «Ci riproviamo insieme».
-  - *Medio*, risposta giusta senza aiuti: coriandoli e un complimento con la voce di un familiare, scelto a caso tra 5–10 frasi registrate, mai lo stesso due volte di fila. Finché non ci sono complimenti registrati si usa «Brava!»/«Bravo!» con la voce sintetica delle etichette (A11Y-1).
+  - *Medio*, risposta giusta senza aiuti: coriandoli e un complimento con la voce di un familiare, scelto a caso tra 5–10 frasi registrate, mai lo stesso due volte di fila. Finché non ci sono complimenti registrati si usa «Brava!»/«Bravo!» con la voce sintetica (A11Y-1).
   - *Grande*, traguardo giornaliero o parola conquistata: animazione più lunga, figurina nell'album, messaggio speciale di un familiare sbloccato.
 - **FB-4 (M)** I progressi si raccontano come sforzo e conquiste: minuti, parole conquistate, «ti servono meno aiuti della settimana scorsa». Quest'ultima frase compare solo se la media degli aiuti per tentativo di EX-NOM di questa settimana è più bassa di quella della settimana prima, con almeno 5 tentativi in ciascuna. Nessuna percentuale di errore mostrata alla paziente: gli errori stanno solo nel report del caregiver.
 - **FB-5 (M)** Fine sessione sempre con una parola facile e un riepilogo positivo: «Oggi 18 minuti, 3 parole dette da sola, 1 figurina nuova». I minuti sono quelli di tutta la giornata, sessione compresa; se il traguardo del giorno viene raggiunto proprio in questa sessione c'è la festa grande (FB-3).
@@ -227,7 +227,7 @@ Ogni sessione deve lasciare la sensazione di avercela fatta. Le regole uniscono 
 
 ### 9.1 Accessibilità per l'afasia (A11Y)
 
-- **A11Y-1** Ogni azione è rappresentata da icona + audio + al massimo 1–2 parole di testo; il testo non è mai l'unico canale. Unica eccezione: «I miei progressi» (3 parole), perché il possessivo dà senso di controllo (P6). Le etichette parlate sono file audio generati in fase di sviluppo con una sintesi vocale open-source (Piper, voce `it_IT-paola-medium` lenta) e inclusi nell'app: sul tablet non c'è sintesi vocale. L'etichetta suona al tocco solo sui pulsanti il cui risultato non ha già un suono proprio (Pausa, Riprendi, Casa, Fine, «I miei progressi»); «Allenati», «Avanti» e «Indietro» sono silenziosi, perché la voce rallentava i passaggi; «Detta!», «Ancora», «Aiuto» e «Ascolta» si fanno sentire con il loro risultato. Il caregiver può spegnerle («Leggi i pulsanti»).
+- **A11Y-1** Ogni azione è rappresentata da icona + audio + al massimo 1–2 parole di testo; il testo non è mai l'unico canale. Unica eccezione: «I miei progressi» (3 parole), perché il possessivo dà senso di controllo (P6). Per scelta dopo le prime prove, **nessun pulsante dice la sua etichetta** (la voce rallentava i passaggi): l'audio di un'azione è il suo risultato (la parola in «Ascolta», gli aiuti, il feedback dopo «Detta!» e «Ancora»). La voce sintetica resta solo per alcune frasi di feedback («Che bella sessione!», «Traguardo di oggi raggiunto», «Ci riproviamo insieme», «Brava!»/«Bravo!»): file audio generati in fase di sviluppo con una sintesi vocale open-source (Piper, voce `it_IT-paola-medium` lenta) e inclusi nell'app; sul tablet non c'è sintesi vocale.
 - **A11Y-2** Bersagli tattili ≥ 72 px (uso con la sola mano sinistra in caso di emiparesi destra); spaziatura ≥ 24 px.
 - **A11Y-3** Testo ≥ 28 px per le etichette, ≥ 48 px per la parola target; font Atkinson Hyperlegible (licenza OFL).
 - **A11Y-4** Contrasto WCAG AAA per testo grande: ≥ 4,5:1 per tutto il testo (le etichette sono ≥ 28 px, quindi "testo grande"), ≥ 3:1 per le icone principali. Sull'arancio solo testo scuro; per il testo bianco su blu si usa una tonalità più scura (`#356BAD`); per le icone arancio su bianco `#B86E12`. Verificato da un test automatico sui colori del tema.
@@ -366,7 +366,7 @@ interface Settings {
   dailyGoalMin: number; sessionSize: number;
   hintsEnabled: boolean; defaultHintMode: 'prova' | 'facile';
   enabledExercises: ExerciseCode[]; phase: 1 | 2 | 3 | 4;
-  praiseAudioIds: string[]; soundsOn: boolean; speakLabels: boolean;
+  praiseAudioIds: string[]; soundsOn: boolean;
   asrEnabled: boolean; asrThreshold: number;
   reminderTime?: string; // "17:30"
 }

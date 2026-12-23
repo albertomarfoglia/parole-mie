@@ -9,7 +9,6 @@
   import Star from '@lucide/svelte/icons/star';
   import Volume2 from '@lucide/svelte/icons/volume-2';
   import { onMount } from 'svelte';
-  import { diciEtichetta } from '../../audio/etichette';
   import { riproduciMedia } from '../../audio/voci';
   import { getDb } from '../../data/db';
   import { leggiImpostazioni } from '../../data/repository/impostazioni';
@@ -20,7 +19,6 @@
     settimanaDiPratica,
     type GiornoPratica,
   } from '../../domain/tempoAttivo';
-  import type { EtichettaParlata } from '../../i18n/it';
   import type { Settings } from '../../domain/types';
   import { fmt, testi } from '../../i18n/it';
   import BigButton from '../components/BigButton.svelte';
@@ -47,11 +45,10 @@
     void riproduciMedia(impostazioni?.greetingAudioId);
   }
 
-  /** «Allenati» parte in silenzio; le altre etichette finiscono prima di cambiare schermata (E3). */
-  async function apri(percorso: Percorso, etichetta?: EtichettaParlata): Promise<void> {
+  /** I pulsanti non parlano: si cambia schermata subito (A11Y-1). */
+  function apri(percorso: Percorso): void {
     if (inPartenza) return;
     inPartenza = true;
-    if (etichetta && impostazioni?.speakLabels) await diciEtichetta(etichetta);
     vai(percorso);
   }
 
@@ -112,7 +109,7 @@
           etichetta={t.progressi}
           icona={Star}
           variante="secondario"
-          onclick={() => apri({ nome: 'progressi' }, 'progressi')}
+          onclick={() => apri({ nome: 'progressi' })}
         />
       </div>
     </div>

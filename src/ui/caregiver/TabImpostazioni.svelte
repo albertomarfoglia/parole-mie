@@ -191,14 +191,6 @@
           />
           {t.suoni}
         </label>
-        <label class="scelta">
-          <input
-            type="checkbox"
-            checked={s.speakLabels}
-            onchange={(e) => salva({ speakLabels: e.currentTarget.checked })}
-          />
-          {t.leggiPulsanti}
-        </label>
       </div>
     </fieldset>
 

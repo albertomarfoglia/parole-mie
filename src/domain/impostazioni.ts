@@ -16,7 +16,6 @@ export function impostazioniPredefinite(): Settings {
     phase: 1,
     praiseAudioIds: [],
     soundsOn: true,
-    speakLabels: true,
     // ASR spento di default, soglia prudente (§14).
     asrEnabled: false,
     asrThreshold: 0.8,

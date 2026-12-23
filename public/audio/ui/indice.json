@@ -2,22 +2,10 @@
   "voce": "it_IT-paola-medium",
   "lentezza": 1.6,
   "testi": {
-    "aiuto": "Aiuto",
-    "altroAiuto": "Altro aiuto",
-    "ancora": "Ancora",
-    "ascolta": "Ascolta",
     "brava": "Brava!",
     "bravo": "Bravo!",
-    "casa": "Casa",
     "cheBella": "Che bella sessione!",
-    "conquistata": "Conquistata!",
-    "detta": "Detta!",
-    "fine": "Fine",
-    "pausa": "Pausa",
-    "progressi": "I miei progressi",
-    "riprendi": "Riprendi",
     "riproviamo": "Ci riproviamo insieme",
-    "si": "Sì!",
     "traguardo": "Traguardo di oggi raggiunto"
   }
 }

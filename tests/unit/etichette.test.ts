@@ -1,12 +1,12 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { etichetteParlate } from '../../src/i18n/it';
+import { etichetteParlate, testi } from '../../src/i18n/it';
 
 /** Stessa cartella di `CARTELLA_ETICHETTE` in src/audio/etichette.ts. */
 const cartella = resolve(import.meta.dirname, '../../public/audio/ui');
 
-describe('etichette parlate (A11Y-1)', () => {
+describe('frasi parlate (A11Y-1)', () => {
   it('ogni testo ha il suo file audio', () => {
     for (const chiave of Object.keys(etichetteParlate)) {
       expect(existsSync(resolve(cartella, `${chiave}.opus`)), chiave).toBe(true);
@@ -29,12 +29,23 @@ describe('etichette parlate (A11Y-1)', () => {
     );
   });
 
-  it('le etichette dei pulsanti hanno al massimo 2 parole', () => {
-    // Frasi che si sentono, non etichette di pulsanti; «I miei progressi» è l'eccezione F2.
-    const frasi: string[] = ['riproviamo', 'cheBella', 'traguardo', 'progressi'];
-    for (const [chiave, testo] of Object.entries(etichetteParlate)) {
-      if (frasi.includes(chiave)) continue;
-      expect(testo.split(/\s+/).length, chiave).toBeLessThanOrEqual(2);
-    }
+  it('i pulsanti della paziente hanno al massimo 2 parole', () => {
+    const e = testi.esercizi;
+    // «I miei progressi» è l'unica eccezione (F2).
+    const pulsanti = [
+      testi.home.allenati,
+      e.pausa,
+      e.riprendi,
+      e.casa,
+      e.aiuto,
+      e.altroAiuto,
+      e.detta,
+      e.ancora,
+      e.ascolta,
+      e.avanti,
+      testi.progressi.indietro,
+      testi.fine.fine,
+    ];
+    for (const testo of pulsanti) expect(testo.split(/\s+/).length, testo).toBeLessThanOrEqual(2);
   });
 });

@@ -58,7 +58,7 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
 - SPEC: decisioni F1–F6 di M1.4 in HOME-1, HOME-2, NAME-5, §7.2 (chiusura), FB-4, FB-5 e A11Y-1 (eccezione «I miei progressi»).
 - Il pacchetto dimostrativo sta in `src/demo/` e non in `public/demo/`, così i file entrano nell'app senza `fetch` (PRIV-1, PRIV-3).
 
-- «Allenati», «Avanti» e «Indietro» non dicono più la loro etichetta, e i tre file audio sono stati tolti; dopo «Allenati» una breve schermata «Iniziamo!» senza conto alla rovescia precede la prima parola (A11Y-1, PATH-2).
+- Nessun pulsante dice più la sua etichetta: tolti i file audio delle etichette e l'impostazione «Leggi i pulsanti» (`speakLabels`). La voce sintetica resta solo per «Che bella sessione!», il traguardo, «Ci riproviamo insieme» e «Brava!»/«Bravo!» (A11Y-1). Dopo «Allenati» una breve schermata «Iniziamo!» senza conto alla rovescia precede la prima parola (A11Y-1, PATH-2).
 
 ### Corretto
 - «Ascolta» durante la risposta giusta non viene più coperto dal complimento o da «Ci riproviamo insieme»: la sequenza audio automatica si ferma quando la paziente riascolta (FB-1, FB-3).

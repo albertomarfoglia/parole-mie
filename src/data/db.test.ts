@@ -82,7 +82,6 @@ describe('schema Dexie (§11)', () => {
         phase: 1,
         praiseAudioIds: [],
         soundsOn: true,
-        speakLabels: true,
         asrEnabled: false,
         asrThreshold: 0.8,
       },

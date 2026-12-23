@@ -8,8 +8,6 @@
   import Pause from '@lucide/svelte/icons/pause';
   import Play from '@lucide/svelte/icons/play';
   import { onMount } from 'svelte';
-  import { diciEtichetta } from '../../audio/etichette';
-  import type { EtichettaParlata } from '../../i18n/it';
   import { getDb } from '../../data/db';
   import { leggiImpostazioni } from '../../data/repository/impostazioni';
   import { paroleAttive } from '../../data/repository/parole';
@@ -181,10 +179,6 @@
     void registra(p, { result: giusta ? 'said' : 'again', hintsUsed: 0 });
   }
 
-  async function etichetta(chiave: EtichettaParlata): Promise<void> {
-    if (impostazioni?.speakLabels) await diciEtichetta(chiave);
-  }
-
   async function concludi(): Promise<void> {
     const now = Date.now();
     if (sessionId) {
@@ -227,20 +221,17 @@
   }
 
   function pausa(): void {
-    void etichetta('pausa');
     evento('pausa');
     inPausa = true;
     void salvaTempo();
   }
 
   function riprendi(): void {
-    void etichetta('riprendi');
     evento('ripresa');
     inPausa = false;
   }
 
   async function casa(): Promise<void> {
-    await etichetta('casa');
     if (sessionId && !riepilogo) {
       await chiudiSessione(db, sessionId, { endedAt: Date.now(), activeMs: tempo.activeMs });
     }

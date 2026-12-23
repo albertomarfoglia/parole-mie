@@ -20,7 +20,7 @@
 
   interface Props {
     riepilogo: Riepilogo;
-    contesto: Pick<Settings, 'soundsOn' | 'praiseAudioIds' | 'patientGender' | 'speakLabels'>;
+    contesto: Pick<Settings, 'soundsOn' | 'praiseAudioIds' | 'patientGender'>;
     onfine: () => void;
   }
 
@@ -41,12 +41,11 @@
     };
   });
 
-  async function fine(): Promise<void> {
+  function fine(): void {
     if (inUscita) return;
     inUscita = true;
     chiuso = true;
     fermaRiproduzione();
-    if (contesto.speakLabels) await diciEtichetta('fine');
     onfine();
   }
 </script>

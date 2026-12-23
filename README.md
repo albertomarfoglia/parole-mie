@@ -43,12 +43,12 @@ npm run test       # test unitari (Vitest)
 npm run test:e2e   # test end-to-end sulla build (Playwright)
 npm run build      # build di produzione
 npm run icons      # rigenera le icone PNG da public/favicon.svg
-npm run audio:genera      # rigenera etichette parlate e audio delle parole di prova (vedi sotto)
+npm run audio:genera      # rigenera le frasi parlate e gli audio delle parole di prova (vedi sotto)
 ```
 
 ### Etichette parlate
 
-Le etichette dei pulsanti della paziente (A11Y-1) sono file Ogg Opus in `public/audio/ui/`, generati **sul computer di sviluppo** con [Piper](https://github.com/OHF-Voice/piper1-gpl) e inclusi nell'app: il tablet non fa sintesi vocale e non scarica nulla. I testi stanno in `etichetteParlate` dentro `src/i18n/it.ts`. Lo stesso script genera anche parola e sillaba iniziale delle parole di prova (`src/demo/parole.ts`). Se un testo cambia, un test fallisce finché non si rigenerano i file:
+Le poche frasi di feedback dette dalla voce sintetica (A11Y-1; i pulsanti non parlano) sono file Ogg Opus in `public/audio/ui/`, generati **sul computer di sviluppo** con [Piper](https://github.com/OHF-Voice/piper1-gpl) e inclusi nell'app: il tablet non fa sintesi vocale e non scarica nulla. I testi stanno in `etichetteParlate` dentro `src/i18n/it.ts`. Lo stesso script genera anche parola e sillaba iniziale delle parole di prova (`src/demo/parole.ts`). Se un testo cambia, un test fallisce finché non si rigenerano i file:
 
 ```bash
 python3 -m venv ~/.venv-piper && ~/.venv-piper/bin/pip install piper-tts==1.9.2 soundfile==0.14.0 numpy
@@ -125,7 +125,7 @@ Nell'area caregiver, scheda Parole, «Carica parole di prova» aggiunge 16 parol
 
 Immagini delle parole di prova: [OpenMoji](https://openmoji.org/) 16.0.0, «the open-source emoji and icon project», licenza [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). I file SVG in `src/demo/immagini/` sono quelli originali; nell'app diventano WebP quadrati su fondo bianco. Chi li modifica deve ridistribuirli con la stessa licenza.
 
-Voce delle etichette parlate: Piper `it_IT-paola-medium` ([rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices/tree/main/it/it_IT/paola/medium)), addestrata su registrazioni di Paola rilasciate CC0 a partire da un modello di base addestrato sul dataset Hi-Fi TTS (Bakhturina et al., 2021, CC BY 4.0). I disegni in `tests/fixtures/` sono originali del progetto.
+Voce sintetica delle frasi di feedback: Piper `it_IT-paola-medium` ([rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices/tree/main/it/it_IT/paola/medium)), addestrata su registrazioni di Paola rilasciate CC0 a partire da un modello di base addestrato sul dataset Hi-Fi TTS (Bakhturina et al., 2021, CC BY 4.0). I disegni in `tests/fixtures/` sono originali del progetto.
 
 ## Licenza
 

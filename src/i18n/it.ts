@@ -220,7 +220,6 @@ export const testi = {
       },
       aiutiAttivi: 'Pulsante «Aiuto» disponibile',
       suoni: 'Suoni',
-      leggiPulsanti: 'Leggi i pulsanti ad alta voce',
       complimenti: 'Frasi di complimento',
       complimentiNota: 'Registra da 5 a 10 frasi con una voce di famiglia (es. «Bravissima!»).',
       complimentiConteggio: '{n} frasi registrate',
@@ -256,26 +255,14 @@ export const testi = {
 } as const;
 
 /**
- * Testi pronunciati dalle etichette parlate (A11Y-1, decisione E3). I file audio si generano
- * in fase di sviluppo con `npm run audio:etichette` (Piper, voce Paola lenta) e finiscono
- * in `public/audio/ui/<chiave>.opus`. Un test verifica che siano aggiornati.
+ * Frasi dette dalla voce sintetica (A11Y-1): solo frasi di feedback, nessun pulsante parla.
+ * I file audio si generano in fase di sviluppo con `npm run audio:genera` (Piper, voce Paola
+ * lenta) e finiscono in `public/audio/ui/<chiave>.opus`. Un test verifica che siano aggiornati.
  */
 export const etichetteParlate = {
-  progressi: testi.home.progressi,
-  fine: testi.fine.fine,
   cheBella: testi.fine.titolo,
   traguardo: testi.fine.traguardo,
-  pausa: testi.esercizi.pausa,
-  riprendi: testi.esercizi.riprendi,
-  casa: testi.esercizi.casa,
-  aiuto: testi.esercizi.aiuto,
-  altroAiuto: testi.esercizi.altroAiuto,
-  detta: testi.esercizi.detta,
-  ancora: testi.esercizi.ancora,
-  ascolta: testi.esercizi.ascolta,
-  si: testi.esercizi.si,
   riproviamo: testi.esercizi.riproviamo,
-  conquistata: testi.esercizi.conquistata,
   brava: testi.paziente.brava.f,
   bravo: testi.paziente.brava.m,
 } as const;
