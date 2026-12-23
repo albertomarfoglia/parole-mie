@@ -1,0 +1,251 @@
+<!--
+  «Ascolta e scegli» (EX-ASC, mockup 06): l'app pronuncia la parola con la voce del caregiver,
+  la paziente tocca la foto. Con la foto giusta: festa (FB-3). Con un'altra foto non succede
+  niente di negativo: si illumina quella giusta e si risente la parola (FB-1, decisione E5).
+-->
+<script lang="ts">
+  import ArrowRight from '@lucide/svelte/icons/arrow-right';
+  import Check from '@lucide/svelte/icons/check';
+  import Volume2 from '@lucide/svelte/icons/volume-2';
+  import { onMount } from 'svelte';
+  import { fermaRiproduzione } from '../../audio/riproduttore';
+  import { riproduciMedia } from '../../audio/voci';
+  import type { Word } from '../../domain/types';
+  import { fmt, testi } from '../../i18n/it';
+  import BigButton from '../../ui/components/BigButton.svelte';
+  import ImmagineMedia from '../../ui/components/ImmagineMedia.svelte';
+  import { avviaFesta, diciComplimento, type ContestoFesta } from '../../ui/patient/festa';
+
+  interface Props {
+    target: Word;
+    /** Foto da mostrare, target compreso, già in ordine casuale. */
+    scelte: Word[];
+    contesto: ContestoFesta;
+    onesito: (giusta: boolean) => void;
+    onavanti: () => void;
+  }
+
+  let { target, scelte, contesto, onesito, onavanti }: Props = $props();
+  const t = testi.esercizi;
+  let scelta = $state<string | undefined>(undefined);
+  const giusta = $derived(scelta === target.id);
+  let chiuso = false;
+
+  function ascolta(): void {
+    void riproduciMedia(target.audioWordId);
+  }
+
+  function tocca(id: string): void {
+    if (scelta) return;
+    scelta = id;
+    const ok = id === target.id;
+    onesito(ok);
+    avviaFesta(ok ? 'medio' : 'piccolo', contesto);
+    void (async () => {
+      await riproduciMedia(target.audioWordId);
+      if (ok && !chiuso) await diciComplimento(contesto);
+    })();
+  }
+
+  function avanti(): void {
+    chiuso = true;
+    fermaRiproduzione();
+    onavanti();
+  }
+
+  onMount(() => {
+    ascolta();
+    return () => {
+      chiuso = true;
+    };
+  });
+</script>
+
+<div class="ascolta-e-scegli">
+  <div class="lato">
+    <button type="button" class="ascolto" onclick={ascolta}>
+      <span class="cerchio" aria-hidden="true"><Volume2 size={84} strokeWidth={2.5} /></span>
+      <span class="etichetta">{t.ascolta}</span>
+    </button>
+    {#if scelta}
+      <div class="avanti">
+        <BigButton etichetta={t.avanti} icona={ArrowRight} onclick={avanti} />
+      </div>
+    {/if}
+  </div>
+
+  <div class={['griglia', `n${scelte.length}`]}>
+    {#each scelte as s, i (s.id)}
+      {@render carta(s, i)}
+    {/each}
+  </div>
+</div>
+
+{#snippet carta(s: Word, i: number)}
+  <button
+    type="button"
+    class={[
+      'carta',
+      { giusta: scelta && s.id === target.id, spenta: scelta && s.id !== target.id },
+    ]}
+    data-parola={s.id}
+    aria-label={fmt(t.foto, { n: i + 1 })}
+    disabled={scelta !== undefined && s.id !== target.id}
+    onclick={() => (scelta ? ascolta() : tocca(s.id))}
+  >
+    <ImmagineMedia sorgente={s.imageId} alt="" />
+    {#if scelta && s.id === target.id}
+      <span class="spunta" aria-hidden="true"><Check size={40} strokeWidth={3.5} /></span>
+      <span class="nome" lang="it">{giusta ? `${t.si} ${s.text}` : s.text}</span>
+    {/if}
+  </button>
+{/snippet}
+
+<style>
+  .ascolta-e-scegli {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(240px, 0.4fr) 1fr;
+    gap: 32px;
+    min-height: 0;
+  }
+
+  .lato {
+    display: flex;
+    flex-direction: column;
+    gap: var(--misura-spazio-min);
+  }
+
+  .ascolto {
+    flex: 1;
+    min-height: 200px;
+    border: none;
+    border-radius: var(--misura-raggio);
+    background: var(--colore-superficie);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    cursor: pointer;
+    color: var(--colore-testo);
+  }
+
+  .cerchio {
+    width: 168px;
+    height: 168px;
+    border-radius: 50%;
+    background: var(--colore-ascolto-forte);
+    color: var(--colore-su-colore);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .etichetta {
+    font-size: var(--misura-testo-etichetta);
+    font-weight: 700;
+  }
+
+  .avanti :global(.big-button) {
+    width: 100%;
+    min-height: 120px;
+  }
+
+  .griglia {
+    display: grid;
+    gap: var(--misura-spazio-min);
+    grid-template-columns: 1fr 1fr;
+    min-height: 0;
+  }
+
+  .griglia.n2,
+  .griglia.n3,
+  .griglia.n4 {
+    grid-auto-rows: minmax(0, 1fr);
+  }
+
+  .carta {
+    position: relative;
+    border: 4px solid var(--colore-traccia);
+    border-radius: var(--misura-raggio);
+    background: var(--colore-superficie);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: var(--misura-bersaglio-min);
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .carta :global(img),
+  .carta :global(.vuota) {
+    flex: 1;
+    min-height: 0;
+    width: auto;
+    max-width: 100%;
+    border-radius: var(--misura-raggio-piccolo);
+  }
+
+  .carta:disabled {
+    cursor: default;
+  }
+
+  .giusta {
+    border-color: var(--colore-primario);
+    background: var(--colore-primario-tinta);
+  }
+
+  .spenta {
+    opacity: 0.45;
+  }
+
+  .spunta {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--colore-primario);
+    color: var(--colore-su-colore);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .nome {
+    font-size: 40px;
+    font-weight: 700;
+    color: var(--colore-primario-inchiostro);
+  }
+
+  @media (orientation: portrait) {
+    .ascolta-e-scegli {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    .ascolto {
+      min-height: 0;
+      flex-direction: row;
+      padding: 16px;
+    }
+
+    .cerchio {
+      width: 112px;
+      height: 112px;
+    }
+
+    .lato {
+      flex-direction: row;
+    }
+
+    .lato > * {
+      flex: 1;
+    }
+  }
+</style>
