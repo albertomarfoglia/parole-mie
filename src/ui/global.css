@@ -1,0 +1,49 @@
+/* Stili di base. I valori vengono dalle variabili scritte da applyTheme() (src/ui/theme.ts). */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--colore-sfondo);
+  color: var(--colore-testo);
+  font-family: var(--font-famiglia);
+  font-size: var(--misura-testo-etichetta);
+  line-height: 1.3;
+  -webkit-font-smoothing: antialiased;
+  /* Niente selezione del testo, evidenziazione del tocco o menu a pressione prolungata (A11Y-5). */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  /* Niente zoom con doppio tocco né gesti di scorrimento orizzontale (A11Y-5). */
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 4px solid var(--colore-ascolto-forte);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
