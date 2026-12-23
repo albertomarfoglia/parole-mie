@@ -34,7 +34,7 @@ afterEach(async () => {
 describe('parole di prova', () => {
   it('si caricano nei temi giusti, con immagine, due audio e progresso', async () => {
     expect(await ciSonoParoleDemo(db)).toBe(false);
-    expect(await caricaParoleDemo(db, NOMI, fileFinti)).toBe(16);
+    expect(await caricaParoleDemo(db, NOMI, fileFinti)).toBe(48);
     expect(await ciSonoParoleDemo(db)).toBe(true);
 
     const temi = await elencoTemi(db);
@@ -42,14 +42,14 @@ describe('parole di prova', () => {
     const caffe = await db.words.get(idParolaDemo('caffe'));
     expect(caffe).toMatchObject({ text: 'caffè', syllables: ['caf', 'fè'], active: true });
     expect(temi.find((t) => t.id === caffe?.themeId)?.name).toBe('Cibo e bevande');
-    expect(await db.media.count()).toBe(48);
-    expect(await db.wordProgress.count()).toBe(16);
+    expect(await db.media.count()).toBe(144);
+    expect(await db.wordProgress.count()).toBe(48);
   });
 
   it('caricarle due volte non crea doppioni', async () => {
     await caricaParoleDemo(db, NOMI, fileFinti);
     expect(await caricaParoleDemo(db, NOMI, fileFinti)).toBe(0);
-    expect(await db.words.count()).toBe(16);
+    expect(await db.words.count()).toBe(48);
   });
 
   it('se un tema è stato rinominato, lo ricrea con il nome iniziale', async () => {
@@ -93,7 +93,7 @@ describe('parole di prova', () => {
     await registraTentativo(db, { ...tentativo, wordId: idParolaDemo('pane') });
     await registraTentativo(db, { ...tentativo, wordId: vera.id });
 
-    expect(await togliParoleDemo(db)).toBe(16);
+    expect(await togliParoleDemo(db)).toBe(48);
     expect(await ciSonoParoleDemo(db)).toBe(false);
     expect((await db.words.toArray()).map((w) => w.id)).toEqual([vera.id]);
     expect((await db.media.toArray()).map((m) => m.id)).toEqual([foto.id]);

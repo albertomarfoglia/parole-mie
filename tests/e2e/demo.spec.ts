@@ -7,8 +7,11 @@ test.setTimeout(90_000);
 test('carica le parole di prova, le usa in una sessione e poi le toglie', async ({ page }) => {
   await primoAccesso(page);
   await page.getByRole('button', { name: 'Carica parole di prova' }).click();
-  await expect(page.getByRole('status')).toHaveText('Parole di prova caricate: 16.');
-  await expect(page.getByRole('listitem')).toHaveCount(16);
+  // 48 immagini da convertire in WebP: qualche secondo su un tablet lento.
+  await expect(page.getByRole('status')).toHaveText('Parole di prova caricate: 48.', {
+    timeout: 30_000,
+  });
+  await expect(page.getByRole('listitem')).toHaveCount(48);
   const caffe = page.getByRole('listitem').filter({ hasText: 'caffè' });
   await expect(caffe).toContainText('Cibo e bevande');
 
@@ -33,7 +36,7 @@ test('carica le parole di prova, le usa in una sessione e poi le toglie', async 
   for (const c of '2580') await page.getByRole('button', { name: c, exact: true }).click();
   page.once('dialog', (d) => void d.accept());
   await page.getByRole('button', { name: 'Togli parole di prova' }).click();
-  await expect(page.getByRole('status')).toHaveText('Parole di prova tolte: 16.');
+  await expect(page.getByRole('status')).toHaveText('Parole di prova tolte: 48.');
   await expect(page.getByText('Nessuna parola. Aggiungi la prima!')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Togli parole di prova' })).toHaveCount(0);
 });

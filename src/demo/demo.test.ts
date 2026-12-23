@@ -5,11 +5,11 @@ import { audioDi, svgDi } from './file';
 import { PAROLE_DEMO } from './parole';
 
 describe('pacchetto dimostrativo', () => {
-  it('16 parole, 4 per tema, con chiavi diverse', () => {
-    expect(PAROLE_DEMO).toHaveLength(16);
-    expect(new Set(PAROLE_DEMO.map((p) => p.chiave)).size).toBe(16);
+  it('48 parole, 12 per tema, con chiavi diverse', () => {
+    expect(PAROLE_DEMO).toHaveLength(48);
+    expect(new Set(PAROLE_DEMO.map((p) => p.chiave)).size).toBe(48);
     for (let tema = 0; tema < testi.caregiver.temi.iniziali.length; tema++) {
-      expect(PAROLE_DEMO.filter((p) => p.tema === tema)).toHaveLength(4);
+      expect(PAROLE_DEMO.filter((p) => p.tema === tema)).toHaveLength(12);
     }
   });
 

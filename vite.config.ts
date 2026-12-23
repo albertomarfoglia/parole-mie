@@ -53,6 +53,9 @@ export default defineConfig({
     }),
   ],
   build: {
+    // Il pezzo più grande è quello delle parole di prova (immagini e audio inclusi, ~700 KB),
+    // caricato solo con «Carica parole di prova»: non pesa sull'avvio dell'app.
+    chunkSizeWarningLimit: 800,
     target: 'es2022',
   },
 });

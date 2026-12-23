@@ -1,5 +1,5 @@
 /**
- * Pacchetto dimostrativo: 16 parole d'uso quotidiano per provare l'app senza dati personali
+ * Pacchetto dimostrativo: 48 parole d'uso quotidiano, 12 per tema, per provare l'app senza dati personali
  * (PRIV-3). Immagini OpenMoji 16.0.0 (CC BY-SA 4.0, https://openmoji.org/), audio generato
  * con Piper, voce Paola (vedi README). Il caregiver le carica e le toglie dalla scheda Parole.
  *
@@ -41,6 +41,80 @@ export const PAROLE_DEMO: readonly ParolaDemo[] = [
   { chiave: 'albero', testo: 'albero', sillabe: ['al', 'be', 'ro'], tema: 3, openmoji: '1F333' },
   { chiave: 'sole', testo: 'sole', sillabe: ['so', 'le'], tema: 3, openmoji: '2600' },
   { chiave: 'cane', testo: 'cane', sillabe: ['ca', 'ne'], tema: 3, openmoji: '1F415' },
+  { chiave: 'bambino', testo: 'bambino', sillabe: ['bam', 'bi', 'no'], tema: 0, openmoji: '1F476' },
+  {
+    chiave: 'famiglia',
+    testo: 'famiglia',
+    sillabe: ['fa', 'mi', 'glia'],
+    tema: 0,
+    openmoji: '1F46A',
+  },
+  { chiave: 'anello', testo: 'anello', sillabe: ['a', 'nel', 'lo'], tema: 0, openmoji: '1F48D' },
+  { chiave: 'regalo', testo: 'regalo', sillabe: ['re', 'ga', 'lo'], tema: 0, openmoji: '1F381' },
+  { chiave: 'torta', testo: 'torta', sillabe: ['tor', 'ta'], tema: 0, openmoji: '1F382' },
+  { chiave: 'festa', testo: 'festa', sillabe: ['fe', 'sta'], tema: 0, openmoji: '1F389' },
+  { chiave: 'lettera', testo: 'lettera', sillabe: ['let', 'te', 'ra'], tema: 0, openmoji: '2709' },
+  { chiave: 'gatto', testo: 'gatto', sillabe: ['gat', 'to'], tema: 0, openmoji: '1F408' },
+  { chiave: 'porta', testo: 'porta', sillabe: ['por', 'ta'], tema: 1, openmoji: '1F6AA' },
+  {
+    chiave: 'finestra',
+    testo: 'finestra',
+    sillabe: ['fi', 'ne', 'stra'],
+    tema: 1,
+    openmoji: '1FA9F',
+  },
+  { chiave: 'divano', testo: 'divano', sillabe: ['di', 'va', 'no'], tema: 1, openmoji: '1F6CB' },
+  { chiave: 'doccia', testo: 'doccia', sillabe: ['doc', 'cia'], tema: 1, openmoji: '1F6BF' },
+  { chiave: 'sapone', testo: 'sapone', sillabe: ['sa', 'po', 'ne'], tema: 1, openmoji: '1F9FC' },
+  {
+    chiave: 'spazzolino',
+    testo: 'spazzolino',
+    sillabe: ['spaz', 'zo', 'li', 'no'],
+    tema: 1,
+    openmoji: '1FAA5',
+  },
+  { chiave: 'sveglia', testo: 'sveglia', sillabe: ['sve', 'glia'], tema: 1, openmoji: '23F0' },
+  { chiave: 'forbici', testo: 'forbici', sillabe: ['for', 'bi', 'ci'], tema: 1, openmoji: '2702' },
+  { chiave: 'banana', testo: 'banana', sillabe: ['ba', 'na', 'na'], tema: 2, openmoji: '1F34C' },
+  { chiave: 'arancia', testo: 'arancia', sillabe: ['a', 'ran', 'cia'], tema: 2, openmoji: '1F34A' },
+  { chiave: 'pizza', testo: 'pizza', sillabe: ['piz', 'za'], tema: 2, openmoji: '1F355' },
+  {
+    chiave: 'bicchiere',
+    testo: 'bicchiere',
+    sillabe: ['bic', 'chie', 're'],
+    tema: 2,
+    openmoji: '1F95B',
+  },
+  { chiave: 'uovo', testo: 'uovo', sillabe: ['uo', 'vo'], tema: 2, openmoji: '1F95A' },
+  {
+    chiave: 'formaggio',
+    testo: 'formaggio',
+    sillabe: ['for', 'mag', 'gio'],
+    tema: 2,
+    openmoji: '1F9C0',
+  },
+  {
+    chiave: 'pomodoro',
+    testo: 'pomodoro',
+    sillabe: ['po', 'mo', 'do', 'ro'],
+    tema: 2,
+    openmoji: '1F345',
+  },
+  { chiave: 'gelato', testo: 'gelato', sillabe: ['ge', 'la', 'to'], tema: 2, openmoji: '1F366' },
+  { chiave: 'fiore', testo: 'fiore', sillabe: ['fio', 're'], tema: 3, openmoji: '1F33C' },
+  { chiave: 'casa', testo: 'casa', sillabe: ['ca', 'sa'], tema: 3, openmoji: '1F3E0' },
+  { chiave: 'autobus', testo: 'autobus', sillabe: ['au', 'to', 'bus'], tema: 3, openmoji: '1F68C' },
+  {
+    chiave: 'bicicletta',
+    testo: 'bicicletta',
+    sillabe: ['bi', 'ci', 'clet', 'ta'],
+    tema: 3,
+    openmoji: '1F6B2',
+  },
+  { chiave: 'treno', testo: 'treno', sillabe: ['tre', 'no'], tema: 3, openmoji: '1F686' },
+  { chiave: 'luna', testo: 'luna', sillabe: ['lu', 'na'], tema: 3, openmoji: '1F319' },
+  { chiave: 'mare', testo: 'mare', sillabe: ['ma', 're'], tema: 3, openmoji: '1F30A' },
+  { chiave: 'uccello', testo: 'uccello', sillabe: ['uc', 'cel', 'lo'], tema: 3, openmoji: '1F426' },
 ];
 
 export const PREFISSO_DEMO = 'demo-';

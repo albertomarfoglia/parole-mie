@@ -148,7 +148,7 @@ export const testi = {
       demo: {
         titolo: 'Parole di prova',
         spiega:
-          '16 parole d’uso quotidiano con immagini e voce sintetica, per provare l’app. Le foto e le voci di casa funzionano meglio: quando hai le parole vere, togli queste.',
+          '48 parole d’uso quotidiano, 12 per tema, con immagini e voce sintetica, per provare l’app. Le foto e le voci di casa funzionano meglio: quando hai le parole vere, togli queste.',
         carica: 'Carica parole di prova',
         togli: 'Togli parole di prova',
         caricando: 'Sto preparando le parole…',

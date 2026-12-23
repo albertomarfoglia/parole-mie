@@ -121,7 +121,7 @@ TypeScript resta alla 6.0 perché typescript-eslint 8.77 non supporta ancora la 
 
 ### Parole di prova
 
-Nell'area caregiver, scheda Parole, «Carica parole di prova» aggiunge 16 parole d'uso quotidiano (4 per tema) con immagine, sillabe e i due audio, per provare l'app senza dati personali (PRIV-3). «Togli parole di prova» le elimina con i loro progressi e tentativi; le parole del caregiver restano. I file stanno in `src/demo/` e si caricano solo quando servono.
+Nell'area caregiver, scheda Parole, «Carica parole di prova» aggiunge 48 parole d'uso quotidiano (12 per tema) con immagine, sillabe e i due audio, per provare l'app senza dati personali (PRIV-3). «Togli parole di prova» le elimina con i loro progressi e tentativi; le parole del caregiver restano. I file stanno in `src/demo/` e si caricano solo quando servono.
 
 Immagini delle parole di prova: [OpenMoji](https://openmoji.org/) 16.0.0, «the open-source emoji and icon project», licenza [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). I file SVG in `src/demo/immagini/` sono quelli originali; nell'app diventano WebP quadrati su fondo bianco. Chi li modifica deve ridistribuirli con la stessa licenza.
 
