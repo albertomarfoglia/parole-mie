@@ -41,6 +41,7 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
   - Etichette parlate generate con Piper (voce Paola lenta), incluse nell'app e nella cache offline, con un test che segnala i file non aggiornati; impostazione «Leggi i pulsanti» (A11Y-1, E3).
   - Pausa in ogni momento e sessione provvisoria da «Allenati»: 2 parole di riscaldamento, poi le parole in scadenza; registra tentativi, sessione e tempo attivo. In M1.4 la sostituisce il generatore di sessione (NAME-4, NAME-5).
   - Test: stati di «Dillo tu», distrattori, feedback, componenti degli esercizi; e2e della sessione con controllo di bersagli ≥ 72 px e assenza di rosso, in orizzontale e verticale.
+- **Parole di prova** (pacchetto dimostrativo): 16 parole d'uso quotidiano, 4 per tema, con immagini OpenMoji 16.0.0 (CC BY-SA 4.0) e audio della parola e della sillaba iniziale generati con Piper; «Carica parole di prova» e «Togli parole di prova» nella scheda Parole. I file sono nel bundle, in un pezzo caricato solo a richiesta, e le immagini diventano WebP 1024 px (PRIV-3, PERF-1, PERF-3). Lo script `scripts/genera-audio.py` (`npm run audio:genera`) sostituisce `genera-audio-etichette.py`.
 - Verifica di M0: installazione e apertura in modalità aereo riuscite sul tablet Android.
 
 ### Modificato

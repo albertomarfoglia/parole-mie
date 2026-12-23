@@ -43,17 +43,17 @@ npm run test       # test unitari (Vitest)
 npm run test:e2e   # test end-to-end sulla build (Playwright)
 npm run build      # build di produzione
 npm run icons      # rigenera le icone PNG da public/favicon.svg
-npm run audio:etichette   # rigenera le etichette parlate (vedi sotto)
+npm run audio:genera      # rigenera etichette parlate e audio delle parole di prova (vedi sotto)
 ```
 
 ### Etichette parlate
 
-Le etichette dei pulsanti della paziente (A11Y-1) sono file Ogg Opus in `public/audio/ui/`, generati **sul computer di sviluppo** con [Piper](https://github.com/OHF-Voice/piper1-gpl) e inclusi nell'app: il tablet non fa sintesi vocale e non scarica nulla. I testi stanno in `etichetteParlate` dentro `src/i18n/it.ts`; se cambiano, un test fallisce finché non si rigenerano i file:
+Le etichette dei pulsanti della paziente (A11Y-1) sono file Ogg Opus in `public/audio/ui/`, generati **sul computer di sviluppo** con [Piper](https://github.com/OHF-Voice/piper1-gpl) e inclusi nell'app: il tablet non fa sintesi vocale e non scarica nulla. I testi stanno in `etichetteParlate` dentro `src/i18n/it.ts`. Lo stesso script genera anche parola e sillaba iniziale delle parole di prova (`src/demo/parole.ts`). Se un testo cambia, un test fallisce finché non si rigenerano i file:
 
 ```bash
 python3 -m venv ~/.venv-piper && ~/.venv-piper/bin/pip install piper-tts==1.9.2 soundfile==0.14.0 numpy
 # modello della voce: it_IT-paola-medium.onnx e .onnx.json da huggingface.co/rhasspy/piper-voices
-PIPER_PYTHON=~/.venv-piper/bin/python PIPER_VOCE=/percorso/it_IT-paola-medium.onnx npm run audio:etichette
+PIPER_PYTHON=~/.venv-piper/bin/python PIPER_VOCE=/percorso/it_IT-paola-medium.onnx npm run audio:genera
 ```
 
 ### Pubblicazione
@@ -85,13 +85,13 @@ Incluse nell'app:
 | Lucide (icone, @lucide/svelte) | 1.96.0 | ISC |
 | fflate (backup .zip) | 0.8.4 | MIT |
 | canvas-confetti (festa) | 1.9.4 | ISC |
-| Etichette parlate generate con Piper, voce `it_IT-paola-medium` (`public/audio/ui/`) | — | dati della voce CC0; modello di base addestrato su Hi-Fi TTS, CC BY 4.0 (vedi sotto) |
+| Immagini OpenMoji delle parole di prova (`src/demo/immagini/`) | 16.0.0 | CC BY-SA 4.0 |
+| Etichette parlate e audio delle parole di prova generati con Piper, voce `it_IT-paola-medium` (`public/audio/ui/`, `src/demo/audio/`) | — | dati della voce CC0; modello di base addestrato su Hi-Fi TTS, CC BY 4.0 (vedi sotto) |
 
 Previste nelle milestone successive:
 
 | Componente | Licenza |
 | --- | --- |
-| OpenMoji (immagini demo) | CC BY-SA 4.0 |
 | vosk-browser (opzionale) | Apache-2.0 |
 
 Strumenti di sviluppo, build e test (non finiscono nell'app, tranne il service worker generato da Workbox, MIT):
@@ -112,14 +112,18 @@ Strumenti di sviluppo, build e test (non finiscono nell'app, tranne il service w
 | eslint-plugin-svelte, eslint-config-prettier, globals | 3.24.1, 10.2.0, 17.15.1 | MIT |
 | Prettier, prettier-plugin-svelte | 3.10.3, 4.2.0 | MIT |
 | @types/node, @types/canvas-confetti | 24.19.5, 1.9.0 | MIT |
-| piper-tts (Python, solo per `npm run audio:etichette`) | 1.9.2 | GPL-3.0 |
+| piper-tts (Python, solo per `npm run audio:genera`) | 1.9.2 | GPL-3.0 |
 | soundfile, numpy (Python, idem) | 0.14.0, 2.x | BSD-3-Clause |
 
 TypeScript resta alla 6.0 perché typescript-eslint 8.77 non supporta ancora la 7.
 
 *Aggiornare queste tabelle a ogni nuova dipendenza.*
 
-Immagini dimostrative: [OpenMoji](https://openmoji.org/), il progetto emoji open-source, licenza CC BY-SA 4.0.
+### Parole di prova
+
+Nell'area caregiver, scheda Parole, «Carica parole di prova» aggiunge 16 parole d'uso quotidiano (4 per tema) con immagine, sillabe e i due audio, per provare l'app senza dati personali (PRIV-3). «Togli parole di prova» le elimina con i loro progressi e tentativi; le parole del caregiver restano. I file stanno in `src/demo/` e si caricano solo quando servono.
+
+Immagini delle parole di prova: [OpenMoji](https://openmoji.org/) 16.0.0, «the open-source emoji and icon project», licenza [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). I file SVG in `src/demo/immagini/` sono quelli originali; nell'app diventano WebP quadrati su fondo bianco. Chi li modifica deve ridistribuirli con la stessa licenza.
 
 Voce delle etichette parlate: Piper `it_IT-paola-medium` ([rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices/tree/main/it/it_IT/paola/medium)), addestrata su registrazioni di Paola rilasciate CC0 a partire da un modello di base addestrato sul dataset Hi-Fi TTS (Bakhturina et al., 2021, CC BY 4.0). I disegni in `tests/fixtures/` sono originali del progetto.
 
