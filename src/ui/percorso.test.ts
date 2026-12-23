@@ -7,6 +7,7 @@ describe('percorsi', () => {
     ['#/', { nome: 'home' }],
     ['#/qualcosa', { nome: 'home' }],
     ['#/sessione', { nome: 'sessione' }],
+    ['#/progressi', { nome: 'progressi' }],
     ['#/caregiver', { nome: 'caregiver', scheda: 'parole' }],
     ['#/caregiver/temi', { nome: 'caregiver', scheda: 'temi' }],
     ['#/caregiver/sconosciuta', { nome: 'caregiver', scheda: 'parole' }],
@@ -20,6 +21,7 @@ describe('percorsi', () => {
     const percorsi: Percorso[] = [
       { nome: 'home' },
       { nome: 'sessione' },
+      { nome: 'progressi' },
       { nome: 'caregiver', scheda: 'backup' },
       { nome: 'nuova-parola' },
       { nome: 'modifica-parola', id: 'a b/c' },
