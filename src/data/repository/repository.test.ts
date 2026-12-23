@@ -22,7 +22,7 @@ import {
   sessioniDal,
   tutteLeSessioni,
 } from './sessioni';
-import { aggiungiTema, eliminaTema, elencoTemi } from './temi';
+import { aggiungiTema, creaTemiIniziali, eliminaTema, elencoTemi, spostaTema } from './temi';
 import {
   livelloEsercizio,
   registraTentativo,
@@ -173,6 +173,23 @@ describe('temi', () => {
     expect(await eliminaTema(db, pieno.id)).toBe(false);
     expect(await eliminaTema(db, vuoto.id)).toBe(true);
     expect((await elencoTemi(db)).map((t) => t.name)).toEqual(['Cibo']);
+  });
+});
+
+describe('temi iniziali e ordine (C4, CARE-3)', () => {
+  it('crea i temi di partenza solo se non ce ne sono', async () => {
+    await creaTemiIniziali(db, ['Famiglia', 'Casa']);
+    await creaTemiIniziali(db, ['Altro']);
+    expect((await elencoTemi(db)).map((t) => t.name)).toEqual(['Famiglia', 'Casa']);
+  });
+
+  it('sposta un tema su e giù, senza uscire dai bordi', async () => {
+    await creaTemiIniziali(db, ['A', 'B', 'C']);
+    const [a, , c] = await elencoTemi(db);
+    await spostaTema(db, c?.id ?? '', -1);
+    expect((await elencoTemi(db)).map((t) => t.name)).toEqual(['A', 'C', 'B']);
+    await spostaTema(db, a?.id ?? '', -1);
+    expect((await elencoTemi(db)).map((t) => t.name)).toEqual(['A', 'C', 'B']);
   });
 });
 

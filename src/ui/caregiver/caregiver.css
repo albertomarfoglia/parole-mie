@@ -1,0 +1,110 @@
+/*
+ * Stili comuni dell'area caregiver (mockup 05). Valgono solo dentro `.area-caregiver`.
+ * Il caregiver non ha le regole della paziente, ma i bersagli restano grandi (≥ 48 px).
+ */
+.area-caregiver {
+  font-size: 20px;
+  line-height: 1.4;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.area-caregiver h1 {
+  font-size: 34px;
+  margin: 0;
+}
+
+.area-caregiver h2 {
+  font-size: 24px;
+  margin: 0;
+}
+
+.area-caregiver .pulsante {
+  min-height: 52px;
+  padding: 0 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font: inherit;
+  font-weight: 700;
+  border-radius: 14px;
+  border: 2px solid var(--colore-bordo);
+  background: var(--colore-superficie);
+  color: var(--colore-testo);
+  cursor: pointer;
+}
+
+.area-caregiver .pulsante.primario {
+  background: var(--colore-primario);
+  border-color: var(--colore-primario);
+  color: var(--colore-su-colore);
+}
+
+.area-caregiver .pulsante.scuro {
+  background: var(--colore-testo);
+  border-color: var(--colore-testo);
+  color: var(--colore-su-colore);
+}
+
+.area-caregiver .pulsante.tondo {
+  width: 52px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.area-caregiver .pulsante:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.area-caregiver .campo {
+  font: inherit;
+  min-height: 56px;
+  padding: 8px 16px;
+  width: 100%;
+  border: 2px solid var(--colore-bordo);
+  border-radius: 12px;
+  background: var(--colore-superficie);
+  color: var(--colore-testo);
+}
+
+.area-caregiver .etichetta {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.area-caregiver .nota {
+  color: var(--colore-testo-secondario);
+  font-weight: 400;
+}
+
+.area-caregiver .scheda {
+  background: var(--colore-superficie);
+  border-radius: 20px;
+  padding: 24px;
+}
+
+.area-caregiver .riga {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.area-caregiver .avviso {
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--colore-aiuto-tinta);
+  color: var(--colore-aiuto-inchiostro);
+  font-weight: 700;
+}
+
+.area-caregiver .conferma {
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--colore-primario-tinta);
+  color: var(--colore-primario-inchiostro);
+  font-weight: 700;
+}

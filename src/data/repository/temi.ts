@@ -46,3 +46,27 @@ export async function eliminaTema(db: ParoleMieDB, id: string): Promise<boolean>
     },
   );
 }
+
+/** Decisione C4: al primo accesso, se non ci sono temi, crea quelli di partenza. */
+export async function creaTemiIniziali(db: ParoleMieDB, nomi: readonly string[]): Promise<void> {
+  await db.transaction('rw', db.themes, async () => {
+    if ((await db.themes.count()) > 0) return;
+    await db.themes.bulkAdd(nomi.map((name, order) => ({ id: nuovoId(), name, order })));
+  });
+}
+
+/** Scambia la posizione di un tema con quello sopra (-1) o sotto (+1). */
+export async function spostaTema(db: ParoleMieDB, id: string, direzione: -1 | 1): Promise<void> {
+  await db.transaction('rw', db.themes, async () => {
+    const temi = await db.themes.orderBy('order').toArray();
+    const i = temi.findIndex((t) => t.id === id);
+    const j = i + direzione;
+    const a = temi[i];
+    const b = temi[j];
+    if (!a || !b) return;
+    await db.themes.bulkPut([
+      { ...a, order: b.order },
+      { ...b, order: a.order },
+    ]);
+  });
+}
