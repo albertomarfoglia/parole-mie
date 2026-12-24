@@ -3,7 +3,9 @@
 Genera gli audio sintetici dell'app con Piper:
 - le etichette parlate dei pulsanti (A11Y-1) in public/audio/ui/<chiave>.opus;
 - parola e sillaba iniziale delle parole di prova in src/demo/audio/<chiave>-parola|sillaba.opus;
-- i passi delle sequenze di prova in src/demo/audio/seq-<sequenza>-<n>.opus.
+- i passi delle sequenze di prova in src/demo/audio/seq-<sequenza>-<n>.opus;
+- le frasi e le battute dei dialoghi di prova in src/demo/audio/frase-<chiave>.opus e
+  src/demo/audio/dia-<dialogo>-<n>.opus.
 
 Si usa solo in fase di sviluppo: l'app non fa sintesi vocale e non scarica nulla.
 Voce: Piper `it_IT-paola-medium` (dati CC0; modello di base addestrato su Hi-Fi TTS,
@@ -69,6 +71,13 @@ def testi_demo() -> dict[str, str]:
         "./src/demo/sequenze.ts",
         "Object.fromEntries(m.SEQUENZE_DEMO.flatMap(s => s.passi.map((p, i) => "
         "[m.chiaveAudioPasso(s.chiave, i), p.etichetta])))",
+    ))
+    # Frasi di «Chi fa cosa» e battute dei dialoghi di prova (EX-FRA, EX-DIA).
+    testi.update(leggi(
+        "./src/demo/frasi.ts",
+        "Object.fromEntries([...m.FRASI_DEMO.map(f => [m.chiaveAudioFrase(f.chiave), f.testo]), "
+        "...m.DIALOGHI_DEMO.flatMap(d => d.battute.map((b, i) => "
+        "[m.chiaveAudioBattuta(d.chiave, i), b.testo]))])",
     ))
     return testi
 

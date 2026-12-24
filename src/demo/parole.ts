@@ -1,5 +1,6 @@
 /**
- * Pacchetto dimostrativo: 80 parole d'uso quotidiano (28 di casa, 28 di cibo, 12 di famiglia e 12 fuori casa), per provare l'app senza dati personali
+ * Pacchetto dimostrativo: 88 parole d'uso quotidiano (32 di casa, 31 di cibo, 12 di famiglia e 13
+ * fuori casa, tra cui 8 azioni), per provare l'app senza dati personali
  * (PRIV-3). Immagini OpenMoji 16.0.0 (CC BY-SA 4.0, https://openmoji.org/), audio generato
  * con Piper, voce Paola (vedi README). Il caregiver le carica e le toglie dalla scheda Parole.
  *
@@ -242,6 +243,71 @@ export const PAROLE_DEMO: readonly ParolaDemo[] = [
     sillabe: ['cor', 'net', 'to'],
     tema: 2,
     openmoji: '1F950',
+  },
+  // Azioni (EX-AZI, decisione I9): verbi all'infinito, senza video; il caregiver può aggiungerlo.
+  {
+    chiave: 'bere',
+    testo: 'bere',
+    sillabe: ['be', 're'],
+    tema: 2,
+    openmoji: '1F964',
+    tipo: 'verb',
+  },
+  {
+    chiave: 'mangiare',
+    testo: 'mangiare',
+    sillabe: ['man', 'gia', 're'],
+    tema: 2,
+    openmoji: '1F60B',
+    tipo: 'verb',
+  },
+  {
+    chiave: 'cucinare',
+    testo: 'cucinare',
+    sillabe: ['cu', 'ci', 'na', 're'],
+    tema: 2,
+    openmoji: '1F9D1-200D-1F373',
+    tipo: 'verb',
+  },
+  {
+    chiave: 'dormire',
+    testo: 'dormire',
+    sillabe: ['dor', 'mi', 're'],
+    tema: 1,
+    openmoji: '1F634',
+    tipo: 'verb',
+  },
+  {
+    chiave: 'leggere',
+    testo: 'leggere',
+    sillabe: ['leg', 'ge', 're'],
+    tema: 1,
+    openmoji: '1F4DA',
+    tipo: 'verb',
+  },
+  {
+    chiave: 'lavare',
+    testo: 'lavare',
+    sillabe: ['la', 'va', 're'],
+    tema: 1,
+    openmoji: '1F9FD',
+    tipo: 'verb',
+  },
+  {
+    chiave: 'scrivere',
+    testo: 'scrivere',
+    sillabe: ['scri', 've', 're'],
+    tema: 1,
+    openmoji: '270D',
+    tipo: 'verb',
+  },
+  {
+    chiave: 'camminare',
+    testo: 'camminare',
+    sillabe: ['cam', 'mi', 'na', 're'],
+    tema: 3,
+    openmoji: '1F6B6',
+    tipo: 'verb',
   },
 ];
 

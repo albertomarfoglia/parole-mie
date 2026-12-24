@@ -5,9 +5,10 @@
  * Togliendole si eliminano anche i loro progressi e tentativi.
  */
 import { PAROLE_DEMO, PREFISSO_DEMO, type ParolaDemo } from '../../demo/parole';
+import { DIALOGHI_DEMO, FRASI_DEMO, type DialogoDemo, type FraseDemo } from '../../demo/frasi';
 import { SEQUENZE_DEMO, type SequenzaDemo } from '../../demo/sequenze';
 import { progressoIniziale } from '../../domain/progresso';
-import type { Media, Sequence, Theme, Word } from '../../domain/types';
+import type { Dialogue, Media, Sentence, Sequence, Theme, Word } from '../../domain/types';
 import { nuovoId, type ParoleMieDB } from '../db';
 import { leggiImpostazioni } from './impostazioni';
 
@@ -71,6 +72,99 @@ export async function caricaSequenzeDemo(
     await db.sequences.bulkAdd(sequenze);
   });
   return sequenze.length;
+}
+
+export type CaricaAudioFrase = (frase: FraseDemo) => Promise<Blob>;
+
+/** Foto della scena e audio delle battute di un dialogo di prova, in ordine. */
+export interface FileDialogoDemo {
+  immagine: Blob;
+  battute: Blob[];
+}
+
+export type CaricaFileDialogo = (dialogo: DialogoDemo) => Promise<FileDialogoDemo>;
+
+export function idFraseDemo(chiave: string): string {
+  return `${PREFISSO_DEMO}frase-${chiave}`;
+}
+
+export function idDialogoDemo(chiave: string): string {
+  return `${PREFISSO_DEMO}dialogo-${chiave}`;
+}
+
+/**
+ * Aggiunge le frasi di prova di «Chi fa cosa» che mancano (EX-FRA, decisione I9), solo se le
+ * loro tre parole di prova ci sono ancora. Restituisce quante ne ha aggiunte.
+ */
+export async function caricaFrasiDemo(
+  db: ParoleMieDB,
+  caricaAudio: CaricaAudioFrase,
+): Promise<number> {
+  const presenti = new Set(
+    (await db.sentences.where('id').startsWith(PREFISSO_DEMO).primaryKeys()) as string[],
+  );
+  const parole = new Set(
+    (await db.words.where('id').startsWith(PREFISSO_DEMO).primaryKeys()) as string[],
+  );
+  const mancanti = FRASI_DEMO.filter(
+    (f) =>
+      !presenti.has(idFraseDemo(f.chiave)) &&
+      [f.chi, f.azione, f.cosa].every((c) => parole.has(idParolaDemo(c))),
+  );
+  const audio = await Promise.all(mancanti.map(caricaAudio));
+  const media: Media[] = [];
+  const frasi: Sentence[] = mancanti.map((f, i) => {
+    const id = idFraseDemo(f.chiave);
+    const blob = audio[i] as Blob;
+    media.push({ id: `${id}-audio`, kind: 'audio', mime: blob.type, blob });
+    return {
+      id,
+      verbId: idParolaDemo(f.azione),
+      agentId: idParolaDemo(f.chi),
+      objectId: idParolaDemo(f.cosa),
+      text: f.testo,
+      audioId: `${id}-audio`,
+    };
+  });
+  await db.transaction('rw', [db.sentences, db.media], async () => {
+    await db.media.bulkPut(media);
+    await db.sentences.bulkAdd(frasi);
+  });
+  return frasi.length;
+}
+
+/** Aggiunge i dialoghi di prova che mancano (EX-DIA, decisione I9). */
+export async function caricaDialoghiDemo(
+  db: ParoleMieDB,
+  caricaFile: CaricaFileDialogo,
+): Promise<number> {
+  const presenti = new Set(
+    (await db.dialogues.where('id').startsWith(PREFISSO_DEMO).primaryKeys()) as string[],
+  );
+  const mancanti = DIALOGHI_DEMO.filter((d) => !presenti.has(idDialogoDemo(d.chiave)));
+  const file = await Promise.all(mancanti.map(caricaFile));
+  const media: Media[] = [];
+  const dialoghi: Dialogue[] = mancanti.map((d, i) => {
+    const id = idDialogoDemo(d.chiave);
+    const f = file[i] as FileDialogoDemo;
+    media.push({ id: `${id}-immagine`, kind: 'image', mime: f.immagine.type, blob: f.immagine });
+    return {
+      id,
+      title: d.titolo,
+      imageId: `${id}-immagine`,
+      lines: d.battute.map((b, n) => {
+        const blob = f.battute[n];
+        if (!blob) throw new Error(`Audio mancante per ${id}`);
+        media.push({ id: `${id}-${n + 1}`, kind: 'audio', mime: blob.type, blob });
+        return { who: b.chi, text: b.testo, audioId: `${id}-${n + 1}` };
+      }),
+    };
+  });
+  await db.transaction('rw', [db.dialogues, db.media], async () => {
+    await db.media.bulkPut(media);
+    await db.dialogues.bulkAdd(dialoghi);
+  });
+  return dialoghi.length;
 }
 
 export function idParolaDemo(chiave: string): string {
@@ -161,11 +255,26 @@ export async function caricaParoleDemo(
  * sostituito una foto o un audio con uno suo, anche quel file va via con la parola.
  */
 export async function togliParoleDemo(db: ParoleMieDB): Promise<number> {
-  const tabelle = [db.words, db.media, db.wordProgress, db.attempts, db.sequences];
+  const tabelle = [
+    db.words,
+    db.media,
+    db.wordProgress,
+    db.attempts,
+    db.sequences,
+    db.sentences,
+    db.dialogues,
+  ];
   return db.transaction('rw', tabelle, async () => {
-    // Con le parole vanno via anche le sequenze di prova, che usano media `demo-`.
+    // Con le parole vanno via anche sequenze, frasi e dialoghi di prova, che usano media
+    // `demo-`, e le frasi del caregiver costruite con le parole di prova.
     const sequenze = await db.sequences.where('id').startsWith(PREFISSO_DEMO).toArray();
     await db.sequences.bulkDelete(sequenze.map((s) => s.id));
+    const dialoghi = await db.dialogues.where('id').startsWith(PREFISSO_DEMO).toArray();
+    await db.dialogues.bulkDelete(dialoghi.map((d) => d.id));
+    const frasi = (await db.sentences.toArray()).filter((f) =>
+      [f.id, f.verbId, f.agentId, f.objectId].some(eParolaDemo),
+    );
+    await db.sentences.bulkDelete(frasi.map((f) => f.id));
     const parole = await db.words.where('id').startsWith(PREFISSO_DEMO).toArray();
     const ids = parole.map((w) => w.id);
     const mediaIds = parole.flatMap((w) =>
@@ -177,6 +286,8 @@ export async function togliParoleDemo(db: ParoleMieDB): Promise<number> {
       ...new Set([
         ...mediaIds,
         ...sequenze.flatMap((s) => s.steps.flatMap((p) => [p.imageId, p.audioId ?? ''])),
+        ...dialoghi.flatMap((d) => [d.imageId ?? '', ...d.lines.map((b) => b.audioId ?? '')]),
+        ...frasi.map((f) => f.audioId ?? ''),
         ...((await db.media.where('id').startsWith(PREFISSO_DEMO).primaryKeys()) as string[]),
       ]),
     ]);

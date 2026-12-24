@@ -250,14 +250,14 @@ export const testi = {
       demo: {
         titolo: 'Parole di prova',
         spiega:
-          '80 parole d’uso quotidiano, soprattutto oggetti di casa e cibi, con immagini e voce sintetica, per provare l’app. Le foto e le voci di casa funzionano meglio: quando hai le parole vere, togli queste.',
+          '88 parole d’uso quotidiano, soprattutto oggetti di casa e cibi, tra cui 8 azioni, con immagini e voce sintetica, per provare l’app. Con le parole arrivano anche alcune sequenze, frasi di «Chi fa cosa» e dialoghi di prova. Le foto e le voci di casa funzionano meglio: quando hai le parole vere, togli queste.',
         carica: 'Carica parole di prova',
         togli: 'Togli parole di prova',
         caricando: 'Sto preparando le parole…',
         caricate: 'Parole di prova caricate: {n}.',
         tolte: 'Parole di prova tolte: {n}.',
         conferma:
-          'Togliere le parole di prova? Vanno via anche i loro progressi. Le parole che hai aggiunto tu restano.',
+          'Togliere le parole di prova? Vanno via anche i loro progressi, le sequenze, le frasi e i dialoghi di prova, e le frasi fatte con le parole di prova. Le parole che hai aggiunto tu restano.',
         errore: 'Non sono riuscito a caricare le parole di prova. Riprova.',
         crediti: 'Immagini: OpenMoji, licenza CC BY-SA 4.0. Voce: Piper, voce Paola.',
       },
