@@ -123,6 +123,7 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
   - Report: nuova tabella «Dialoghi» (battute ripetute, senza aiuti, aiuto medio, minuti, livello) con il suo CSV; nelle settimane «Azioni» conta con «Dillo tu». «Chi fa cosa» ha già le sue righe sul verbo; «Ascolta e fermati» ed «Era questa?» stanno tra i cognitivi, con minuti e livello (CARE-6, COG-2).
 
 ### Modificato
+- «Chi fa cosa»: le foto sbagliate le sceglie il caregiver nell'editor della frase, da 1 a 2 per parte («Non lo fa», «Non c'entra»), così la scelta non è mai ambigua (la nonna e la mamma lavano tutte e due la maglietta, il cane no). Prima erano altre persone e altri oggetti presi a caso. Le frasi senza foto sbagliate non vanno negli esercizi e nella scheda «Frasi» hanno l'avviso «Scegli le foto sbagliate»; le frasi di prova le hanno già (EX-FRA, decisione I3).
 - SPEC A11Y-4: contrasto ≥ 4,5:1 per il testo grande e ≥ 3:1 per le icone, con le tonalità derivate del tema (decisione D1).
 - SPEC §11: le tabelle Dexie sono otto, non sette; i booleani si filtrano in memoria (D5, D6).
 - SPEC: decisioni F1–F6 di M1.4 in HOME-1, HOME-2, NAME-5, §7.2 (chiusura), FB-4, FB-5 e A11Y-1 (eccezione «I miei progressi»).

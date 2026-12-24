@@ -353,6 +353,8 @@ interface Sentence {     // per EX-FRA (decisione I3)
   objectId: string;      // -> Word (che cosa)
   text: string;          // "La mamma cucina la pasta"
   audioId?: string;      // -> Media, la frase intera
+  agentFoilIds?: string[];  // -> Word, foto sbagliate per il chi (1–2, I3)
+  objectFoilIds?: string[]; // -> Word, foto sbagliate per il cosa (1–2, I3)
 }
 
 interface Dialogue {     // per EX-DIA (SCR-1, decisione I4)
