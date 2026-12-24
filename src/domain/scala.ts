@@ -23,10 +23,11 @@ export const GIORNI_PER_GRADINO = 2;
 export const ESERCIZI_DEL_GRADINO: Readonly<Record<Gradino, readonly ExerciseCode[]>> = {
   1: ['ASC'],
   2: ['LEG'],
-  3: ['NOM'],
-  4: ['NOM'],
+  3: ['NOM', 'AZI'],
+  4: ['NOM', 'AZI'],
   5: ['SCR'],
-  6: ['FRA', 'DIA'],
+  // Un dialogo non è legato a una parola: il gradino 6 si supera con «Chi fa cosa» (I4).
+  6: ['FRA'],
 };
 
 const GRADINI: readonly Gradino[] = [1, 2, 3, 4, 5, 6];

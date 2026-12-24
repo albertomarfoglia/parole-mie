@@ -3,6 +3,7 @@
  * Il feedback non segnala mai un errore: anche «Ancora» riceve il livello piccolo.
  */
 import { mescola, type Casuale } from './casuale';
+import { eDenominazione } from './conquista';
 import { eSuccesso } from './livelli';
 import type { Attempt } from './types';
 
@@ -37,7 +38,7 @@ export const SOGLIA_FACILE = 0.6;
 export function passaAFacile(
   tentativiSessione: readonly Pick<Attempt, 'exercise' | 'hintMode' | 'result' | 'hintsUsed'>[],
 ): boolean {
-  const nom = tentativiSessione.filter((t) => t.exercise === 'NOM' && t.hintMode === 'prova');
+  const nom = tentativiSessione.filter((t) => eDenominazione(t.exercise) && t.hintMode === 'prova');
   if (nom.length < TENTATIVI_PER_PROPOSTA) return false;
   return nom.filter(eSuccesso).length / nom.length < SOGLIA_FACILE;
 }
