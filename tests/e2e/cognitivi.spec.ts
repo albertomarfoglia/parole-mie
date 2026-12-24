@@ -5,7 +5,7 @@
  * attivo tocca a lui, con «Ricorda la sequenza» e «Metti in ordine» si alternano.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { controllaBersagli, controllaNessunRosso, primoAccesso } from './supporto';
+import { apriScheda, controllaBersagli, controllaNessunRosso, primoAccesso } from './supporto';
 
 test.setTimeout(240_000);
 test.describe.configure({ mode: 'serial' });
@@ -43,7 +43,7 @@ async function preparaCognitivi(
   await expect(page.getByRole('status')).toHaveText('Parole di prova caricate: 158.', {
     timeout: 120_000,
   });
-  await page.getByRole('button', { name: 'Impostazioni' }).click();
+  await apriScheda(page, 'Impostazioni');
   // Senza il parere del professionista gli esercizi cognitivi non si vedono (COG-5).
   await expect(page.getByRole('checkbox', { name: 'Ricorda la sequenza' })).toHaveCount(0);
   await page.getByRole('checkbox', { name: /parere favorevole/ }).check();

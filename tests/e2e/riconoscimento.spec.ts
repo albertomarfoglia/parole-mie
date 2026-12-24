@@ -8,7 +8,13 @@
 import { expect, test } from '@playwright/test';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { aggiungiParola, controllaNessunRosso, fixture, primoAccesso } from './supporto';
+import {
+  aggiungiParola,
+  apriScheda,
+  controllaNessunRosso,
+  fixture,
+  primoAccesso,
+} from './supporto';
 
 const MODELLO = fileURLToPath(
   new URL('../../dist/models/vosk-model-small-it-0.22.tar.gz', import.meta.url),
@@ -32,7 +38,7 @@ test('scarica il modello, riconosce «pane» in «Dillo tu» e fa la taratura', 
   await aggiungiParola(page, 'pane', 'pane.png');
 
   // Impostazioni: il modello si scarica solo su richiesta (PERF-4).
-  await page.getByRole('button', { name: 'Impostazioni' }).click();
+  await apriScheda(page, 'Impostazioni');
   const sezione = page.getByTestId('riconoscimento');
   await expect(sezione.getByRole('checkbox')).toHaveCount(0);
   await sezione.getByRole('button', { name: /Scarica il riconoscimento/ }).click();
@@ -65,7 +71,7 @@ test('scarica il modello, riconosce «pane» in «Dillo tu» e fa la taratura', 
   await page.getByRole('button', { name: '2', exact: true }).click();
   for (const c of '580') await page.getByRole('button', { name: c, exact: true }).click();
   await aggiungiParola(page, 'mela', 'mela.png');
-  await page.getByRole('button', { name: 'Impostazioni' }).click();
+  await apriScheda(page, 'Impostazioni');
   await page.getByRole('button', { name: 'Inizia la taratura' }).click();
   const taratura = page.getByTestId('taratura');
   for (let n = 1; n <= 2; n++) {

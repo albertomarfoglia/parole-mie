@@ -10,7 +10,7 @@ test('la guida si apre con i capitoli e le schermate, e si stampa (CARE-9)', asy
   await page.getByRole('button', { name: 'Guida' }).click();
   const guida = page.getByTestId('guida');
   await expect(guida).toBeVisible();
-  await expect(guida.locator('[data-capitolo]')).toHaveCount(12);
+  await expect(guida.locator('[data-capitolo]')).toHaveCount(14);
 
   // L'indice porta al capitolo.
   await page.getByRole('button', { name: /Parole conquistate e album/ }).click();
@@ -19,7 +19,7 @@ test('la guida si apre con i capitoli e le schermate, e si stampa (CARE-9)', asy
   // Tutte le schermate si caricano, senza rete (sono nel bundle, PRIV-1).
   const immagini = guida.locator('img');
   const quante = await immagini.count();
-  expect(quante).toBeGreaterThanOrEqual(12);
+  expect(quante).toBeGreaterThanOrEqual(13);
   for (let i = 0; i < quante; i++) {
     const img = immagini.nth(i);
     await img.scrollIntoViewIfNeeded();
@@ -34,4 +34,5 @@ test('la guida si apre con i capitoli e le schermate, e si stampa (CARE-9)', asy
   await expect(page.getByRole('navigation', { name: 'Capitoli' })).toBeHidden();
   await expect(page.getByRole('button', { name: 'Stampa' })).toBeHidden();
   await expect(guida.locator('[data-capitolo="report"]')).toBeVisible();
+  await expect(guida.locator('[data-capitolo="esercizi"] [data-esercizio]')).toHaveCount(13);
 });

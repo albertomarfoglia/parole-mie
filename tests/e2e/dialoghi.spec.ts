@@ -6,6 +6,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
   aggiungiParola,
+  apriScheda,
   controllaBersagli,
   controllaNessunRosso,
   digitaPin,
@@ -19,7 +20,7 @@ test('un dialogo del caregiver arriva nella sessione (EX-DIA)', async ({ page })
   await primoAccesso(page);
   await aggiungiParola(page, 'caffè', 'tazza.png');
 
-  await page.getByRole('button', { name: 'Dialoghi' }).click();
+  await apriScheda(page, 'Dialoghi');
   await expect(page.getByText(/Nessun dialogo/)).toBeVisible();
   await page.getByRole('button', { name: 'Nuovo dialogo' }).click();
   await page.getByRole('button', { name: 'Salva dialogo' }).click();
@@ -34,7 +35,7 @@ test('un dialogo del caregiver arriva nella sessione (EX-DIA)', async ({ page })
   await expect(page.getByText('Al bar')).toBeVisible();
   await expect(page.getByText('2 battute')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Impostazioni' }).click();
+  await apriScheda(page, 'Impostazioni');
   await page.getByRole('checkbox', { name: 'Ascolta e scegli' }).uncheck();
   await page.getByRole('checkbox', { name: 'Dialoghi' }).check();
   await page.goto('./#/');
@@ -104,7 +105,7 @@ test('su uno schermo piccolo le battute non si tagliano: l’elenco segue la voc
   );
   await primoAccesso(page);
   await aggiungiParola(page, 'caffè', 'tazza.png');
-  await page.getByRole('button', { name: 'Dialoghi' }).click();
+  await apriScheda(page, 'Dialoghi');
   await page.getByRole('button', { name: 'Nuovo dialogo' }).click();
   await page.getByLabel(/^Titolo/).fill('Al bar');
   await page.getByRole('button', { name: 'Aggiungi una battuta' }).click();
@@ -121,7 +122,7 @@ test('su uno schermo piccolo le battute non si tagliano: l’elenco segue la voc
     await registra(page, new RegExp(`^Ascolta: La tua voce · Battuta ${i + 1}`));
   }
   await page.getByRole('button', { name: 'Salva dialogo' }).click();
-  await page.getByRole('button', { name: 'Impostazioni' }).click();
+  await apriScheda(page, 'Impostazioni');
   await page.getByRole('checkbox', { name: 'Ascolta e scegli' }).uncheck();
   await page.getByRole('checkbox', { name: 'Dialoghi' }).check();
   await page.goto('./#/');

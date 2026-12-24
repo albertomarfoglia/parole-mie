@@ -3,13 +3,13 @@
  * parole e la voce; i passi si spostano con «su» e «giù».
  */
 import { expect, test } from '@playwright/test';
-import { fixture, primoAccesso } from './supporto';
+import { apriScheda, fixture, primoAccesso } from './supporto';
 
 test.setTimeout(120_000);
 
 test('crea, modifica ed elimina una sequenza (COG-3)', async ({ page }) => {
   await primoAccesso(page);
-  await page.getByRole('button', { name: 'Sequenze' }).click();
+  await apriScheda(page, 'Sequenze');
   await expect(page.getByText(/Nessuna sequenza/)).toBeVisible();
   await page.getByRole('button', { name: 'Nuova sequenza' }).click();
 

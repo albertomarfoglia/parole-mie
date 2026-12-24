@@ -5,7 +5,10 @@
 -->
 <script lang="ts">
   import Printer from '@lucide/svelte/icons/printer';
-  import { testi } from '../../i18n/it';
+  import { COGNITIVI_DELLA_FASE, FASI, LINGUAGGIO_DELLA_FASE } from '../../domain/fasi';
+  import { ESERCIZI_DEL_GRUPPO, GRUPPI } from '../../domain/gruppi';
+  import type { ExerciseCode } from '../../domain/types';
+  import { fmt, testi } from '../../i18n/it';
 
   const t = testi.caregiver.guida;
   type Capitolo = keyof typeof t.capitoli;
@@ -26,13 +29,38 @@
     { id: 'aiuti', foto: ['dillo-tu', 'aiuto'] },
     { id: 'conquista', foto: ['risposta', 'album'] },
     { id: 'cammino', foto: ['cammino'] },
+    { id: 'esercizi', foto: [] },
     { id: 'scelta', foto: ['scelta'] },
     { id: 'contenuti', foto: ['frase'] },
     { id: 'impostazioni', foto: ['impostazioni'] },
+    { id: 'riconoscimento', foto: ['riconoscimento'] },
     { id: 'report', foto: ['report'] },
   ];
 
   const CAPITOLI = ORDINE.map((c) => ({ ...c, testo: t.capitoli[c.id] }));
+
+  /** La fase da cui compare un esercizio; «Ritmo e melodia» si accende solo dalla fase 4. */
+  function faseDi(e: ExerciseCode): number {
+    if (e === 'RIT') return 4;
+    return (
+      FASI.find(
+        (f) => LINGUAGGIO_DELLA_FASE[f].includes(e) || COGNITIVI_DELLA_FASE[f].includes(e),
+      ) ?? 1
+    );
+  }
+
+  /** Le schede degli esercizi, negli stessi gruppi della scelta dell'esercizio (HOME-5). */
+  const GRUPPI_ESERCIZI = GRUPPI.map((g) => ({
+    id: g,
+    nome: testi.esercizio.gruppi[g],
+    esercizi: ESERCIZI_DEL_GRUPPO[g].map((e) => ({
+      id: e,
+      nome: testi.caregiver.impostazioni.nomiEsercizi[e],
+      fase: fmt(t.capitoli.esercizi.fase, { n: faseDi(e) }),
+      cognitivo: e.startsWith('COG-'),
+      ...t.capitoli.esercizi.schede[e as keyof typeof t.capitoli.esercizi.schede],
+    })),
+  }));
 
   function vaiA(id: string): void {
     document.getElementById(`guida-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -82,6 +110,29 @@
               </li>
             {/each}
           </ol>
+        {:else if c.id === 'esercizi'}
+          <div class="gruppi-esercizi">
+            {#each GRUPPI_ESERCIZI as g (g.id)}
+              <section class="gruppo" data-gruppo={g.id}>
+                <h3>{g.nome}</h3>
+                <ul class="esercizi">
+                  {#each g.esercizi as e (e.id)}
+                    <li class={['esercizio', { cognitivo: e.cognitivo }]} data-esercizio={e.id}>
+                      <div class="testa">
+                        <strong>{e.nome}</strong>
+                        <span class="fase">{e.fase}</span>
+                      </div>
+                      <p>{e.cosa}</p>
+                      <p class="allena">
+                        <strong>{t.capitoli.esercizi.allena}:</strong>
+                        {e.allena}
+                      </p>
+                    </li>
+                  {/each}
+                </ul>
+              </section>
+            {/each}
+          </div>
         {:else}
           <div class="foto">
             {#each c.foto as nome (nome)}
@@ -89,11 +140,20 @@
             {/each}
           </div>
         {/if}
-        <ul class="punti">
-          {#each c.testo.punti as punto (punto)}
-            <li>{punto}</li>
-          {/each}
-        </ul>
+        <div class="testi">
+          <ul class="punti">
+            {#each c.testo.punti as punto (punto)}
+              <li>{punto}</li>
+            {/each}
+          </ul>
+          {#if c.id === 'riconoscimento'}
+            <ol class="passi-numerati" aria-label={c.testo.titolo}>
+              {#each t.capitoli.riconoscimento.passi as passo, k (passo)}
+                <li><span class="numero">{k + 1}</span><span>{passo}</span></li>
+              {/each}
+            </ol>
+          {/if}
+        </div>
       </div>
     </article>
   {/each}
@@ -200,6 +260,98 @@
     gap: 12px;
   }
 
+  .testi {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .passi-numerati {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .passi-numerati li {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: var(--colore-ascolto-tinta);
+  }
+
+  .passi-numerati .numero {
+    background: var(--colore-ascolto-forte);
+  }
+
+  /* Il capitolo degli esercizi: i punti in alto, le schede a tutta larghezza sotto. */
+  .corpo:has(.gruppi-esercizi) {
+    grid-template-columns: 1fr;
+  }
+
+  .corpo:has(.gruppi-esercizi) .testi {
+    order: -1;
+  }
+
+  .gruppi-esercizi {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .gruppo h3 {
+    margin: 0 0 10px;
+    font-size: 24px;
+  }
+
+  .esercizi {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 12px;
+  }
+
+  .esercizio {
+    padding: 14px 18px;
+    border-radius: 14px;
+    border-left: 8px solid var(--colore-primario);
+    background: var(--colore-primario-tinta);
+    break-inside: avoid;
+  }
+
+  .esercizio.cognitivo {
+    border-left-color: var(--colore-cognitivo);
+    background: var(--colore-cognitivo-tinta);
+  }
+
+  .esercizio .testa {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: baseline;
+  }
+
+  .esercizio .fase {
+    color: var(--colore-testo-secondario);
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .esercizio p {
+    margin: 6px 0 0;
+  }
+
+  .esercizio .allena {
+    color: var(--colore-testo-secondario);
+  }
+
   .schema {
     list-style: none;
     margin: 0;
@@ -279,6 +431,11 @@
 
     .corpo {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    /* Il capitolo degli esercizi è lungo: può andare su più pagine, una scheda non si spezza. */
+    .capitolo:has(.gruppi-esercizi) {
+      break-inside: auto;
     }
   }
 </style>

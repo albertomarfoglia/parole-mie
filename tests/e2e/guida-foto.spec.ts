@@ -93,6 +93,12 @@ test('schermate della guida', async ({ page }, info) => {
   await page.evaluate(() => scrollTo(0, 0));
   await foto(page, 'impostazioni');
 
+  await page
+    .locator('legend', { hasText: 'Riconoscimento vocale' })
+    .evaluate((e) => e.scrollIntoView());
+  await page.evaluate(() => scrollBy(0, -100));
+  await foto(page, 'riconoscimento');
+
   await page.goto('./#/caregiver/report');
   await foto(page, 'report');
 

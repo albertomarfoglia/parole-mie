@@ -3,7 +3,13 @@
  * successiva si apre solo con la conferma del caregiver.
  */
 import { expect, test } from '@playwright/test';
-import { controllaBersagli, controllaNessunRosso, digitaPin, primoAccesso } from './supporto';
+import {
+  apriScheda,
+  controllaBersagli,
+  controllaNessunRosso,
+  digitaPin,
+  primoAccesso,
+} from './supporto';
 
 test('Il mio cammino e la fase 2 aperta dal caregiver (PATH-3)', async ({ page }) => {
   await primoAccesso(page);
@@ -20,7 +26,7 @@ test('Il mio cammino e la fase 2 aperta dal caregiver (PATH-3)', async ({ page }
   // Il caregiver apre la fase 2 prima della soglia, come deciso dal logopedista.
   await page.getByRole('button', { name: 'Area caregiver' }).click();
   await digitaPin(page, '2580');
-  await page.getByRole('button', { name: 'Impostazioni' }).click();
+  await apriScheda(page, 'Impostazioni');
   await expect(page.getByTestId('fase')).toContainText('Fase 1 · Le prime parole');
   page.once('dialog', (d) => void d.accept());
   await page.getByRole('button', { name: 'Apri la fase 2 · Più canali' }).click();

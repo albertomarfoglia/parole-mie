@@ -5,7 +5,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { testi } from '../../src/i18n/it';
-import { controllaBersagli, controllaNessunRosso, primoAccesso } from './supporto';
+import { apriScheda, controllaBersagli, controllaNessunRosso, primoAccesso } from './supporto';
 
 test.setTimeout(240_000);
 
@@ -35,7 +35,7 @@ test('con la scelta accesa, la paziente sceglie «Frasi» o «Memoria» (HOME-5)
   await expect(page.getByRole('status')).toHaveText('Parole di prova caricate: 158.', {
     timeout: 120_000,
   });
-  await page.getByRole('button', { name: 'Impostazioni' }).click();
+  await apriScheda(page, 'Impostazioni');
   page.on('dialog', (d) => void d.accept());
   for (const fase of ['2 · Più canali', '3 · Verbi e frasi']) {
     await page.getByRole('button', { name: `Apri la fase ${fase}` }).click();

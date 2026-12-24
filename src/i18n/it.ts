@@ -219,6 +219,11 @@ export const testi = {
       backup: 'Backup',
       guida: 'Guida',
     },
+    /** Menu a tendina della barra (CARE-9). */
+    menu: {
+      contenuti: 'Contenuti',
+      altro: 'Altro',
+    },
     pin: {
       indietro: 'Indietro',
       inserisci: 'Inserisci il PIN',
@@ -715,6 +720,7 @@ export const testi = {
             'La schermata con «Allenati» è per lei: pulsanti grandi, niente PIN, nessun testo da leggere per forza.',
             'L’area caregiver è per te: si apre dal lucchetto piccolo in alto a destra, con il PIN di 4 cifre.',
             'Dopo 5 minuti senza tocchi l’area caregiver si chiude da sola e torna la sua schermata.',
+            'In alto ci sono le schede: Frasi, Dialoghi e Sequenze stanno nel menu «Contenuti»; Agenda, Report, Impostazioni e Backup nel menu «Altro».',
           ],
         },
         primiPassi: {
@@ -784,6 +790,72 @@ export const testi = {
             'Ogni fase aggiunge esercizi; nelle Impostazioni puoi spegnere quelli che non servono.',
           ],
         },
+        esercizi: {
+          titolo: 'Gli esercizi e che cosa allenano',
+          punti: [
+            'Sono divisi negli stessi 5 gruppi della scelta dell’esercizio. Quelli in viola sono di memoria e attenzione.',
+            'Ogni fase ne aggiunge alcuni. Nelle Impostazioni puoi spegnere quelli che non servono.',
+            'Gli esercizi di memoria si accendono solo dopo il parere del logopedista o del neuropsicologo. Non sono un test: nel report ci sono solo minuti e livello.',
+            'Sono descrizioni per orientarti: quali esercizi fare lo decide il logopedista.',
+          ],
+          fase: 'Dalla fase {n}',
+          allena: 'Allena',
+          schede: {
+            ASC: {
+              cosa: 'Sente una parola e tocca la foto giusta.',
+              allena: 'Capire le parole ascoltando.',
+            },
+            NOM: {
+              cosa: 'Guarda la foto e prova a dire la parola, con gli aiuti se servono.',
+              allena: 'Trovare e dire le parole.',
+            },
+            AZI: {
+              cosa: 'Guarda un breve video di un’azione e prova a dire il verbo.',
+              allena: 'Trovare e dire i verbi.',
+            },
+            LEG: {
+              cosa: 'Legge una parola scritta e tocca la foto giusta, poi la legge ad alta voce.',
+              allena: 'Leggere le parole.',
+            },
+            SCR: {
+              cosa: 'Copia la parola 3 volte con la tastiera grande, poi la scrive a memoria.',
+              allena: 'Scrivere le parole; aiuta anche a dirle.',
+            },
+            SIL: {
+              cosa: 'Tocca le sillabe nell’ordine giusto, ascoltandole.',
+              allena: 'Come è fatta una parola: un aiuto per quelle più difficili.',
+            },
+            FRA: {
+              cosa: 'Dato un verbo, sceglie chi fa l’azione e su che cosa, poi dice la frase.',
+              allena: 'Usare le parole dentro una frase.',
+            },
+            RIT: {
+              cosa: 'Ascolta le sillabe cantate, le batte sul tamburo, poi prova a dire la parola.',
+              allena:
+                'Dire le parole difficili con ritmo e melodia. Solo su indicazione del logopedista.',
+            },
+            DIA: {
+              cosa: 'Ascolta un breve dialogo, lo legge insieme all’app e ripete le battute.',
+              allena: 'Le frasi di tutti i giorni.',
+            },
+            'COG-SEQ': {
+              cosa: 'Si illuminano 2, poi 3, poi 4 foto: le tocca nello stesso ordine. Senza parole.',
+              allena: 'Memoria a breve termine.',
+            },
+            'COG-ORD': {
+              cosa: 'Mette in ordine le foto dei passi di un’attività, come fare il caffè.',
+              allena: 'Pianificare e seguire i passi di un’attività.',
+            },
+            'COG-ASF': {
+              cosa: 'Ascolta parole che scorrono e tocca «Eccola!» quando sente una persona.',
+              allena: 'Attenzione mentre ascolta.',
+            },
+            'COG-NBK': {
+              cosa: 'Vede una foto alla volta e dice se è uguale a quella di prima.',
+              allena: 'Memoria di lavoro: tenere a mente e confrontare.',
+            },
+          },
+        },
         scelta: {
           titolo: 'Scegliere che cosa fare',
           punti: [
@@ -806,7 +878,22 @@ export const testi = {
           punti: [
             'Il nome e il saluto registrato, il traguardo del giorno, quante parole per sessione, aiuti e suoni.',
             'Gli esercizi di memoria si accendono solo dopo il parere del logopedista o del neuropsicologo.',
-            'Il riconoscimento vocale si scarica una volta (circa 50 MB, meglio con il Wi-Fi), poi funziona senza internet.',
+            'Il riconoscimento vocale ha un capitolo tutto suo, qui sotto.',
+          ],
+        },
+        riconoscimento: {
+          titolo: 'Riconoscimento vocale',
+          punti: [
+            'Facoltativo. In «Dillo tu» e «Azioni» il tablet ascolta la paziente, e il segno blu «Ti ascolto» lo mostra. Se riconosce la parola, vale come «Detta!».',
+            'Se non è sicuro non dice mai che è sbagliata: restano «Detta!» e «Ancora», e puoi sempre usarli.',
+            'Lavora dentro il tablet, anche senza internet: la sua voce non viene salvata e non esce dal tablet.',
+            'Funziona meglio in una stanza tranquilla, con il tablet vicino. Se la voce cambia, rifai la taratura.',
+          ],
+          passi: [
+            'Nelle Impostazioni, sezione «Riconoscimento vocale», tocca «Scarica il riconoscimento»: circa 50 MB, una volta sola, meglio con il Wi-Fi.',
+            'Spunta «Ascolta la paziente in «Dillo tu» e «Azioni»». La prima volta consenti l’uso del microfono.',
+            'Tocca «Inizia la taratura»: per 20 parole lei prova a dirle e tu tocchi «L’ha detta» o «Non l’ha detta».',
+            'Alla fine il tablet suggerisce la «Sicurezza richiesta» adatta alla sua voce: toccala per usarla. Si parte da 0,80.',
           ],
         },
         report: {
@@ -832,6 +919,10 @@ export const testi = {
           {
             d: 'Funziona senza internet?',
             r: 'Sì. Dopo la prima apertura funziona anche in modalità aereo. Internet serve solo per gli aggiornamenti e per scaricare il riconoscimento vocale.',
+          },
+          {
+            d: 'Il tablet registra la sua voce?',
+            r: 'No. Il riconoscimento ascolta solo mentre la foto è sullo schermo e lavora dentro il tablet. Salva soltanto che la parola è stata riconosciuta, e con quale sicurezza.',
           },
           {
             d: 'Come arriva una versione nuova?',

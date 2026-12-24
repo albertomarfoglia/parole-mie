@@ -5,6 +5,7 @@
  */
 import { expect, test } from '@playwright/test';
 import {
+  apriScheda,
   controllaBersagli,
   controllaNessunRosso,
   fixture,
@@ -28,7 +29,7 @@ test('un verbo con il video fa «Azioni» nella sessione (EX-AZI)', async ({ pag
   await page.getByRole('button', { name: 'Salva parola' }).click();
   await expect(page.getByRole('listitem').filter({ hasText: 'bere' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Impostazioni' }).click();
+  await apriScheda(page, 'Impostazioni');
   await page.getByRole('checkbox', { name: 'Ascolta e scegli' }).uncheck();
   await page.getByRole('checkbox', { name: 'Azioni' }).check();
   await page.goto('./#/');

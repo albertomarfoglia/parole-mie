@@ -4,7 +4,13 @@
  */
 import { expect, test } from '@playwright/test';
 import { PAROLE_DEMO } from '../../src/demo/parole';
-import { controllaBersagli, controllaNessunRosso, digitaPin, primoAccesso } from './supporto';
+import {
+  apriScheda,
+  controllaBersagli,
+  controllaNessunRosso,
+  digitaPin,
+  primoAccesso,
+} from './supporto';
 
 test.setTimeout(240_000);
 
@@ -26,7 +32,7 @@ test('con la scelta accesa, «Cibo e bevande» porta parole di quel tema (HOME-4
 
   await page.goto('./#/caregiver/impostazioni');
   await digitaPin(page, '2580');
-  await page.getByRole('button', { name: 'Impostazioni' }).click();
+  await apriScheda(page, 'Impostazioni');
   await page.getByRole('checkbox', { name: /sceglie un tema/ }).check();
   await expect(page.getByRole('checkbox', { name: /sceglie un tema/ })).toBeChecked();
   await page.waitForTimeout(500);

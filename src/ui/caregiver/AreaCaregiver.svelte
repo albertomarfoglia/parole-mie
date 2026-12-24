@@ -1,6 +1,7 @@
 <!-- Area caregiver (CARE-1…5, mockup 05): barra con le schede, contenuto, uscita automatica. -->
 <script lang="ts">
   import LockIcon from '@lucide/svelte/icons/lock';
+  import MenuSchede from './MenuSchede.svelte';
   import { testi } from '../../i18n/it';
   import type { Percorso, Scheda } from '../percorso';
   import { vai } from '../router.svelte';
@@ -30,18 +31,9 @@
 
   let { percorso }: Props = $props();
 
-  const SCHEDE: readonly Scheda[] = [
-    'parole',
-    'temi',
-    'frasi',
-    'dialoghi',
-    'sequenze',
-    'agenda',
-    'report',
-    'impostazioni',
-    'backup',
-    'guida',
-  ];
+  /** Barra: due schede sempre in vista, due menu a tendina, poi la guida (CARE-9). */
+  const CONTENUTI: readonly Scheda[] = ['frasi', 'dialoghi', 'sequenze'];
+  const ALTRO: readonly Scheda[] = ['agenda', 'report', 'impostazioni', 'backup'];
   const schedaAttiva = $derived<Scheda>(
     percorso.nome === 'caregiver'
       ? percorso.scheda
@@ -75,6 +67,17 @@
   }
 </script>
 
+{#snippet voce(scheda: Scheda)}
+  <button
+    type="button"
+    class="scheda-nav"
+    aria-current={schedaAttiva === scheda ? 'page' : undefined}
+    onclick={() => vai({ nome: 'caregiver', scheda })}
+  >
+    {testi.caregiver.schede[scheda]}
+  </button>
+{/snippet}
+
 {#if !accesso.sbloccato}
   <div class="area-caregiver"><Accesso /></div>
 {:else}
@@ -85,18 +88,26 @@
     onkeydown={() => segnala()}
   >
     <header class="barra">
-      <span class="titolo"><LockIcon size={26} aria-hidden="true" /> {testi.caregiver.titolo}</span>
+      <span class="titolo">
+        <LockIcon size={26} aria-hidden="true" />
+        <span class="nome-area">{testi.caregiver.titolo}</span>
+      </span>
       <nav aria-label={testi.caregiver.titolo}>
-        {#each SCHEDE as scheda (scheda)}
-          <button
-            type="button"
-            class="scheda-nav"
-            aria-current={schedaAttiva === scheda ? 'page' : undefined}
-            onclick={() => vai({ nome: 'caregiver', scheda })}
-          >
-            {testi.caregiver.schede[scheda]}
-          </button>
-        {/each}
+        {@render voce('parole')}
+        {@render voce('temi')}
+        <MenuSchede
+          etichetta={testi.caregiver.menu.contenuti}
+          schede={CONTENUTI}
+          attiva={schedaAttiva}
+          onscegli={(scheda) => vai({ nome: 'caregiver', scheda })}
+        />
+        <MenuSchede
+          etichetta={testi.caregiver.menu.altro}
+          schede={ALTRO}
+          attiva={schedaAttiva}
+          onscegli={(scheda) => vai({ nome: 'caregiver', scheda })}
+        />
+        {@render voce('guida')}
       </nav>
       <button type="button" class="esci" onclick={esci}>{testi.caregiver.esci}</button>
     </header>
@@ -173,6 +184,7 @@
     flex: 1;
     display: flex;
     justify-content: center;
+    align-items: center;
     gap: 8px;
     flex-wrap: wrap;
   }
@@ -215,7 +227,26 @@
   @media (orientation: portrait) {
     .barra {
       flex-wrap: wrap;
+      gap: 12px;
       padding: 12px 20px;
+    }
+
+    /* In verticale resta il lucchetto, così le schede stanno su una riga. */
+    .nome-area {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    nav {
+      gap: 4px;
+    }
+
+    .scheda-nav {
+      padding: 0 14px;
     }
     .contenuto {
       padding: 20px;

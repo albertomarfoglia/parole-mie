@@ -3,7 +3,13 @@
  * memoria; una lettera sbagliata non viene scritta e il tasto giusto si illumina.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { aggiungiParola, controllaBersagli, controllaNessunRosso, primoAccesso } from './supporto';
+import {
+  aggiungiParola,
+  apriScheda,
+  controllaBersagli,
+  controllaNessunRosso,
+  primoAccesso,
+} from './supporto';
 
 test.setTimeout(120_000);
 
@@ -29,7 +35,7 @@ test('Scrivi: tre copie, poi a memoria, senza errori (EX-SCR)', async ({ page })
   ] as const) {
     await aggiungiParola(page, testo, foto);
   }
-  await page.getByRole('button', { name: 'Impostazioni' }).click();
+  await apriScheda(page, 'Impostazioni');
   await page.getByRole('checkbox', { name: 'Scrivi' }).check();
   await page.goto('./#/');
   await page.getByRole('button', { name: 'Allenati' }).click();
