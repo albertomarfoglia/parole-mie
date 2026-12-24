@@ -18,7 +18,7 @@ La specifica completa, con le fonti scientifiche, è in [`docs/SPEC.md`](docs/SP
 
 ## Stato
 
-In sviluppo. Fatte le milestone M0 (scheletro), M1 (le prime parole: Ascolta e scegli, Dillo tu, area caregiver, backup, progressi) e M2 (Leggi e abbina, Scrivi, Componi, Ricorda la sequenza, Metti in ordine, album, cammino, umore, sorprese, scelta del tema, promemoria e report per il logopedista). Vedi [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
+In sviluppo. Fatte le milestone M0 (scheletro), M1 (le prime parole: Ascolta e scegli, Dillo tu, area caregiver, backup, progressi) e M2 (Leggi e abbina, Scrivi, Componi, Ricorda la sequenza, Metti in ordine, album, cammino, umore, sorprese, scelta del tema, promemoria e report per il logopedista). In corso M3: Azioni con i video di famiglia, Chi fa cosa, dialoghi, Ascolta e fermati, Era questa? e agenda illustrata. Vedi [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
 
 ## Installazione sul tablet
 

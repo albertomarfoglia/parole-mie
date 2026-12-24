@@ -116,6 +116,11 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
   - Nella sessione il dialogo arriva dopo il secondo canale e prima della chiusura, uno per sessione; i suoi tentativi non hanno `wordId` (§7.2, decisioni I4, I7).
   - Impostazioni: «Dialoghi» tra gli esercizi; le fasi 3 e 4 si possono aprire, perché tutte le loro schermate sono pronte (PATH-3).
   - Il riproduttore riporta i secondi ascoltati e la durata si legge decodificando l'audio, perché quella delle registrazioni del browser spesso non è nota prima della fine.
+- **M3.6 · Agenda, pacchetto di prova e report**
+  - Scheda «Agenda» nell'area caregiver: impegni con che cosa (1–3 parole), ora, foto facoltativa e voce, per un giorno solo o in alcuni giorni ogni settimana; l'editor dice che cosa manca (COG-4, CARE-8, decisione I8).
+  - Home della paziente: una piccola scheda «Oggi» mostra il prossimo impegno di oggi, con foto, ora e nome, senza pulsanti. All'ora dell'impegno (fino a 30 minuti dopo) compare il suo invito, con la foto, l'ora, la voce registrata e una sola azione, «Va bene»; ogni impegno si annuncia una volta al giorno. Gli inviti dell'agenda e il promemoria del giorno compaiono uno alla volta (COG-4, FB-9).
+  - Pacchetto di prova: 8 azioni (bere, mangiare, cucinare, dormire, leggere, lavare, scrivere, camminare) con icona OpenMoji e audio Piper, senza video; 6 frasi di «Chi fa cosa» e 2 dialoghi, «Al bar» e «Al telefono», con la voce sintetica. Si caricano e si tolgono con le parole di prova; togliendole vanno via anche le frasi del caregiver fatte con parole di prova (CARE-7, decisione I9).
+  - Report: nuova tabella «Dialoghi» (battute ripetute, senza aiuti, aiuto medio, minuti, livello) con il suo CSV; nelle settimane «Azioni» conta con «Dillo tu». «Chi fa cosa» ha già le sue righe sul verbo; «Ascolta e fermati» ed «Era questa?» stanno tra i cognitivi, con minuti e livello (CARE-6, COG-2).
 
 ### Modificato
 - SPEC A11Y-4: contrasto ≥ 4,5:1 per il testo grande e ≥ 3:1 per le icone, con le tonalità derivate del tema (decisione D1).

@@ -90,8 +90,8 @@ Priorità: **M** = obbligatorio per la prima versione usabile, **S** = dopo, **C
 - **CARE-3 (M)** Modifica, disattiva, elimina parole; gestione dei temi. Al primo accesso ci sono quattro temi modificabili (Famiglia, Casa, Cibo e bevande, Fuori casa); un tema si elimina solo se è vuoto.
 - **CARE-4 (M)** Backup ed esportazione di tutto in un file .zip; importazione su altro dispositivo. L'importazione sostituisce tutti i dati, dopo una conferma. Promemoria se l'ultimo backup ha più di 7 giorni o non è mai stato fatto.
 - **CARE-5 (M)** Impostazioni: nome della paziente e forma dei complimenti («Brava!» o «Bravo!»), saluto registrato, traguardo giornaliero, durata sessione, esercizi attivi, modalità di aiuto, suoni, ASR, frasi di complimento registrate.
-- **CARE-6 (S)** Report per il logopedista (CSV + pagina stampabile): parole, accuratezza senza aiuti per esercizio, aiuto medio e suo andamento, minuti per settimana. Fatto in M2: scheda «Report» con tre tabelle (settimane, con giorni di pratica e umore medio; parole per esercizio, con gradino e andamento dell'aiuto confrontando le ultime 2 settimane con le 2 prima; esercizi cognitivi con soli minuti e livello, COG-2). Ogni tabella si scarica in CSV (separatore «;», virgola decimale, UTF-8 con BOM); la stampa nasconde barra e pulsanti.
-- **CARE-7 (S)** Pacchetto dimostrativo di parole comuni con immagini libere, per provare l'app senza dati personali. Fatto in M1: 80 parole con icone OpenMoji (CC BY-SA 4.0), sillabe e audio Piper, in `src/demo/`. In M3 si aggiungono 8 verbi con icona OpenMoji e audio Piper ma senza video, 6 frasi e 2 dialoghi; nonna, nonno, mamma e papà diventano di tipo «Persona» (decisione I9).
+- **CARE-6 (S)** Report per il logopedista (CSV + pagina stampabile): parole, accuratezza senza aiuti per esercizio, aiuto medio e suo andamento, minuti per settimana. Fatto in M2: scheda «Report» con tre tabelle (settimane, con giorni di pratica e umore medio; parole per esercizio, con gradino e andamento dell'aiuto confrontando le ultime 2 settimane con le 2 prima; esercizi cognitivi con soli minuti e livello, COG-2). Ogni tabella si scarica in CSV (separatore «;», virgola decimale, UTF-8 con BOM); la stampa nasconde barra e pulsanti. In M3: tabella «Dialoghi» a parte, perché le battute non sono legate a una parola; nelle settimane «Azioni» conta con «Dillo tu».
+- **CARE-7 (S)** Pacchetto dimostrativo di parole comuni con immagini libere, per provare l'app senza dati personali. Fatto in M1: 80 parole con icone OpenMoji (CC BY-SA 4.0), sillabe e audio Piper, in `src/demo/`. In M3 si sono aggiunti 8 verbi con icona OpenMoji e audio Piper ma senza video, 6 frasi e 2 dialoghi; nonna, nonno, mamma e papà sono di tipo «Persona» (decisione I9): 88 parole in tutto.
 - **CARE-8 (S)** Schede del caregiver per i contenuti di M3: «Frasi» (EX-FRA), «Dialoghi» (EX-DIA) e «Agenda» (COG-4), accanto a «Sequenze». La barra delle schede va a capo se non c'entra (decisione I10).
 
 ## 5. Catalogo degli esercizi
@@ -161,7 +161,7 @@ Decisioni di M3 per questi esercizi:
 - **COG-1 (S)** Ogni esercizio COG dura 3–4 minuti, usa le stesse regole di difficoltà adattiva (EX-3) e di gratificazione (FB-1–FB-5).
 - **COG-2 (S)** Nessun punteggio cognitivo mostrato come misura delle capacità: al caregiver solo minuti svolti e livello raggiunto, con la nota che non è un test.
 - **COG-3 (S)** Le sequenze per COG-ORD si creano nell'area caregiver: foto in ordine + audio di ogni passo. Scheda «Sequenze»: da 3 a 5 passi, ognuno con una o due parole; la foto si ritaglia al centro, quadrata; i passi si spostano con «su» e «giù».
-- **COG-4 (C)** Agenda illustrata con promemoria (COG-AGE), integrata con FB-9 per non moltiplicare le notifiche.
+- **COG-4 (C)** Agenda illustrata con promemoria (COG-AGE), integrata con FB-9 per non moltiplicare le notifiche. Fatto in M3: scheda «Agenda» del caregiver, scheda «Oggi» sulla home senza pulsanti e invito all'ora dell'impegno con «Va bene»; gli inviti compaiono uno alla volta (decisione I8).
 - **COG-5 (S)** Gli esercizi COG si attivano solo dopo il parere del logopedista o del neuropsicologo.
 - **COG-6 (S)** Colore dedicato al modulo cognitivo (viola) per distinguerlo a colpo d'occhio dagli esercizi di linguaggio.
 
@@ -443,7 +443,7 @@ La milestone 1 è il minimo che serve alla paziente per iniziare. Tutto il resto
 - [ ] Lighthouse: PWA installabile, Accessibility ≥ 95, nessuna richiesta di rete a runtime.
 - [x] Export seguito da import su un browser pulito ripristina parole, media e progressi identici. Automatico: `src/data/backup.test.ts`, su una base dati vuota.
 - [x] Unit test per: scheduler Leitner, livelli adattivi (EX-3), calcolo minuti attivi, "parola conquistata", gradino sulla scala, generatore di sessione, sillabazione italiana (≥ 50 casi tra cui gl, gn, sc, doppie, dittonghi, iati). Automatico: i test in `src/domain/` (sillabazione: 127 casi).
-- [x] Test end-to-end: flusso caregiver (aggiungi parola) e flusso paziente (sessione completa con aiuti e fine sessione). Automatico: `tests/e2e/caregiver.spec.ts`, `esercizi.spec.ts`, `fine-sessione.spec.ts`.
+- [x] Test end-to-end: flusso caregiver (aggiungi parola) e flusso paziente (sessione completa con aiuti e fine sessione). Automatico: `tests/e2e/caregiver.spec.ts`, `esercizi.spec.ts`, `fine-sessione.spec.ts`; per M3 anche `azioni.spec.ts`, `chi-fa-cosa.spec.ts`, `dialoghi.spec.ts`, `cognitivi.spec.ts` e `agenda.spec.ts`.
 - [ ] Prova d'uso di una settimana con la paziente; annotare dove si blocca e rivedere con il logopedista.
 
 ## 14. Fuori ambito, rischi e avvertenze
