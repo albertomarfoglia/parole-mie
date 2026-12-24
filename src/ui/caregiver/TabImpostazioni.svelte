@@ -1,6 +1,9 @@
-<!-- Impostazioni (CARE-5, HOME-2, FB-3, C2). Ogni modifica si salva subito. -->
+<!-- Impostazioni (CARE-5, HOME-2, FB-3, FB-7, FB-8, C2). Ogni modifica si salva subito. -->
 <script lang="ts">
+  import Frown from '@lucide/svelte/icons/frown';
+  import Meh from '@lucide/svelte/icons/meh';
   import Play from '@lucide/svelte/icons/play';
+  import Smile from '@lucide/svelte/icons/smile';
   import { fmt, perGenere, testi } from '../../i18n/it';
   import { eConquistata } from '../../domain/conquista';
   import {
@@ -10,13 +13,16 @@
     sbloccaFase,
     type ProssimaTappa,
   } from '../../domain/fasi';
-  import type { ExerciseCode, Settings } from '../../domain/types';
+  import type { ExerciseCode, Settings, Surprise } from '../../domain/types';
+  import { andamentoUmore, umoreBassoDaSegnalare, type UmoreDelGiorno } from '../../domain/umore';
+  import { tutteLeSessioni } from '../../data/repository/sessioni';
   import { getDb } from '../../data/db';
   import { leggiImpostazioni, salvaImpostazioni } from '../../data/repository/impostazioni';
   import { eliminaMediaNonUsati, leggiMedia, salvaMedia } from '../../data/repository/media';
   import { riproduci } from '../../audio/riproduttore';
   import RegistraAudio from './RegistraAudio.svelte';
   import SceltaPin from './SceltaPin.svelte';
+  import Sorprese from './Sorprese.svelte';
 
   const t = testi.caregiver.impostazioni;
   const db = getDb();
@@ -26,6 +32,13 @@
   const ESERCIZI = ['ASC', 'NOM', 'LEG', 'SCR', 'SIL'] as const satisfies readonly ExerciseCode[];
   const COGNITIVI = ['COG-SEQ', 'COG-ORD'] as const satisfies readonly ExerciseCode[];
   const MASSIMO_COMPLIMENTI = 10;
+  /** Giorni dell'andamento dell'umore mostrati al caregiver (FB-8). */
+  const GIORNI_ANDAMENTO = 7;
+  const giornoBreve = new Intl.DateTimeFormat('it-IT', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'numeric',
+  });
 
   let s = $state<Settings | undefined>(undefined);
   let saluto = $state<Blob | undefined>(undefined);
@@ -36,6 +49,8 @@
   let pinCambiato = $state(false);
   let timerSalvato: ReturnType<typeof setTimeout> | undefined;
   let conquistate = $state(0);
+  let umoreBasso = $state(false);
+  let andamento = $state<UmoreDelGiorno[]>([]);
   const tappa = $derived<ProssimaTappa | undefined>(
     s ? prossimaTappa(s.phase, conquistate) : undefined,
   );
@@ -47,6 +62,9 @@
     conquistate = (await db.wordProgress.toArray()).filter(
       (p) => esistenti.has(p.wordId) && eConquistata(p.daysSaidUnaided),
     ).length;
+    const sessioni = await tutteLeSessioni(db);
+    umoreBasso = umoreBassoDaSegnalare(sessioni, Date.now());
+    andamento = andamentoUmore(sessioni).slice(-GIORNI_ANDAMENTO);
     saluto = imp.greetingAudioId ? (await leggiMedia(db, imp.greetingAudioId))?.blob : undefined;
     const media = await Promise.all(imp.praiseAudioIds.map((id) => leggiMedia(db, id)));
     complimenti = media.flatMap((m) => (m ? [{ id: m.id, blob: m.blob }] : []));
@@ -126,6 +144,30 @@
     if (!prossima.pronta && !confirm(fmt(t.faseConferma, { n: prossima.fase }))) return;
     aggiorna((attuali) => sbloccaFase(attuali, prossima.fase));
   }
+
+  /** Le sorprese si salvano in fila con le altre modifiche (vedi `aggiorna`). */
+  function cambiaSorprese(nuove: Surprise[]): Promise<void> {
+    aggiorna(() => ({ surprises: nuove }));
+    return coda;
+  }
+
+  /** Media del giorno arrotondata alla faccina più vicina: bene, così così, giù. */
+  const FACCINE = {
+    3: { icona: Smile, classe: 'bene' },
+    2: { icona: Meh, classe: 'cosi' },
+    1: { icona: Frown, classe: 'giu' },
+  } as const;
+  const righeUmore = $derived(
+    andamento.map((g) => {
+      const u = g.media >= 2.5 ? 3 : g.media >= 1.5 ? 2 : 1;
+      return {
+        giorno: g.giorno,
+        data: giornoBreve.format(new Date(`${g.giorno}T12:00:00`)),
+        nome: testi.fine.umori[u],
+        ...FACCINE[u],
+      };
+    }),
+  );
 
   const numero = (v: string, min: number, max: number): number =>
     Math.min(max, Math.max(min, Math.round(Number(v) || min)));
@@ -333,6 +375,44 @@
       {/if}
     </fieldset>
 
+    <fieldset class="scheda" data-testid="umore">
+      <legend>{t.umore}</legend>
+      {#if umoreBasso}
+        <p class="avviso" role="status" data-testid="umore-basso">{t.umoreBasso}</p>
+      {/if}
+      <label class="scelta">
+        <input
+          type="checkbox"
+          checked={s.moodEnabled}
+          onchange={(e) => {
+            const attivo = e.currentTarget.checked;
+            aggiorna(() => ({ moodEnabled: attivo }));
+          }}
+        />
+        {t.umoreAttivo}
+      </label>
+      <p class="nota">{t.umoreNota}</p>
+      <div>
+        <span class="etichetta">{t.umoreAndamento}</span>
+        {#if righeUmore.length === 0}
+          <p class="nota">{t.umoreNessuno}</p>
+        {:else}
+          <ul class="andamento">
+            {#each righeUmore as g (g.giorno)}
+              <li>
+                <span class={['faccina', g.classe]}>
+                  <g.icona size={36} aria-label={g.nome} />
+                </span>
+                <span>{g.data}</span>
+              </li>
+            {/each}
+          </ul>
+        {/if}
+      </div>
+    </fieldset>
+
+    <Sorprese sorprese={s.surprises} oncambia={cambiaSorprese} />
+
     <fieldset class="scheda">
       <legend>{t.sicurezza}</legend>
       {#if sceltaPin}
@@ -421,5 +501,38 @@
 
   p {
     margin: 0;
+  }
+
+  .andamento {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .andamento li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 72px;
+  }
+
+  .faccina {
+    display: inline-flex;
+  }
+
+  .bene {
+    color: var(--colore-primario);
+  }
+
+  .cosi {
+    color: var(--colore-testo-secondario);
+  }
+
+  .giu {
+    color: var(--colore-ascolto);
   }
 </style>

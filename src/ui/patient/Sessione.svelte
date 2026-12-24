@@ -11,12 +11,14 @@
   import Play from '@lucide/svelte/icons/play';
   import { onMount } from 'svelte';
   import { getDb } from '../../data/db';
-  import { leggiImpostazioni } from '../../data/repository/impostazioni';
+  import { leggiImpostazioni, salvaImpostazioni } from '../../data/repository/impostazioni';
   import { paroleAttive } from '../../data/repository/parole';
   import {
     aggiornaTempoAttivo,
     chiudiSessione,
     iniziaSessione,
+    salvaUmore,
+    sessioniDal,
     tutteLeSessioni,
   } from '../../data/repository/sessioni';
   import { livelloEsercizio, registraTentativo } from '../../data/repository/tentativi';
@@ -37,6 +39,9 @@
     type PassoSessione,
     type PianoSessione,
   } from '../../domain/sessione';
+  import { segnaMostrata, sorpresaDiFineSessione } from '../../domain/sorprese';
+  import { inizioSettimana } from '../../domain/tempo';
+  import type { Umore } from '../../domain/umore';
   import {
     accumulaTempo,
     msOggi,
@@ -49,6 +54,7 @@
     HintMode,
     Sequence,
     Settings,
+    Surprise,
     Word,
     WordProgress,
   } from '../../domain/types';
@@ -114,6 +120,7 @@
     { esito: EsitoDilloTu; livello: LivelloFeedback; giorni: number } | undefined
   >(undefined);
   let riepilogo = $state<Riepilogo | undefined>(undefined);
+  let sorpresa = $state<Surprise | undefined>(undefined);
   let inPausa = $state(false);
   let caricata = $state(false);
   let pronta = $state(false);
@@ -241,6 +248,7 @@
     const now = Date.now();
     if (sessionId) {
       await chiudiSessione(db, sessionId, { endedAt: now, activeMs: tempo.activeMs });
+      sorpresa = await sorpresaDaMostrare(sessionId, now);
     }
     const recenti = (
       await db.attempts
@@ -257,6 +265,28 @@
       tentativiRecenti: recenti,
       now,
     });
+  }
+
+  /** FB-7, H7: la sorpresa arriva con il quarto giorno della settimana e si segna subito. */
+  async function sorpresaDaMostrare(id: string, now: number): Promise<Surprise | undefined> {
+    try {
+      const attuali = await leggiImpostazioni(db);
+      const settimana = await sessioniDal(db, inizioSettimana(now));
+      const scelta = sorpresaDiFineSessione(attuali.surprises, settimana, id, now);
+      if (scelta) {
+        await salvaImpostazioni(db, {
+          surprises: segnaMostrata(attuali.surprises, scelta.id, now),
+        });
+      }
+      return scelta;
+    } catch {
+      // Una sorpresa mancata non deve mai fermare la fine della sessione.
+      return undefined;
+    }
+  }
+
+  function umoreScelto(u: Umore): void {
+    if (sessionId) void salvaUmore(db, sessionId, u);
   }
 
   /** Mentre si passa alla parola dopo i tocchi si ignorano: un doppio tocco non salta parole. */
@@ -325,7 +355,14 @@
   {#if !caricata || !impostazioni}
     <!-- caricamento: niente da mostrare -->
   {:else if riepilogo}
-    <FineSessione {riepilogo} contesto={impostazioni} onfine={tornaACasa} />
+    <FineSessione
+      {riepilogo}
+      contesto={impostazioni}
+      onfine={tornaACasa}
+      chiediUmore={impostazioni.moodEnabled}
+      onumore={umoreScelto}
+      {sorpresa}
+    />
   {:else if totale === 0}
     <div class="vuota">
       <p class="messaggio">{t.nessunaParola}</p>
