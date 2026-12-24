@@ -131,7 +131,7 @@ Nell'area caregiver, scheda Parole, «Carica parole di prova» aggiunge 158 paro
 
 Immagini delle parole di prova: [OpenMoji](https://openmoji.org/) 16.0.0, «the open-source emoji and icon project», licenza [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). I file SVG in `src/demo/immagini/` sono quelli originali; nell'app diventano WebP quadrati su fondo bianco. Chi li modifica deve ridistribuirli con la stessa licenza.
 
-Voce sintetica delle frasi di feedback: Piper `it_IT-paola-medium` ([rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices/tree/main/it/it_IT/paola/medium)), addestrata su registrazioni di Paola rilasciate CC0 a partire da un modello di base addestrato sul dataset Hi-Fi TTS (Bakhturina et al., 2021, CC BY 4.0). I disegni e il video di prova (`azione.webm`, un cerchio che si muove) in `tests/fixtures/` sono originali del progetto.
+Voce sintetica delle frasi di feedback: Piper `it_IT-paola-medium` ([rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices/tree/main/it/it_IT/paola/medium)), addestrata su registrazioni di Paola rilasciate CC0 a partire da un modello di base addestrato sul dataset Hi-Fi TTS (Bakhturina et al., 2021, CC BY 4.0). I disegni e il video di prova (`azione.webm`, un cerchio che si muove) in `tests/fixtures/` sono originali del progetto; `pane.wav`, la voce del microfono finto nel test del riconoscimento, è generata con la stessa voce Piper.
 
 ## Licenza
 

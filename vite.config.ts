@@ -44,6 +44,9 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webp,woff2,opus,webm,json,webmanifest}'],
         // PERF-4: il modello ASR non si scarica con l'app, solo se l'ASR viene attivato.
         globIgnores: ['**/models/**'],
+        // Decisione J2: vosk-browser (circa 6 MB, motore WebAssembly incluso) entra nella
+        // precache, così il riconoscimento funziona offline anche dopo un aggiornamento.
+        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: `${BASE}index.html`,
         cleanupOutdatedCaches: true,
         // PRIV-1: nessuna regola di cache verso altri domini.
@@ -54,5 +57,7 @@ export default defineConfig({
   ],
   build: {
     target: 'es2022',
+    // vosk-browser ha il motore WebAssembly dentro (circa 6 MB): si carica solo con l'ASR (J2).
+    chunkSizeWarningLimit: 6000,
   },
 });

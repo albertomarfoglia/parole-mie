@@ -3,6 +3,18 @@
  * (etichette, aiuti, complimenti) non si sovrappongono mai.
  */
 let attuale: { audio: HTMLAudioElement; url?: string; fine: (finito: boolean) => void } | undefined;
+/** Quando è finito l'ultimo audio (ms), per l'eco nella stanza. */
+let ultimaFine = 0;
+/** Dopo un audio il microfono aspetta ancora un poco (decisione J3). */
+const CODA_MS = 600;
+
+/**
+ * L'app sta parlando, o ha appena finito? Il riconoscimento vocale intanto non ascolta, per
+ * non sentire la sua stessa voce (decisione J3).
+ */
+export function staParlando(ora: number = Date.now()): boolean {
+  return attuale !== undefined || ora - ultimaFine < CODA_MS;
+}
 
 export function fermaRiproduzione(): void {
   if (!attuale) return;
@@ -10,6 +22,7 @@ export function fermaRiproduzione(): void {
   if (attuale.url) URL.revokeObjectURL(attuale.url);
   attuale.fine(false);
   attuale = undefined;
+  ultimaFine = Date.now();
 }
 
 /**
@@ -34,6 +47,7 @@ export function riproduci(
       if (attuale !== voce) return;
       if (url) URL.revokeObjectURL(url);
       attuale = undefined;
+      ultimaFine = Date.now();
       risolvi(true);
     };
     audio.onended = chiudi;

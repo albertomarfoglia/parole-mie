@@ -17,6 +17,9 @@ export type Aiuti = Attempt['hintsUsed'];
 export interface EsitoDilloTu {
   result: Attempt['result'];
   hintsUsed: Aiuti;
+  /** «Detta!» riconosciuta dal riconoscimento vocale (ASR-1, decisione J3). */
+  source?: 'asr';
+  asrConfidence?: number;
 }
 
 export interface StatoDilloTu {
