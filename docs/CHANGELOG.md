@@ -96,6 +96,11 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
   - «Azioni» conta come «Dillo tu» per la conquista, il ripasso, la scala e il riepilogo; il gradino 6 si supera con «Chi fa cosa» (EX-AZI, PATH-1, decisioni I2, I4).
   - `src/domain/`: logica di «Chi fa cosa» con 2–3 foto e scelte sbagliate non accettate; dialoghi con le parole evidenziate in proporzione alle sillabe e i tre livelli di aiuto; «Ascolta e fermati» con le persone come bersaglio e, al livello 3, anche un tema; «Era questa?» al ritmo della paziente, 2-back solo al livello 3; agenda con impegni del giorno, prossimo impegno e invito all'ora dell'impegno (EX-FRA, EX-DIA, SCR-1, SCR-2, COG-ASF, COG-NBK, COG-4, decisioni I3–I6, I8).
   - Generatore di sessione: i verbi con video fanno «Azioni» nel nucleo; al massimo 2 «Chi fa cosa» nel secondo canale; un dialogo prima della chiusura dalla fase 4; il riscaldamento cognitivo ruota tra i quattro esercizi possibili (§7.2, decisione I7). Le schermate arrivano da M3.2: finché non ci sono, la sessione salta questi passi.
+- **M3.2 · Azioni**
+  - Editor della parola: per il tipo «Azione» il consiglio di scrivere il verbo all'infinito e il video dell'azione, registrato con la fotocamera posteriore o scelto dalla galleria. Il video si ricomprime nel tablet: 640 px, muto, al massimo 8 secondi, circa 1 MB. Il conto dei secondi lo vede solo il caregiver (EX-AZI, decisioni I1, I2).
+  - Schermata «Azioni» per la paziente: il video muto parte da solo e si vede due volte, poi resta fermo con «Rivedi»; aiuti, «Detta!» e «Ancora» sono quelli di «Dillo tu», con la risposta giusta dopo ogni tentativo (EX-AZI, FB-1, decisione I2).
+  - «Azioni» si attiva nelle Impostazioni; nella sessione i verbi con il video la fanno al posto di «Dillo tu» e contano allo stesso modo (§7.2, decisione I7).
+  - Test end-to-end con un video di prova originale in `tests/fixtures/`.
 
 ### Modificato
 - SPEC A11Y-4: contrasto ≥ 4,5:1 per il testo grande e ≥ 3:1 per le icone, con le tonalità derivate del tema (decisione D1).

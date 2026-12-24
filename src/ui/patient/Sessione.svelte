@@ -22,6 +22,7 @@
     tutteLeSessioni,
   } from '../../data/repository/sessioni';
   import { livelloEsercizio, registraTentativo } from '../../data/repository/tentativi';
+  import { eDenominazione } from '../../domain/conquista';
   import type { EsitoDilloTu } from '../../domain/esercizi/dilloTu';
   import type { EsitoEsercizio } from '../../domain/esercizi/esito';
   import { livelloFeedback, passaAFacile, type LivelloFeedback } from '../../domain/feedback';
@@ -85,6 +86,7 @@
   const CON_SCHERMATA: ReadonlySet<ExerciseCode> = new Set([
     'ASC',
     'NOM',
+    'AZI',
     'LEG',
     'SCR',
     'SIL',
@@ -137,7 +139,9 @@
   );
   /** La chiusura in «Facile» vale solo per il suo passo (F1). */
   const modalitaPasso = $derived<HintMode>(
-    passo?.esercizio === 'NOM' && passo.modalita ? passo.modalita : modalita,
+    (passo?.esercizio === 'NOM' || passo?.esercizio === 'AZI') && passo.modalita
+      ? passo.modalita
+      : modalita,
   );
 
   function evento(tipo: TipoEvento): void {
@@ -209,7 +213,7 @@
       sessionId,
       exercise: p.esercizio,
       level: livelli[p.esercizio] ?? 1,
-      hintMode: p.esercizio === 'NOM' ? modalitaPasso : modalita,
+      hintMode: p.esercizio === 'NOM' || p.esercizio === 'AZI' ? modalitaPasso : modalita,
       at: Date.now(),
       hintsUsed: esito.hintsUsed,
       result: esito.result,
@@ -225,7 +229,7 @@
 
   async function esitoNom(esito: EsitoDilloTu): Promise<void> {
     const p = passo;
-    if (p?.esercizio !== 'NOM') return;
+    if (p?.esercizio !== 'NOM' && p?.esercizio !== 'AZI') return;
     const { nuovaConquista, giorni } = await registra(p, esito);
     risposta = { esito, livello: livelloFeedback(esito, nuovaConquista), giorni };
     // FB-2, decisione E6: sotto il 60% la sessione continua in «Facile».
@@ -247,7 +251,14 @@
   /** «Componi», «Scrivi» e i cognitivi: gli aiuti sono le scelte illuminate (H3). */
   function esitoConAiuti(esito: EsitoEsercizio): void {
     const p = passo;
-    if (!p || p.esercizio === 'ASC' || p.esercizio === 'LEG' || p.esercizio === 'NOM') return;
+    if (
+      !p ||
+      p.esercizio === 'ASC' ||
+      p.esercizio === 'LEG' ||
+      p.esercizio === 'NOM' ||
+      p.esercizio === 'AZI'
+    )
+      return;
     void registra(p, esito);
   }
 
@@ -262,7 +273,7 @@
         .where('at')
         .above(now - DUE_SETTIMANE_MS)
         .toArray()
-    ).filter((a) => a.exercise === 'NOM');
+    ).filter((a) => eDenominazione(a.exercise));
     riepilogo = riepilogoSessione({
       tentativiSessione: tentativi,
       msOggiPrima,
@@ -435,7 +446,7 @@
           onesito={esitoConAiuti}
           onavanti={avanti}
         />
-      {:else if passo.esercizio === 'NOM' && risposta}
+      {:else if (passo.esercizio === 'NOM' || passo.esercizio === 'AZI') && risposta}
         <RispostaGiusta
           parola={passo.parola}
           esito={risposta.esito}
@@ -444,9 +455,10 @@
           contesto={impostazioni}
           onavanti={avanti}
         />
-      {:else if passo.esercizio === 'NOM'}
+      {:else if passo.esercizio === 'NOM' || passo.esercizio === 'AZI'}
         <DilloTu
           parola={passo.parola}
+          video={passo.esercizio === 'AZI' ? passo.parola.videoId : undefined}
           modalita={modalitaPasso}
           aiutiAttivi={impostazioni.hintsEnabled}
           suoni={impostazioni.soundsOn}

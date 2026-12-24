@@ -145,6 +145,7 @@ export const testi = {
     senzaAiuti: 'Senza aiuti: {n} giorni su 3',
     /** Solo per gli screen reader: la foto da nominare non deve suggerire la parola. */
     fotoDaNominare: 'Foto da nominare',
+    videoAzione: 'Video dell’azione da nominare',
     foto: 'Foto {n}',
     avanzamento: 'Parola {n} di {totale}',
     ascoltaSillaba: 'Ascolta la sillaba',
@@ -258,6 +259,27 @@ export const testi = {
       mancaFoto: 'Aggiungi una foto.',
       mancaParola: 'Scrivi la parola.',
       mancaTema: 'Scegli un tema.',
+      consiglioVerbo: 'Per un’azione scrivi il verbo all’infinito, per esempio «bere».',
+      video: 'Video dell’azione',
+      videoNota:
+        'Al massimo 8 secondi, senza audio. Riprendi una persona di famiglia mentre fa l’azione.',
+    },
+    video: {
+      registra: 'Registra video',
+      inizia: 'Inizia a registrare',
+      ferma: 'Ferma',
+      annulla: 'Annulla',
+      galleria: 'Video dalla galleria',
+      registraDiNuovo: 'Registra di nuovo',
+      nessuno: 'Nessun video: per questa azione si usa la foto.',
+      secondi: '{secondi} s',
+      inRegistrazione: 'Registrazione in corso',
+      elaborazione: 'Preparo il video…',
+      dimensione: '{mb} MB',
+      anteprima: 'Anteprima del video',
+      fotocameraNegata: 'Non riesco ad aprire la fotocamera. Controlla i permessi del browser.',
+      illeggibile: 'Non riesco a usare questo video. Prova con un altro.',
+      nonSupportato: 'Questo browser non sa registrare video.',
     },
     sequenze: {
       titolo: 'Sequenze',
@@ -326,6 +348,7 @@ export const testi = {
       nomiEsercizi: {
         ASC: 'Ascolta e scegli',
         NOM: 'Dillo tu',
+        AZI: 'Azioni',
         LEG: 'Leggi e abbina',
         SIL: 'Componi',
         SCR: 'Scrivi',

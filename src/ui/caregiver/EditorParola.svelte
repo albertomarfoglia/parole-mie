@@ -24,6 +24,7 @@
   import FotoRitaglio from './foto/FotoRitaglio.svelte';
   import { apriImmagine, esportaRitaglio } from './foto/immagine';
   import RegistraAudio from './RegistraAudio.svelte';
+  import RegistraVideo from './RegistraVideo.svelte';
 
   interface Props {
     id?: string;
@@ -44,6 +45,8 @@
   let foto = $state<{ immagine: ImageBitmap; ritaglio: Ritaglio } | undefined>(undefined);
   let audioParola = $state<Blob | undefined>(undefined);
   let audioSillaba = $state<Blob | undefined>(undefined);
+  let video = $state<Blob | undefined>(undefined);
+  let videoNuovo = false;
   let audioParolaNuovo = false;
   let audioSillabaNuovo = false;
   let errori = $state<string[]>([]);
@@ -72,6 +75,7 @@
       audioSillaba = w.audioFirstSyllableId
         ? (await leggiMedia(db, w.audioFirstSyllableId))?.blob
         : undefined;
+      video = w.videoId ? (await leggiMedia(db, w.videoId))?.blob : undefined;
     })();
   });
 
@@ -109,7 +113,10 @@
     if (errori.length > 0) return;
     salvataggio = true;
     const nuovi: string[] = [];
-    const salvaNuovo = async (kindMedia: 'image' | 'audio', blob: Blob): Promise<string> => {
+    const salvaNuovo = async (
+      kindMedia: 'image' | 'audio' | 'video',
+      blob: Blob,
+    ): Promise<string> => {
       const m = await salvaMedia(db, kindMedia, blob);
       nuovi.push(m.id);
       return m.id;
@@ -126,6 +133,7 @@
         audioSillabaNuovo && audioSillaba
           ? await salvaNuovo('audio', audioSillaba)
           : esistente?.audioFirstSyllableId;
+      const videoId = videoNuovo && video ? await salvaNuovo('video', video) : esistente?.videoId;
       const dati = {
         text: testo.trim(),
         syllables: sillabeManuali ? sillabe : sillaba(testo.trim()),
@@ -135,6 +143,7 @@
         active,
         ...(audioWordId ? { audioWordId } : {}),
         ...(audioFirstSyllableId ? { audioFirstSyllableId } : {}),
+        ...(videoId ? { videoId } : {}),
       };
       if (esistente) await aggiornaParola(db, esistente.id, dati);
       else await aggiungiParola(db, dati);
@@ -241,6 +250,7 @@
           {t.attiva}
         </label>
       </div>
+      {#if kind === 'verb'}<p class="nota consiglio">{t.consiglioVerbo}</p>{/if}
 
       <div>
         <span class="etichetta">{t.sillabe} <span class="nota">{t.sillabeNota}</span></span>
@@ -255,6 +265,19 @@
           />
         {/if}
       </div>
+
+      {#if kind === 'verb'}
+        <div class="audio">
+          <span class="etichetta">{t.video} <span class="nota">{t.videoNota}</span></span>
+          <RegistraVideo
+            {video}
+            oncambia={(v) => {
+              video = v;
+              videoNuovo = true;
+            }}
+          />
+        </div>
+      {/if}
 
       <div class="audio">
         <span class="etichetta">{t.audio}</span>
@@ -358,6 +381,10 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
+  }
+
+  .consiglio {
+    margin: -8px 0 0;
   }
 
   ul.avviso {
