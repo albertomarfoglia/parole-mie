@@ -102,14 +102,17 @@ test('quarto giorno: sorpresa, figurina e faccine a fine sessione (FB-7, FB-8)',
   // Sessione qualsiasi: si sceglie la prima foto o si dice «Detta!». Tra un tocco e l'altro
   // passano 40 secondi, così la sessione supera il minuto di pratica che manca a oggi.
   const titolo = page.getByRole('heading', { name: 'Che bella sessione!' });
-  for (let i = 0; i < 30 && !(await titolo.isVisible()); i++) {
+  for (let i = 0; i < 40 && !(await titolo.isVisible()); i++) {
     await page.clock.fastForward(40_000);
     const avanti = page.getByRole('button', { name: 'Avanti' });
     const detta = page.getByRole('button', { name: 'Detta!' });
     const foto = page.getByRole('button', { name: 'Foto 1' });
-    if (await avanti.isVisible()) await avanti.click();
-    else if (await detta.isVisible()) await detta.click();
-    else if (await foto.isVisible()) await foto.click();
+    // La schermata può cambiare tra il controllo e il tocco: se il pulsante non c'è più, si
+    // passa al giro dopo invece di aspettarlo.
+    const tocca = (l: typeof avanti) => l.click({ timeout: 3000 }).catch(() => undefined);
+    if (await avanti.isVisible()) await tocca(avanti);
+    else if (await detta.isVisible()) await tocca(detta);
+    else if (await foto.isVisible()) await tocca(foto);
   }
   await expect(titolo).toBeVisible();
 
