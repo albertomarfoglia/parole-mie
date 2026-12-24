@@ -16,13 +16,43 @@ export interface ParolaDemo {
   tema: 0 | 1 | 2 | 3;
   /** Codice OpenMoji: file `immagini/<codice>.svg`. */
   openmoji: string;
+  /** Tipo della parola (`Word.kind`); assente = oggetto. Le persone servono a COG-ASF (I9). */
+  tipo?: 'noun' | 'verb' | 'name';
 }
 
 export const PAROLE_DEMO: readonly ParolaDemo[] = [
-  { chiave: 'nonna', testo: 'nonna', sillabe: ['non', 'na'], tema: 0, openmoji: '1F475' },
-  { chiave: 'nonno', testo: 'nonno', sillabe: ['non', 'no'], tema: 0, openmoji: '1F474' },
-  { chiave: 'mamma', testo: 'mamma', sillabe: ['mam', 'ma'], tema: 0, openmoji: '1F469' },
-  { chiave: 'papa', testo: 'papà', sillabe: ['pa', 'pà'], tema: 0, openmoji: '1F468' },
+  {
+    chiave: 'nonna',
+    testo: 'nonna',
+    sillabe: ['non', 'na'],
+    tema: 0,
+    openmoji: '1F475',
+    tipo: 'name',
+  },
+  {
+    chiave: 'nonno',
+    testo: 'nonno',
+    sillabe: ['non', 'no'],
+    tema: 0,
+    openmoji: '1F474',
+    tipo: 'name',
+  },
+  {
+    chiave: 'mamma',
+    testo: 'mamma',
+    sillabe: ['mam', 'ma'],
+    tema: 0,
+    openmoji: '1F469',
+    tipo: 'name',
+  },
+  {
+    chiave: 'papa',
+    testo: 'papà',
+    sillabe: ['pa', 'pà'],
+    tema: 0,
+    openmoji: '1F468',
+    tipo: 'name',
+  },
   { chiave: 'letto', testo: 'letto', sillabe: ['let', 'to'], tema: 1, openmoji: '1F6CF' },
   { chiave: 'sedia', testo: 'sedia', sillabe: ['se', 'dia'], tema: 1, openmoji: '1FA91' },
   { chiave: 'chiave', testo: 'chiave', sillabe: ['chia', 've'], tema: 1, openmoji: '1F511' },

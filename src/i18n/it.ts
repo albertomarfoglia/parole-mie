@@ -135,6 +135,23 @@ export const testi = {
     /** Solo per gli screen reader (COG-SEQ, COG-ORD). */
     toccate: '{n} foto toccate su {totale}',
     sequenzaInOrdine: 'Sequenza in ordine',
+    /** «Ascolta e fermati» (COG-ASF). */
+    toccaQuando: 'Tocca quando senti',
+    persone: 'Persone',
+    eccola: 'Eccola!',
+    ascoltaBene: 'Ascolta bene',
+    /** Alla fine: i nomi passati senza tocco, mostrati senza giudizio. */
+    cerano: 'C’erano anche',
+    /** Solo per gli screen reader. */
+    paroleAscoltate: 'Parola {n} di {totale}',
+    presi: '{n} presi',
+    /** «Era questa?» (COG-NBK). */
+    eraQuesta: 'Era questa?',
+    eraDueFa: 'Era questa, due foto fa?',
+    guardaBene: 'Guarda bene',
+    uguale: 'Uguale',
+    diversa: 'Diversa',
+    fotoAttuale: 'Foto da confrontare',
     passoDi: 'Passo {n} di {totale}',
     /** Schermata breve e silenziosa prima della prima parola, senza numeri né conto alla rovescia. */
     iniziamo: 'Iniziamo!',
@@ -387,6 +404,8 @@ export const testi = {
         SCR: 'Scrivi',
         'COG-SEQ': 'Ricorda la sequenza',
         'COG-ORD': 'Metti in ordine',
+        'COG-ASF': 'Ascolta e fermati',
+        'COG-NBK': 'Era questa?',
       },
       cognitivi: 'Esercizi cognitivi',
       cogApprovati: 'Il logopedista o il neuropsicologo ha dato il suo parere favorevole',

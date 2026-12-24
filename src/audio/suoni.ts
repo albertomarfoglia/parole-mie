@@ -39,3 +39,39 @@ export function suonoFesta(): void {
   if (!c) return;
   [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => nota(c, f, i * 0.11, 0.5));
 }
+
+/** Volume del rumore di fondo: appena udibile, sotto la voce. */
+export const VOLUME_RUMORE = 0.035;
+
+/**
+ * Rumore di fondo leggero per il livello 3 di «Ascolta e fermati» (COG-ASF, decisione I5):
+ * rumore «marrone», più cupo e meno fastidioso del bianco, con entrata e uscita dolci.
+ * Restituisce la funzione che lo spegne.
+ */
+export function avviaRumore(): () => void {
+  const c = ctx();
+  if (!c) return () => {};
+  const secondi = 2;
+  const buffer = c.createBuffer(1, c.sampleRate * secondi, c.sampleRate);
+  const dati = buffer.getChannelData(0);
+  let ultimo = 0;
+  for (let i = 0; i < dati.length; i++) {
+    ultimo = (ultimo + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+    dati[i] = ultimo * 3.5;
+  }
+  const sorgente = c.createBufferSource();
+  sorgente.buffer = buffer;
+  sorgente.loop = true;
+  const volume = c.createGain();
+  volume.gain.setValueAtTime(0, c.currentTime);
+  volume.gain.linearRampToValueAtTime(VOLUME_RUMORE, c.currentTime + 1);
+  sorgente.connect(volume).connect(c.destination);
+  sorgente.start();
+  return () => {
+    const t = c.currentTime;
+    volume.gain.cancelScheduledValues(t);
+    volume.gain.setValueAtTime(volume.gain.value, t);
+    volume.gain.linearRampToValueAtTime(0, t + 0.5);
+    sorgente.stop(t + 0.6);
+  };
+}

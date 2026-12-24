@@ -57,6 +57,7 @@
     Sequence,
     Settings,
     Surprise,
+    Theme,
     Word,
     WordProgress,
   } from '../../domain/types';
@@ -66,6 +67,8 @@
   import Scrivi from '../../exercises/scr/Scrivi.svelte';
   import Componi from '../../exercises/sil/Componi.svelte';
   import ChiFaCosa from '../../exercises/fra/ChiFaCosa.svelte';
+  import AscoltaFermati from '../../exercises/cog/AscoltaFermati.svelte';
+  import EraQuesta from '../../exercises/cog/EraQuesta.svelte';
   import MettiInOrdine from '../../exercises/cog/MettiInOrdine.svelte';
   import RicordaSequenza from '../../exercises/cog/RicordaSequenza.svelte';
   import { testi } from '../../i18n/it';
@@ -95,6 +98,8 @@
     'SIL',
     'COG-SEQ',
     'COG-ORD',
+    'COG-ASF',
+    'COG-NBK',
   ]);
   const conSchermata = (p: PassoSessione<Word>): boolean => CON_SCHERMATA.has(p.esercizio);
   /**
@@ -123,6 +128,7 @@
   let frasi = $state.raw(new Map<string, Sentence>());
   /** Parole della sessione: le alternative di «Chi fa cosa» vengono da qui. */
   let paroleSessione = $state.raw<Word[]>([]);
+  let temi = $state.raw<Theme[]>([]);
   let sessionId: string | undefined;
   let tentativi: Attempt[] = [];
   const conquiste: string[] = [];
@@ -178,6 +184,7 @@
     sequenze = new Map((await db.sequences.toArray()).map((q) => [q.id, q]));
     frasi = new Map((await db.sentences.toArray()).map((f) => [f.id, f]));
     paroleSessione = parole;
+    temi = await db.themes.toArray();
 
     dati = {
       parole,
@@ -437,6 +444,24 @@
         <RicordaSequenza
           foto={passo.foto}
           livello={livelli['COG-SEQ'] ?? 1}
+          contesto={impostazioni}
+          onesito={esitoConAiuti}
+          onavanti={avanti}
+        />
+      {:else if passo.esercizio === 'COG-ASF'}
+        <AscoltaFermati
+          parole={paroleSessione}
+          {temi}
+          livello={livelli['COG-ASF'] ?? 1}
+          contesto={impostazioni}
+          {inPausa}
+          onesito={esitoConAiuti}
+          onavanti={avanti}
+        />
+      {:else if passo.esercizio === 'COG-NBK'}
+        <EraQuesta
+          foto={passo.foto}
+          livello={livelli['COG-NBK'] ?? 1}
           contesto={impostazioni}
           onesito={esitoConAiuti}
           onavanti={avanti}

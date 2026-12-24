@@ -140,7 +140,7 @@ export async function caricaParoleDemo(
           imageId: `${id}-immagine`,
           audioWordId: `${id}-parola`,
           audioFirstSyllableId: `${id}-sillaba`,
-          kind: 'noun',
+          kind: p.tipo ?? 'noun',
           active: true,
           // Un millisecondo l'una dall'altra: negli elenchi restano nell'ordine del pacchetto.
           createdAt: now + i,

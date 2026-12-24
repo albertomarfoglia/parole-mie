@@ -38,7 +38,12 @@
     'SCR',
     'SIL',
   ] as const satisfies readonly ExerciseCode[];
-  const COGNITIVI = ['COG-SEQ', 'COG-ORD'] as const satisfies readonly ExerciseCode[];
+  const COGNITIVI = [
+    'COG-SEQ',
+    'COG-ORD',
+    'COG-ASF',
+    'COG-NBK',
+  ] as const satisfies readonly ExerciseCode[];
   const MASSIMO_COMPLIMENTI = 10;
   /** Giorni dell'andamento dell'umore mostrati al caregiver (FB-8). */
   const GIORNI_ANDAMENTO = 7;

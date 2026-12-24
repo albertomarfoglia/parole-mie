@@ -73,6 +73,8 @@ describe('parole di prova', () => {
     ]);
     const nonna = await db.words.get(idParolaDemo('nonna'));
     expect(temi.find((t) => t.id === nonna?.themeId)?.name).toBe('Famiglia');
+    // Le persone di famiglia sono di tipo «Persona», per «Ascolta e fermati» (I9).
+    expect(nonna?.kind).toBe('name');
   });
 
   it('togliendole restano le parole vere, con i loro media e tentativi', async () => {

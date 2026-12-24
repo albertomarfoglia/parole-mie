@@ -1,7 +1,8 @@
 /**
- * Esercizi cognitivi nel riscaldamento (M2.4, COG-SEQ, COG-ORD, COG-5, decisione H9): si
- * attivano solo dopo il parere del professionista e arrivano a giorni alterni. La data del
- * browser è fissata su un giorno con «Ricorda la sequenza» e su uno con «Metti in ordine».
+ * Esercizi cognitivi nel riscaldamento (M2.4, M3.4, COG-SEQ, COG-ORD, COG-ASF, COG-NBK, COG-5,
+ * decisioni H9, I5, I6, I7): si attivano solo dopo il parere del professionista e arrivano a
+ * giorni alterni. La data del browser è fissata su un giorno cognitivo; con un solo esercizio
+ * attivo tocca a lui, con «Ricorda la sequenza» e «Metti in ordine» si alternano.
  */
 import { expect, test, type Page } from '@playwright/test';
 import { controllaBersagli, controllaNessunRosso, primoAccesso } from './supporto';
@@ -27,7 +28,14 @@ function eserciziSalvati(page: Page): Promise<string[]> {
   );
 }
 
-async function preparaCognitivi(page: Page, giorno: string): Promise<void> {
+async function preparaCognitivi(
+  page: Page,
+  giorno: string,
+  esercizi: readonly [nome: string, codice: string][] = [
+    ['Ricorda la sequenza', 'COG-SEQ'],
+    ['Metti in ordine', 'COG-ORD'],
+  ],
+): Promise<void> {
   await page.clock.setFixedTime(new Date(`${giorno}T10:00:00`));
   await primoAccesso(page);
   await page.getByRole('button', { name: 'Carica parole di prova' }).click();
@@ -39,11 +47,11 @@ async function preparaCognitivi(page: Page, giorno: string): Promise<void> {
   // Senza il parere del professionista gli esercizi cognitivi non si vedono (COG-5).
   await expect(page.getByRole('checkbox', { name: 'Ricorda la sequenza' })).toHaveCount(0);
   await page.getByRole('checkbox', { name: /parere favorevole/ }).check();
-  await page.getByRole('checkbox', { name: 'Ricorda la sequenza' }).check();
-  await page.getByRole('checkbox', { name: 'Metti in ordine' }).check();
+  for (const [nome] of esercizi) await page.getByRole('checkbox', { name: nome }).check();
   // I salvataggi vanno in fila: si aspetta che anche l'ultimo sia nella base dati.
-  await expect.poll(() => eserciziSalvati(page)).toContain('COG-ORD');
-  expect(await eserciziSalvati(page)).toContain('COG-SEQ');
+  const ultimo = esercizi.at(-1)?.[1] ?? '';
+  await expect.poll(() => eserciziSalvati(page)).toContain(ultimo);
+  for (const [, codice] of esercizi) expect(await eserciziSalvati(page)).toContain(codice);
   await page.goto('./#/');
   await page.getByRole('button', { name: 'Allenati' }).click();
 }
@@ -91,6 +99,56 @@ test('Metti in ordine: il primo passo è già al suo posto (COG-ORD)', async ({ 
     }
     await expect(ordine).toHaveAttribute('data-fase', 'fine');
     await expect(page.locator('.casella.messa')).toHaveCount(4);
+    await page.getByRole('button', { name: 'Avanti' }).click();
+  }
+  await expect(page.getByRole('button', { name: 'Detta!' })).toBeVisible();
+});
+
+test('Ascolta e fermati: parte quando vuole lei, nessuna penalità (COG-ASF)', async ({ page }) => {
+  await preparaCognitivi(page, '2026-12-25', [['Ascolta e fermati', 'COG-ASF']]);
+  const ascolta = page.getByTestId('ascolta-fermati');
+  await expect(ascolta).toHaveAttribute('data-fase', 'pronti');
+  // La regola mostra le persone di famiglia del pacchetto di prova.
+  await expect(page.getByText('mamma', { exact: true })).toBeVisible();
+  await controllaBersagli(page, 'Ascolta e fermati');
+  await controllaNessunRosso(page, 'Ascolta e fermati');
+  await page.getByRole('button', { name: 'Ascolta', exact: true }).click();
+  await expect(ascolta).toHaveAttribute('data-fase', 'ascolto');
+  await controllaBersagli(page, 'Ascolta e fermati in ascolto');
+  // Un tocco a caso non fa niente; la serie finisce da sola dopo 10 parole.
+  await page.getByRole('button', { name: 'Eccola!' }).click();
+  await expect(ascolta).toHaveAttribute('data-fase', 'fine', { timeout: 40_000 });
+  await expect(page.getByText(/errore|sbagli/i)).toHaveCount(0);
+  await controllaNessunRosso(page, 'Ascolta e fermati alla fine');
+  await page.getByRole('button', { name: 'Avanti' }).click();
+  // La serie dopo aspetta di nuovo che sia lei a partire.
+  await expect(ascolta).toHaveAttribute('data-fase', 'pronti');
+});
+
+test('Era questa?: al suo ritmo, senza errori (COG-NBK)', async ({ page }) => {
+  await preparaCognitivi(page, '2026-12-25', [['Era questa?', 'COG-NBK']]);
+  const era = page.getByTestId('era-questa');
+  const quadro = page.locator('.foto[data-foto]');
+  for (let giro = 0; giro < 3; giro++) {
+    await expect(era).toHaveAttribute('data-fase', 'guarda');
+    let precedente = await quadro.getAttribute('data-foto');
+    if (giro === 0) {
+      await controllaBersagli(page, 'Era questa? da guardare');
+      await controllaNessunRosso(page, 'Era questa?');
+    }
+    await page.getByRole('button', { name: 'Avanti' }).click();
+    await expect(era).toHaveAttribute('data-fase', 'domanda');
+    for (let i = 0; i < 12 && (await era.getAttribute('data-fase')) === 'domanda'; i++) {
+      await expect(quadro).not.toHaveAttribute('data-foto', '');
+      const attuale = await quadro.getAttribute('data-foto');
+      if (giro === 0 && i === 0) await controllaBersagli(page, 'Era questa?');
+      await page
+        .getByRole('button', { name: attuale === precedente ? 'Uguale' : 'Diversa' })
+        .click();
+      precedente = attuale;
+      await page.waitForTimeout(350);
+    }
+    await expect(era).toHaveAttribute('data-fase', 'fine');
     await page.getByRole('button', { name: 'Avanti' }).click();
   }
   await expect(page.getByRole('button', { name: 'Detta!' })).toBeVisible();
