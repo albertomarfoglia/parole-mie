@@ -3,7 +3,8 @@
  * Il routing a hash funziona su GitHub Pages e offline senza configurazioni del server.
  */
 
-export type Scheda = 'parole' | 'temi' | 'sequenze' | 'report' | 'impostazioni' | 'backup';
+export type Scheda =
+  'parole' | 'temi' | 'frasi' | 'sequenze' | 'report' | 'impostazioni' | 'backup';
 
 export type Percorso =
   | { nome: 'home' }
@@ -16,11 +17,14 @@ export type Percorso =
   | { nome: 'nuova-parola' }
   | { nome: 'modifica-parola'; id: string }
   | { nome: 'nuova-sequenza' }
-  | { nome: 'modifica-sequenza'; id: string };
+  | { nome: 'modifica-sequenza'; id: string }
+  | { nome: 'nuova-frase' }
+  | { nome: 'modifica-frase'; id: string };
 
 const SCHEDE: readonly Scheda[] = [
   'parole',
   'temi',
+  'frasi',
   'sequenze',
   'report',
   'impostazioni',
@@ -40,6 +44,8 @@ export function leggiPercorso(hash: string): Percorso {
   if (scheda === 'parole' && terzo) return { nome: 'modifica-parola', id: terzo };
   if (scheda === 'sequenze' && terzo === 'nuova') return { nome: 'nuova-sequenza' };
   if (scheda === 'sequenze' && terzo) return { nome: 'modifica-sequenza', id: terzo };
+  if (scheda === 'frasi' && terzo === 'nuova') return { nome: 'nuova-frase' };
+  if (scheda === 'frasi' && terzo) return { nome: 'modifica-frase', id: terzo };
   return { nome: 'caregiver', scheda: SCHEDE.find((s) => s === scheda) ?? 'parole' };
 }
 
@@ -65,6 +71,10 @@ export function hashDi(p: Percorso): string {
       return '#/caregiver/sequenze/nuova';
     case 'modifica-sequenza':
       return `#/caregiver/sequenze/${encodeURIComponent(p.id)}`;
+    case 'nuova-frase':
+      return '#/caregiver/frasi/nuova';
+    case 'modifica-frase':
+      return `#/caregiver/frasi/${encodeURIComponent(p.id)}`;
   }
 }
 

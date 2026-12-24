@@ -101,6 +101,10 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
   - Schermata «Azioni» per la paziente: il video muto parte da solo e si vede due volte, poi resta fermo con «Rivedi»; aiuti, «Detta!» e «Ancora» sono quelli di «Dillo tu», con la risposta giusta dopo ogni tentativo (EX-AZI, FB-1, decisione I2).
   - «Azioni» si attiva nelle Impostazioni; nella sessione i verbi con il video la fanno al posto di «Dillo tu» e contano allo stesso modo (§7.2, decisione I7).
   - Test end-to-end con un video di prova originale in `tests/fixtures/`.
+- **M3.3 · Chi fa cosa**
+  - Scheda «Frasi» nell'area caregiver: elenco con le foto di chi, azione e cosa; editor con le tre scelte tra le parole (persone, azioni, oggetti), il testo coniugato e la voce che legge la frase intera. Un avviso dice se mancano le persone o gli oggetti alternativi che servono all'esercizio (EX-FRA, CARE-8, decisioni I1, I3).
+  - Schermata «Chi fa cosa»: al centro l'azione con il suo nome, che si sente all'inizio; la paziente sceglie chi e cosa tra 2 o 3 foto. Una foto sbagliata non viene accettata e quella giusta si illumina in arancio, contando come aiuto. Poi la frase si vede e si sente, con «Detta!» e «Ancora»; dopo «Ancora» si risente (EX-FRA, FB-1, decisione I3).
+  - Sessione: nel secondo canale, dopo le parole con «Ancora», vengono prima i verbi che hanno una frase, così «Chi fa cosa» non resta escluso quando i verbi sono in fondo al nucleo (decisione I7).
 
 ### Modificato
 - SPEC A11Y-4: contrasto ≥ 4,5:1 per il testo grande e ≥ 3:1 per le icone, con le tonalità derivate del tema (decisione D1).

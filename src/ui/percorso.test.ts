@@ -20,6 +20,9 @@ describe('percorsi', () => {
     ['#/caregiver/sequenze', { nome: 'caregiver', scheda: 'sequenze' }],
     ['#/caregiver/sequenze/nuova', { nome: 'nuova-sequenza' }],
     ['#/caregiver/sequenze/xyz', { nome: 'modifica-sequenza', id: 'xyz' }],
+    ['#/caregiver/frasi', { nome: 'caregiver', scheda: 'frasi' }],
+    ['#/caregiver/frasi/nuova', { nome: 'nuova-frase' }],
+    ['#/caregiver/frasi/xyz', { nome: 'modifica-frase', id: 'xyz' }],
   ] as [string, Percorso][])('%s', (hash, atteso) => {
     expect(leggiPercorso(hash)).toEqual(atteso);
   });

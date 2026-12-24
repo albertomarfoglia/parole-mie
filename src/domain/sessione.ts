@@ -365,16 +365,20 @@ export function risolviSecondoCanale<T extends ParolaSessione>(
       .filter((t) => eDenominazione(t.exercise) && t.result === 'again')
       .flatMap((t) => (t.wordId ? [t.wordId] : [])),
   );
-  const nucleo = paroleDelNucleo(piano);
-  const prima = [
-    ...nucleo.filter((p) => conAncora.has(p.id)),
-    ...nucleo.filter((p) => !conAncora.has(p.id)),
-  ].slice(0, piano.secondoCanale);
-
   const parolePerFrase = d.parole.map((p) => ({ ...p, kind: p.kind ?? 'noun' }));
   const frasiPossibili = attivi.has('FRA')
     ? (d.frasi ?? []).filter((f) => puoiFareFrase(f, parolePerFrase))
     : [];
+  const conFrase = new Set(frasiPossibili.map((f) => f.verbId));
+
+  // Prima le parole con «Ancora» (H4), poi i verbi con una frase (I7), poi le altre.
+  const nucleo = paroleDelNucleo(piano);
+  const gruppo = (p: T): number => (conAncora.has(p.id) ? 0 : conFrase.has(p.id) ? 1 : 2);
+  const prima = nucleo
+    .map((p, i) => ({ p, i }))
+    .sort((a, b) => gruppo(a.p) - gruppo(b.p) || a.i - b.i)
+    .map(({ p }) => p)
+    .slice(0, piano.secondoCanale);
   const passi: PassoSessione<T>[] = [];
   let scrivi = 0;
   let frasi = 0;

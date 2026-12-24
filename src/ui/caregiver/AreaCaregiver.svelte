@@ -7,7 +7,9 @@
   import { accesso, blocca } from './accesso.svelte';
   import Accesso from './Accesso.svelte';
   import EditorParola from './EditorParola.svelte';
+  import EditorFrase from './EditorFrase.svelte';
   import EditorSequenza from './EditorSequenza.svelte';
+  import TabFrasi from './TabFrasi.svelte';
   import TabSequenze from './TabSequenze.svelte';
   import { sorvegliaInattivita } from './inattivita';
   import TabBackup from './TabBackup.svelte';
@@ -26,6 +28,7 @@
   const SCHEDE: readonly Scheda[] = [
     'parole',
     'temi',
+    'frasi',
     'sequenze',
     'report',
     'impostazioni',
@@ -36,7 +39,9 @@
       ? percorso.scheda
       : percorso.nome === 'nuova-sequenza' || percorso.nome === 'modifica-sequenza'
         ? 'sequenze'
-        : 'parole',
+        : percorso.nome === 'nuova-frase' || percorso.nome === 'modifica-frase'
+          ? 'frasi'
+          : 'parole',
   );
 
   let segnala: () => void = () => {};
@@ -93,6 +98,12 @@
         <EditorSequenza />
       {:else if percorso.nome === 'modifica-sequenza'}
         {#key percorso.id}<EditorSequenza id={percorso.id} />{/key}
+      {:else if percorso.nome === 'nuova-frase'}
+        <EditorFrase />
+      {:else if percorso.nome === 'modifica-frase'}
+        {#key percorso.id}<EditorFrase id={percorso.id} />{/key}
+      {:else if schedaAttiva === 'frasi'}
+        <TabFrasi />
       {:else if schedaAttiva === 'sequenze'}
         <TabSequenze />
       {:else if schedaAttiva === 'temi'}

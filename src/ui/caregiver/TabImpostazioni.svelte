@@ -28,11 +28,12 @@
   const db = getDb();
   /** Ultima fase con le schermate pronte: le fasi 3 e 4 arrivano con M3 e M4. */
   const FASE_MASSIMA = 2;
-  /** Esercizi di linguaggio con la schermata pronta (fasi 1 e 2, e «Azioni» di M3). */
+  /** Esercizi di linguaggio con la schermata pronta (fasi 1 e 2, e quelli già pronti di M3). */
   const ESERCIZI = [
     'ASC',
     'NOM',
     'AZI',
+    'FRA',
     'LEG',
     'SCR',
     'SIL',

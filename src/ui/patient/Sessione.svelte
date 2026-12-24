@@ -53,6 +53,7 @@
     Attempt,
     ExerciseCode,
     HintMode,
+    Sentence,
     Sequence,
     Settings,
     Surprise,
@@ -64,6 +65,7 @@
   import RispostaGiusta from '../../exercises/nom/RispostaGiusta.svelte';
   import Scrivi from '../../exercises/scr/Scrivi.svelte';
   import Componi from '../../exercises/sil/Componi.svelte';
+  import ChiFaCosa from '../../exercises/fra/ChiFaCosa.svelte';
   import MettiInOrdine from '../../exercises/cog/MettiInOrdine.svelte';
   import RicordaSequenza from '../../exercises/cog/RicordaSequenza.svelte';
   import { testi } from '../../i18n/it';
@@ -87,6 +89,7 @@
     'ASC',
     'NOM',
     'AZI',
+    'FRA',
     'LEG',
     'SCR',
     'SIL',
@@ -117,6 +120,9 @@
   let progressi = new Map<string, WordProgress>();
   // Si legge una volta all'inizio e non cambia: niente SvelteMap.
   let sequenze = $state.raw(new Map<string, Sequence>());
+  let frasi = $state.raw(new Map<string, Sentence>());
+  /** Parole della sessione: le alternative di «Chi fa cosa» vengono da qui. */
+  let paroleSessione = $state.raw<Word[]>([]);
   let sessionId: string | undefined;
   let tentativi: Attempt[] = [];
   const conquiste: string[] = [];
@@ -134,6 +140,7 @@
   let pronta = $state(false);
   let attesaInizio: ReturnType<typeof setTimeout> | undefined;
   const passo = $derived(passi[indice]);
+  const fraseAttuale = $derived(passo?.esercizio === 'FRA' ? frasi.get(passo.frase) : undefined);
   const sequenzaAttuale = $derived(
     passo?.esercizio === 'COG-ORD' ? sequenze.get(passo.sequenza) : undefined,
   );
@@ -169,6 +176,8 @@
     );
     msOggiPrima = msOggi(await tutteLeSessioni(db), now);
     sequenze = new Map((await db.sequences.toArray()).map((q) => [q.id, q]));
+    frasi = new Map((await db.sentences.toArray()).map((f) => [f.id, f]));
+    paroleSessione = parole;
 
     dati = {
       parole,
@@ -180,6 +189,7 @@
       now,
       fotoCognitive: parole.map((w) => w.imageId),
       sequenze: [...sequenze.values()].map((q) => ({ id: q.id, passi: q.steps.length })),
+      frasi: [...frasi.values()],
       ...(tema === undefined ? {} : { tema }),
     };
     piano = generaSessione(dati);
@@ -435,6 +445,15 @@
         <MettiInOrdine
           sequenza={sequenzaAttuale}
           livello={livelli['COG-ORD'] ?? 1}
+          contesto={impostazioni}
+          onesito={esitoConAiuti}
+          onavanti={avanti}
+        />
+      {:else if passo.esercizio === 'FRA' && fraseAttuale}
+        <ChiFaCosa
+          frase={fraseAttuale}
+          parole={paroleSessione}
+          livello={livelli.FRA ?? 1}
           contesto={impostazioni}
           onesito={esitoConAiuti}
           onavanti={avanti}

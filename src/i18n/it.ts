@@ -146,6 +146,9 @@ export const testi = {
     /** Solo per gli screen reader: la foto da nominare non deve suggerire la parola. */
     fotoDaNominare: 'Foto da nominare',
     videoAzione: 'Video dell’azione da nominare',
+    /** «Chi fa cosa» (EX-FRA): solo per gli screen reader. */
+    fraseDaComporre: 'Frase da comporre',
+    ascoltaFrase: 'Ascolta la frase',
     foto: 'Foto {n}',
     avanzamento: 'Parola {n} di {totale}',
     ascoltaSillaba: 'Ascolta la sillaba',
@@ -159,6 +162,7 @@ export const testi = {
     schede: {
       parole: 'Parole',
       temi: 'Temi',
+      frasi: 'Frasi',
       sequenze: 'Sequenze',
       report: 'Report',
       impostazioni: 'Impostazioni',
@@ -281,6 +285,34 @@ export const testi = {
       illeggibile: 'Non riesco a usare questo video. Prova con un altro.',
       nonSupportato: 'Questo browser non sa registrare video.',
     },
+    frasi: {
+      titolo: 'Frasi',
+      spiega:
+        'Frasi per l’esercizio «Chi fa cosa»: un’azione, chi la fa e su che cosa, con la tua voce che legge la frase intera.',
+      nuova: 'Nuova frase',
+      nessuna: 'Nessuna frase. Crea la prima, o carica le parole di prova.',
+      servono:
+        'Per creare una frase servono almeno un’azione, una persona e un oggetto tra le parole. Per l’esercizio servono anche un’altra persona e un altro oggetto da proporre come alternative.',
+      nuovaTitolo: 'Nuova frase',
+      modificaTitolo: 'Modifica frase',
+      azione: 'Azione',
+      chi: 'Chi la fa',
+      cosa: 'Su che cosa',
+      scegli: 'Scegli…',
+      testo: 'La frase',
+      testoNota: 'Scrivila come la diresti, per esempio «La mamma cucina la pasta».',
+      voce: 'Frase intera',
+      salva: 'Salva frase',
+      annulla: 'Annulla',
+      elimina: 'Elimina frase',
+      confermaElimina: 'Eliminare «{frase}»? L’audio verrà cancellato.',
+      mancaAzione: 'Scegli l’azione.',
+      mancaChi: 'Scegli chi fa l’azione.',
+      mancaCosa: 'Scegli su che cosa.',
+      mancaTesto: 'Scrivi la frase.',
+      senzaAlternative:
+        'Questa frase non comparirà ancora negli esercizi: servono almeno un’altra persona e un altro oggetto tra le parole attive.',
+    },
     sequenze: {
       titolo: 'Sequenze',
       spiega:
@@ -349,6 +381,7 @@ export const testi = {
         ASC: 'Ascolta e scegli',
         NOM: 'Dillo tu',
         AZI: 'Azioni',
+        FRA: 'Chi fa cosa',
         LEG: 'Leggi e abbina',
         SIL: 'Componi',
         SCR: 'Scrivi',

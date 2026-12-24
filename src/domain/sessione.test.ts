@@ -402,6 +402,18 @@ describe('fasi 3 e 4: Azioni, Chi fa cosa, dialoghi, nuovi cognitivi (decisione 
     expect(fra.map(idDi).sort()).toEqual(['bere', 'mangiare']);
   });
 
+  it('i verbi con una frase entrano nel secondo canale anche se sono in fondo al nucleo', () => {
+    const lungo = { ...verbo('mangiare'), syllables: ['man', 'gia', 're'] };
+    const parole = [lungo, ...persone, ...cose];
+    const frasi = [{ id: 'f1', verbId: 'mangiare', agentId: 'mamma', objectId: 'pane' }];
+    const d = dati(parole, { eserciziAttivi: [...fase3, 'LEG'], frasi, parolePerSessione: 13 });
+    const piano = generaSessione(d);
+    const nucleo = piano.passi.filter((p) => p.fase === 'nucleo').map(idDi);
+    expect(nucleo.indexOf('mangiare')).toBeGreaterThanOrEqual(piano.secondoCanale);
+    const secondo = risolviSecondoCanale(piano, d, []);
+    expect(secondo).toContainEqual(expect.objectContaining({ esercizio: 'FRA', frase: 'f1' }));
+  });
+
   it('«Ancora» in «Azioni» porta a «Componi» come in «Dillo tu»', () => {
     const d = dati(verbi, { eserciziAttivi: [...fase3, 'SIL'] });
     const piano = generaSessione(d);
