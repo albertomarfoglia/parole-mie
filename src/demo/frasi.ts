@@ -14,6 +14,10 @@ export interface FraseDemo {
   azione: string;
   cosa: string;
   testo: string;
+  /** Foto sbagliate per il «chi»: chi o che cosa non può fare l'azione (decisione I3). */
+  nonLoFa: string[];
+  /** Foto sbagliate per il «cosa»: su cui l'azione non ha senso. */
+  nonCentra: string[];
 }
 
 export const FRASI_DEMO: readonly FraseDemo[] = [
@@ -23,6 +27,8 @@ export const FRASI_DEMO: readonly FraseDemo[] = [
     azione: 'bere',
     cosa: 'acqua',
     testo: 'La nonna beve l’acqua',
+    nonLoFa: ['sedia', 'sole'],
+    nonCentra: ['scarpa', 'forbici'],
   },
   {
     chiave: 'mamma-pane',
@@ -30,6 +36,8 @@ export const FRASI_DEMO: readonly FraseDemo[] = [
     azione: 'mangiare',
     cosa: 'pane',
     testo: 'La mamma mangia il pane',
+    nonLoFa: ['albero', 'lampadina'],
+    nonCentra: ['sapone', 'calzini'],
   },
   {
     chiave: 'papa-pasta',
@@ -37,6 +45,8 @@ export const FRASI_DEMO: readonly FraseDemo[] = [
     azione: 'cucinare',
     cosa: 'pasta',
     testo: 'Il papà cucina la pasta',
+    nonLoFa: ['gatto', 'ombrello'],
+    nonCentra: ['specchio', 'bicicletta'],
   },
   {
     chiave: 'nonno-giornale',
@@ -44,6 +54,8 @@ export const FRASI_DEMO: readonly FraseDemo[] = [
     azione: 'leggere',
     cosa: 'giornale',
     testo: 'Il nonno legge il giornale',
+    nonLoFa: ['cane', 'pesce'],
+    nonCentra: ['pane', 'banana'],
   },
   {
     chiave: 'mamma-maglietta',
@@ -51,6 +63,8 @@ export const FRASI_DEMO: readonly FraseDemo[] = [
     azione: 'lavare',
     cosa: 'maglietta',
     testo: 'La mamma lava la maglietta',
+    nonLoFa: ['luna', 'radio'],
+    nonCentra: ['sole', 'pizza'],
   },
   {
     chiave: 'nonna-lettera',
@@ -58,6 +72,8 @@ export const FRASI_DEMO: readonly FraseDemo[] = [
     azione: 'scrivere',
     cosa: 'lettera',
     testo: 'La nonna scrive la lettera',
+    nonLoFa: ['uccello', 'sedia'],
+    nonCentra: ['mare', 'gelato'],
   },
 ];
 

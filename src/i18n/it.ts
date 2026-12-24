@@ -316,11 +316,11 @@ export const testi = {
     frasi: {
       titolo: 'Frasi',
       spiega:
-        'Frasi per l’esercizio «Chi fa cosa»: un’azione, chi la fa e su che cosa, con la tua voce che legge la frase intera.',
+        'Frasi per l’esercizio «Chi fa cosa»: un’azione, chi la fa e su che cosa, con la tua voce che legge la frase intera. Per ogni frase scegli anche le foto sbagliate, che con l’azione non c’entrano: così la scelta non ha dubbi.',
       nuova: 'Nuova frase',
       nessuna: 'Nessuna frase. Crea la prima, o carica le parole di prova.',
       servono:
-        'Per creare una frase servono almeno un’azione, una persona e un oggetto tra le parole. Per l’esercizio servono anche un’altra persona e un altro oggetto da proporre come alternative.',
+        'Per creare una frase servono almeno un’azione, una persona e un oggetto tra le parole, e altre parole con la foto da usare come foto sbagliate.',
       nuovaTitolo: 'Nuova frase',
       modificaTitolo: 'Modifica frase',
       azione: 'Azione',
@@ -338,8 +338,18 @@ export const testi = {
       mancaChi: 'Scegli chi fa l’azione.',
       mancaCosa: 'Scegli su che cosa.',
       mancaTesto: 'Scrivi la frase.',
+      nonLoFa: 'Non lo fa',
+      nonLoFaNota:
+        'Foto sbagliate per «Chi la fa»: qualcuno o qualcosa che non può fare questa azione (per «lavare la maglietta»: il cane, la sedia). Non un’altra persona di famiglia: potrebbe farla anche lei.',
+      nonCentra: 'Non c’entra',
+      nonCentraNota:
+        'Foto sbagliate per «Su che cosa»: qualcosa su cui l’azione non ha senso (per «lavare»: il sole, la radio).',
+      nessuna2: 'Nessuna',
+      mancaNonLoFa: 'Scegli almeno una foto sbagliata in «Non lo fa».',
+      mancaNonCentra: 'Scegli almeno una foto sbagliata in «Non c’entra».',
+      senzaSbagliate: 'Scegli le foto sbagliate',
       senzaAlternative:
-        'Questa frase non comparirà ancora negli esercizi: servono almeno un’altra persona e un altro oggetto tra le parole attive.',
+        'Questa frase non comparirà ancora negli esercizi: una delle sue parole o tutte le foto sbagliate di una parte sono spente.',
     },
     dialoghi: {
       titolo: 'Dialoghi',

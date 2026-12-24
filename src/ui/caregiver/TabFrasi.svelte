@@ -51,6 +51,9 @@
               {/each}
             </span>
             <strong class="testo">{f.text}</strong>
+            {#if !f.agentFoilIds?.length || !f.objectFoilIds?.length}
+              <span class="avviso-breve" data-testid="senza-sbagliate">{t.senzaSbagliate}</span>
+            {/if}
           </button>
         </li>
       {/each}
@@ -67,6 +70,12 @@
 
   .intestazione h1 {
     flex: 1;
+  }
+
+  .avviso-breve {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--colore-aiuto-inchiostro);
   }
 
   .griglia {

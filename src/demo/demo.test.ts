@@ -23,6 +23,16 @@ describe('pacchetto dimostrativo', () => {
     'frase «%s»: persona, azione e oggetto del pacchetto, con audio (EX-FRA)',
     async (_, f) => {
       expect([tipoDi(f.chi), tipoDi(f.azione), tipoDi(f.cosa)]).toEqual(['name', 'verb', 'noun']);
+      // Foto sbagliate senza dubbi (I3): 1–2 per parte, parole del pacchetto, mai persone.
+      for (const sbagliate of [f.nonLoFa, f.nonCentra]) {
+        expect(sbagliate.length).toBeGreaterThanOrEqual(1);
+        expect(sbagliate.length).toBeLessThanOrEqual(2);
+        for (const c of sbagliate) {
+          expect(PAROLE_DEMO.some((p) => p.chiave === c)).toBe(true);
+          expect(tipoDi(c)).toBe('noun');
+          expect([f.chi, f.azione, f.cosa]).not.toContain(c);
+        }
+      }
       expect((await audioDiPasso(chiaveAudioFrase(f.chiave))).size).toBeGreaterThan(1000);
     },
   );

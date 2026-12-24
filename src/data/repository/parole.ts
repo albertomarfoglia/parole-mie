@@ -1,6 +1,6 @@
 import { progressoIniziale } from '../../domain/progresso';
 import { sillaba, sillabeCoerenti } from '../../domain/sillabe';
-import type { Word } from '../../domain/types';
+import type { Sentence, Word } from '../../domain/types';
 import { nuovoId, type ParoleMieDB } from '../db';
 import { leggiImpostazioni } from './impostazioni';
 import { eliminaMediaNonUsati, tabelleDeiMedia } from './media';
@@ -76,6 +76,15 @@ export async function impostaAttiva(db: ParoleMieDB, id: string, active: boolean
   await db.words.update(id, { active });
 }
 
+/** La frase senza la parola tra le foto sbagliate (I3). */
+export function senzaAlternativa(f: Sentence, id: string): Sentence {
+  return {
+    ...f,
+    agentFoilIds: (f.agentFoilIds ?? []).filter((x) => x !== id),
+    objectFoilIds: (f.objectFoilIds ?? []).filter((x) => x !== id),
+  };
+}
+
 /**
  * Elimina la parola, il suo progresso e i media che nessun altro usa.
  * I tentativi restano: sono lo storico per il report del logopedista (CARE-6).
@@ -86,11 +95,16 @@ export async function eliminaParola(db: ParoleMieDB, id: string): Promise<void> 
     if (!parola) return;
     await db.words.delete(id);
     await db.wordProgress.delete(id);
-    // Una frase di «Chi fa cosa» senza una delle sue parole non si può più usare (I3).
-    const frasi = (await db.sentences.toArray()).filter((f) =>
-      [f.verbId, f.agentId, f.objectId].includes(id),
-    );
+    // Una frase di «Chi fa cosa» senza una delle sue parole non si può più usare (I3); se la
+    // parola era solo una foto sbagliata, si toglie da lì e la frase resta.
+    const tutte = await db.sentences.toArray();
+    const frasi = tutte.filter((f) => [f.verbId, f.agentId, f.objectId].includes(id));
     await db.sentences.bulkDelete(frasi.map((f) => f.id));
+    const conAlternativa = tutte.filter(
+      (f) =>
+        !frasi.includes(f) && [...(f.agentFoilIds ?? []), ...(f.objectFoilIds ?? [])].includes(id),
+    );
+    await db.sentences.bulkPut(conAlternativa.map((f) => senzaAlternativa(f, id)));
     await eliminaMediaNonUsati(db, [
       ...frasi.map((f) => f.audioId),
       parola.imageId,

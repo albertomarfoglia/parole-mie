@@ -173,6 +173,7 @@ describe('frasi e dialoghi di prova (EX-FRA, EX-DIA, decisione I9)', () => {
       agentId: 'demo-nonna',
       objectId: 'demo-acqua',
       text: 'La nonna beve l’acqua',
+      agentFoilIds: ['demo-sedia', 'demo-sole'],
     });
     expect(await db.media.get(f?.audioId ?? '')).toBeDefined();
   });

@@ -3,18 +3,24 @@
  * fa l'azione e su che cosa, tra 2 o 3 foto, poi ascolta e dice la frase intera.
  * Senza errori (H3): una foto sbagliata non viene accettata, quella giusta si illumina piano e
  * conta come un aiuto. L'esito finale è l'autovalutazione «Detta!» o «Ancora».
+ * Le foto sbagliate le sceglie il caregiver per ogni frase, perché la scelta non sia ambigua:
+ * nonna e mamma possono lavare tutte e due la maglietta, il cane no (decisione I3).
  */
 import { mescola, type Casuale } from '../casuale';
 import type { Attempt, Sentence, Word } from '../types';
 import type { EsitoEsercizio } from './esito';
 
 export type ParolaFrase = Pick<Word, 'id' | 'text' | 'kind'>;
-export type FraseSessione = Pick<Sentence, 'id' | 'verbId' | 'agentId' | 'objectId'>;
+export type FraseSessione = Pick<Sentence, 'id' | 'verbId' | 'agentId' | 'objectId'> &
+  Partial<Pick<Sentence, 'agentFoilIds' | 'objectFoilIds'>>;
+
+/** Foto sbagliate che il caregiver può scegliere per il «chi» e per il «cosa». */
+export const ALTERNATIVE_MASSIME = 2;
 
 /** Foto tra cui scegliere: 2 al livello 1, 3 dal livello 2. */
 export const SCELTE_PER_LIVELLO: Readonly<Record<Attempt['level'], number>> = { 1: 2, 2: 3, 3: 3 };
 
-/** Le tre parole della frase ci sono ancora, e il «chi» ha almeno un'alternativa. */
+/** Le tre parole della frase ci sono ancora, e «chi» e «cosa» hanno almeno una foto sbagliata. */
 export function puoiFareFrase<T extends ParolaFrase>(
   frase: FraseSessione,
   parole: readonly T[],
@@ -29,14 +35,26 @@ export function puoiFareFrase<T extends ParolaFrase>(
   );
 }
 
+/** Foto sbagliate scelte dal caregiver, tra le parole che ci sono: niente doppioni né giuste. */
+function alternative<T extends ParolaFrase>(
+  ids: readonly string[] | undefined,
+  frase: FraseSessione,
+  parole: readonly T[],
+): T[] {
+  const perId = new Map(parole.map((p) => [p.id, p]));
+  const escluse = new Set([frase.verbId, frase.agentId, frase.objectId]);
+  return [...new Set(ids ?? [])]
+    .filter((id) => !escluse.has(id))
+    .flatMap((id) => perId.get(id) ?? [])
+    .slice(0, ALTERNATIVE_MASSIME);
+}
+
 function altriChi<T extends ParolaFrase>(frase: FraseSessione, parole: readonly T[]): T[] {
-  return parole.filter((p) => p.kind === 'name' && p.id !== frase.agentId);
+  return alternative(frase.agentFoilIds, frase, parole);
 }
 
 function altriCosa<T extends ParolaFrase>(frase: FraseSessione, parole: readonly T[]): T[] {
-  return parole.filter(
-    (p) => p.kind === 'noun' && p.id !== frase.objectId && p.id !== frase.verbId,
-  );
+  return alternative(frase.objectFoilIds, frase, parole);
 }
 
 export interface ScelteFrase<T> {
@@ -44,7 +62,10 @@ export interface ScelteFrase<T> {
   cosa: T[];
 }
 
-/** Foto del «chi» (persone) e del «cosa» (oggetti), la giusta compresa, in ordine casuale. */
+/**
+ * Foto del «chi» e del «cosa»: la giusta e le sbagliate scelte dal caregiver (1 al livello 1,
+ * fino a 2 dal livello 2), in ordine casuale.
+ */
 export function preparaFrase<T extends ParolaFrase>(
   frase: FraseSessione,
   parole: readonly T[],

@@ -187,6 +187,23 @@ describe('parole', () => {
     expect((await mediaInUso(db)).has(voce.id)).toBe(false);
   });
 
+  it('eliminando una foto sbagliata di una frase, la frase resta senza (I3)', async () => {
+    const verbo = await parolaDiProva({ text: 'lavare', kind: 'verb' });
+    const chi = await parolaDiProva({ text: 'mamma', kind: 'name' });
+    const cane = await parolaDiProva({ text: 'cane', kind: 'noun' });
+    await db.sentences.add({
+      id: 'f1',
+      verbId: verbo.id,
+      agentId: chi.id,
+      objectId: chi.id,
+      text: 'La mamma lava',
+      agentFoilIds: [cane.id],
+      objectFoilIds: [cane.id],
+    });
+    await eliminaParola(db, cane.id);
+    expect(await db.sentences.get('f1')).toMatchObject({ agentFoilIds: [], objectFoilIds: [] });
+  });
+
   it('sostituendo la foto elimina quella vecchia', async () => {
     const w = await parolaDiProva();
     const nuova = await salvaMedia(db, 'image', new Blob(['nuova'], { type: 'image/webp' }));

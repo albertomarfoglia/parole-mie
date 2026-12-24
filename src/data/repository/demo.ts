@@ -109,7 +109,9 @@ export async function caricaFrasiDemo(
   const mancanti = FRASI_DEMO.filter(
     (f) =>
       !presenti.has(idFraseDemo(f.chiave)) &&
-      [f.chi, f.azione, f.cosa].every((c) => parole.has(idParolaDemo(c))),
+      [f.chi, f.azione, f.cosa, ...f.nonLoFa, ...f.nonCentra].every((c) =>
+        parole.has(idParolaDemo(c)),
+      ),
   );
   const audio = await Promise.all(mancanti.map(caricaAudio));
   const media: Media[] = [];
@@ -124,6 +126,8 @@ export async function caricaFrasiDemo(
       objectId: idParolaDemo(f.cosa),
       text: f.testo,
       audioId: `${id}-audio`,
+      agentFoilIds: f.nonLoFa.map(idParolaDemo),
+      objectFoilIds: f.nonCentra.map(idParolaDemo),
     };
   });
   await db.transaction('rw', [db.sentences, db.media], async () => {
@@ -271,10 +275,23 @@ export async function togliParoleDemo(db: ParoleMieDB): Promise<number> {
     await db.sequences.bulkDelete(sequenze.map((s) => s.id));
     const dialoghi = await db.dialogues.where('id').startsWith(PREFISSO_DEMO).toArray();
     await db.dialogues.bulkDelete(dialoghi.map((d) => d.id));
-    const frasi = (await db.sentences.toArray()).filter((f) =>
-      [f.id, f.verbId, f.agentId, f.objectId].some(eParolaDemo),
-    );
+    const tutte = await db.sentences.toArray();
+    const frasi = tutte.filter((f) => [f.id, f.verbId, f.agentId, f.objectId].some(eParolaDemo));
     await db.sentences.bulkDelete(frasi.map((f) => f.id));
+    // Le frasi del caregiver perdono le foto sbagliate che erano parole di prova (I3).
+    await db.sentences.bulkPut(
+      tutte
+        .filter(
+          (f) =>
+            !frasi.includes(f) &&
+            [...(f.agentFoilIds ?? []), ...(f.objectFoilIds ?? [])].some(eParolaDemo),
+        )
+        .map((f) => ({
+          ...f,
+          agentFoilIds: (f.agentFoilIds ?? []).filter((x) => !eParolaDemo(x)),
+          objectFoilIds: (f.objectFoilIds ?? []).filter((x) => !eParolaDemo(x)),
+        })),
+    );
     const parole = await db.words.where('id').startsWith(PREFISSO_DEMO).toArray();
     const ids = parole.map((w) => w.id);
     const mediaIds = parole.flatMap((w) =>
