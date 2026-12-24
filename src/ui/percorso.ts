@@ -14,7 +14,8 @@ export type Scheda =
   | 'agenda'
   | 'report'
   | 'impostazioni'
-  | 'backup';
+  | 'backup'
+  | 'guida';
 
 export type Percorso =
   | { nome: 'home' }
@@ -46,6 +47,7 @@ const SCHEDE: readonly Scheda[] = [
   'report',
   'impostazioni',
   'backup',
+  'guida',
 ];
 
 export function leggiPercorso(hash: string): Percorso {

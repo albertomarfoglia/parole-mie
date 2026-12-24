@@ -48,7 +48,12 @@ npm run test:e2e   # test end-to-end sulla build (Playwright)
 npm run build      # build di produzione
 npm run icons      # rigenera le icone PNG da public/favicon.svg
 npm run audio:genera      # rigenera le frasi parlate e gli audio delle parole di prova (vedi sotto)
+npm run guida:foto        # rifà le schermate della guida del caregiver (dopo npm run build)
 ```
+
+### Guida del caregiver
+
+La scheda «Guida» dell'area caregiver (CARE-9) usa schermate dell'app fatte con il pacchetto di prova, salvate in WebP in `src/assets/guida/` (circa 190 KB in tutto). Quando l'interfaccia cambia si rifanno con `npm run build` e poi `npm run guida:foto`: Playwright apre l'app, la porta nelle schermate giuste e il browser riduce e converte le immagini, senza dipendenze nuove. Non contengono dati personali. I testi della guida stanno in `src/i18n/it.ts`.
 
 ### Etichette parlate
 

@@ -50,6 +50,7 @@ describe('percorsi', () => {
       { nome: 'scegli-esercizio' },
       { nome: 'sessione', gruppo: 'memoria' },
       { nome: 'sessione', gruppo: 'parole', tema: 'tema casa' },
+      { nome: 'caregiver', scheda: 'guida' },
       { nome: 'progressi' },
       { nome: 'cammino' },
       { nome: 'caregiver', scheda: 'backup' },

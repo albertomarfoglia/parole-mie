@@ -17,6 +17,7 @@
   import TabSequenze from './TabSequenze.svelte';
   import { sorvegliaInattivita } from './inattivita';
   import TabBackup from './TabBackup.svelte';
+  import TabGuida from './TabGuida.svelte';
   import TabImpostazioni from './TabImpostazioni.svelte';
   import TabParole from './TabParole.svelte';
   import TabReport from './TabReport.svelte';
@@ -39,6 +40,7 @@
     'report',
     'impostazioni',
     'backup',
+    'guida',
   ];
   const schedaAttiva = $derived<Scheda>(
     percorso.nome === 'caregiver'
@@ -136,6 +138,8 @@
         <TabImpostazioni />
       {:else if schedaAttiva === 'backup'}
         <TabBackup />
+      {:else if schedaAttiva === 'guida'}
+        <TabGuida />
       {:else}
         <TabParole />
       {/if}

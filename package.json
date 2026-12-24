@@ -20,7 +20,8 @@
     "icons": "pwa-assets-generator",
     "check:privacy": "sh scripts/check-no-personal-data.sh",
     "audio:genera": "\"${PIPER_PYTHON:-python3}\" scripts/genera-audio.py",
-    "asr:modello": "sh scripts/modello-asr.sh"
+    "asr:modello": "sh scripts/modello-asr.sh",
+    "guida:foto": "GUIDA_FOTO=1 playwright test tests/e2e/guida-foto.spec.ts --project=tablet-orizzontale --workers=1"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "5.3.1",

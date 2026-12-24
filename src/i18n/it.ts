@@ -217,6 +217,7 @@ export const testi = {
       report: 'Report',
       impostazioni: 'Impostazioni',
       backup: 'Backup',
+      guida: 'Guida',
     },
     pin: {
       indietro: 'Indietro',
@@ -699,6 +700,150 @@ export const testi = {
       promemoria: 'È passata più di una settimana dall’ultimo backup: conviene farne uno.',
       promemoriaMai: 'Non hai ancora fatto un backup: conviene farne uno.',
       spazio: 'Spazio usato sul tablet: {mb} MB',
+    },
+    /** Guida illustrata per il caregiver (CARE-9, decisione K2). */
+    guida: {
+      titolo: 'Guida',
+      intro:
+        'Come funziona Parole Mie, in poche pagine. Le schermate vengono dal pacchetto di prova: con le sue parole sono uguali, con le sue foto.',
+      stampa: 'Stampa',
+      stampaNota: 'Dalla finestra di stampa puoi anche salvarla in PDF.',
+      indice: 'Capitoli',
+      capitoli: {
+        dueParti: {
+          titolo: 'Due parti: la sua e la tua',
+          punti: [
+            'La schermata con «Allenati» è per lei: pulsanti grandi, niente PIN, nessun testo da leggere per forza.',
+            'L’area caregiver è per te: si apre dal lucchetto piccolo in alto a destra, con il PIN di 4 cifre.',
+            'Dopo 5 minuti senza tocchi l’area caregiver si chiude da sola e torna la sua schermata.',
+          ],
+        },
+        primiPassi: {
+          titolo: 'Primi passi',
+          punti: [
+            'Per provare l’app tocca «Carica parole di prova»: 158 parole con icone e voce sintetica, più frasi, dialoghi e sequenze.',
+            'Per l’uso vero aggiungi poco alla volta le sue parole con «Nuova parola»: le foto di casa e la tua voce funzionano meglio.',
+            'Quando ne hai abbastanza tocca «Togli parole di prova». Vanno via anche i loro progressi.',
+          ],
+        },
+        nuovaParola: {
+          titolo: 'Una parola nuova',
+          punti: [
+            'Scatta una foto o prendila dalla galleria: un oggetto solo, su uno sfondo semplice.',
+            'Scrivi la parola: le sillabe si propongono da sole, correggile se serve.',
+            'Registra la parola e la prima sillaba con la tua voce, piano e chiaro.',
+            'Scegli il tipo: Oggetto, Persona o Azione. Le foto delle azioni hanno un segno arancio con una persona che cammina.',
+          ],
+        },
+        sessione: {
+          titolo: 'Come è fatta una sessione',
+          punti: [
+            'Dura 15–20 minuti e la prepara l’app: prima le parole da ripassare, poi quelle nuove, adatte al suo livello.',
+            'Il livello sale o scende da solo, secondo come vanno i tentativi. C’è sempre «Pausa».',
+            'Finisce sempre con una parola facile, così chiude con un successo.',
+          ],
+          passi: [
+            {
+              nome: 'Riscaldamento',
+              durata: '2 min',
+              cosa: 'Ascolta e scegli, o un gioco di memoria',
+            },
+            { nome: 'Nucleo', durata: '10 min', cosa: '«Dillo tu» sulle parole da ripassare' },
+            {
+              nome: 'Secondo canale',
+              durata: '5 min',
+              cosa: 'Leggi, Scrivi, Componi, Chi fa cosa',
+            },
+            { nome: 'Dialogo', durata: '3 min', cosa: 'Dalla fase 4' },
+            { nome: 'Chiusura', durata: '1 min', cosa: 'Una parola facile e la festa' },
+          ],
+        },
+        aiuti: {
+          titolo: '«Dillo tu» e gli aiuti',
+          punti: [
+            'Lei guarda la foto e prova a dire la parola ad alta voce.',
+            '«Aiuto» mostra in ordine la prima sillaba, la parola scritta e poi la parola detta.',
+            'Poi tocca «Detta!» se l’ha detta, «Ancora» se non ci è riuscita. Non c’è mai «sbagliato».',
+            'Dopo ogni tentativo si vede e si sente la parola giusta.',
+          ],
+        },
+        conquista: {
+          titolo: 'Parole conquistate e album',
+          punti: [
+            'Una parola è conquistata quando la dice in «Dillo tu» senza aiuti in 3 giorni diversi.',
+            'Il primo e il secondo giorno la sua figurina resta grigia anche se l’ha detta bene: è normale.',
+            'Con un aiuto o con «Ancora», quel giorno la parola non conta, ma torna presto per riprovare.',
+            'Nella scheda «Report», la colonna «Senza aiuti» mostra a che punto è ogni parola.',
+          ],
+        },
+        cammino: {
+          titolo: 'Il cammino e le fasi',
+          punti: [
+            'Il programma ha 4 fasi: Le prime parole, Più canali, Verbi e frasi, Dialoghi.',
+            '«Il mio cammino» le mostra come tappe e dice quante parole conquistate mancano alla prossima.',
+            'Le fasi non si aprono da sole: le apri tu nelle Impostazioni, meglio d’accordo con il logopedista.',
+            'Ogni fase aggiunge esercizi; nelle Impostazioni puoi spegnere quelli che non servono.',
+          ],
+        },
+        scelta: {
+          titolo: 'Scegliere che cosa fare',
+          punti: [
+            'Nelle Impostazioni puoi lasciarle scegliere che cosa fare prima di iniziare.',
+            '«Tutto» è la sessione consigliata. Gli altri gruppi allenano una cosa sola: Parole, Leggi e scrivi, Frasi, Dialoghi, Memoria.',
+            'Solo «Dillo tu» fa conquistare le parole: con gli altri gruppi l’album non va avanti.',
+          ],
+        },
+        contenuti: {
+          titolo: 'Frasi, dialoghi, sequenze e agenda',
+          punti: [
+            'Frasi: un’azione, chi la fa e su che cosa, con la tua voce. Scegli anche le foto sbagliate, che con l’azione non c’entrano: il cane non lava la maglietta.',
+            'Dialoghi: 4 battute di tutti i giorni, lette con la tua voce, da ripetere insieme.',
+            'Sequenze: le foto dei passi di un’attività, per «Metti in ordine».',
+            'Agenda: gli impegni del giorno, con foto, ora e voce; all’ora giusta compare l’invito.',
+          ],
+        },
+        impostazioni: {
+          titolo: 'Impostazioni',
+          punti: [
+            'Il nome e il saluto registrato, il traguardo del giorno, quante parole per sessione, aiuti e suoni.',
+            'Gli esercizi di memoria si accendono solo dopo il parere del logopedista o del neuropsicologo.',
+            'Il riconoscimento vocale si scarica una volta (circa 50 MB, meglio con il Wi-Fi), poi funziona senza internet.',
+          ],
+        },
+        report: {
+          titolo: 'Report e backup',
+          punti: [
+            'Il report mostra minuti, giorni di pratica e parole, settimana per settimana: fallo vedere al logopedista, anche in CSV.',
+            '«Esporta backup» salva tutto in un file .zip: fallo ogni settimana e copialo fuori dal tablet.',
+            'I dati restano solo su questo tablet: niente account e niente internet.',
+          ],
+        },
+      },
+      domande: {
+        titolo: 'Domande frequenti',
+        elenco: [
+          {
+            d: 'Le figurine dell’album sono tutte grigie.',
+            r: 'Una figurina si colora il terzo giorno diverso in cui lei dice la parola senza aiuti. Nei primi giorni è normale che restino grigie.',
+          },
+          {
+            d: '«Il mio cammino» dice sempre «Ancora 20 parole».',
+            r: 'Contano solo le parole conquistate, cioè dette senza aiuti in 3 giorni diversi. Nello stesso giorno il numero non scende.',
+          },
+          {
+            d: 'Funziona senza internet?',
+            r: 'Sì. Dopo la prima apertura funziona anche in modalità aereo. Internet serve solo per gli aggiornamenti e per scaricare il riconoscimento vocale.',
+          },
+          {
+            d: 'Come arriva una versione nuova?',
+            r: 'Apri l’app con internet acceso: la versione nuova arriva alla riapertura successiva, a volte serve riaprirla due volte.',
+          },
+          {
+            d: 'Ho dimenticato il PIN.',
+            r: 'Tocca «PIN dimenticato?» nella schermata del PIN: ne scegli uno nuovo e i dati restano tutti.',
+          },
+        ],
+      },
     },
   },
 } as const;
