@@ -2,8 +2,10 @@
  * Report per il logopedista (CARE-6): dati aggregati dai tentativi e dalle sessioni, da
  * mostrare in una pagina stampabile e da esportare in CSV. Gli errori stanno solo qui, mai
  * nelle schermate della paziente (FB-4). Per gli esercizi cognitivi solo minuti e livello
- * raggiunto, con la nota che non è un test (COG-2).
+ * raggiunto, con la nota che non è un test (COG-2). «Azioni» conta con «Dillo tu» (EX-AZI); i
+ * dialoghi, che non sono legati a una parola, hanno una tabella a sé (EX-DIA).
  */
+import { eDenominazione } from './conquista';
 import { eCognitivo } from './fasi';
 import { eSuccesso, livelloCorrente, type Livello } from './livelli';
 import {
@@ -58,6 +60,17 @@ export interface RigaSettimana {
 
 export interface RigaCognitivo {
   esercizio: ExerciseCode;
+  minuti: number;
+  livello: Livello;
+}
+
+/** Esercizi di linguaggio senza parola (oggi solo i dialoghi): ogni battuta è un tentativo. */
+export interface RigaSenzaParola {
+  esercizio: ExerciseCode;
+  tentativi: number;
+  senzaAiuti: number;
+  accuratezza: number;
+  aiutoMedio: number;
   minuti: number;
   livello: Livello;
 }
@@ -138,7 +151,9 @@ export function righeSettimane(
     const giorniPratica = [...giorni].filter(
       (g) => inMinuti(msDelGiorno(sue, g)) >= MINUTI_GIORNO_DI_PRATICA,
     ).length;
-    const nom = tentativi.filter((t) => t.exercise === 'NOM' && t.at >= lunedi && t.at < fine);
+    const nom = tentativi.filter(
+      (t) => eDenominazione(t.exercise) && t.at >= lunedi && t.at < fine,
+    );
     const faccine = sue.flatMap((s) => (s.mood === undefined ? [] : [s.mood]));
     righe.push({
       dal: giornoLocale(lunedi),
@@ -151,6 +166,28 @@ export function righeSettimane(
     });
   }
   return righe;
+}
+
+/** Esercizi di linguaggio non legati a una parola, come i dialoghi (EX-DIA). */
+export function righeSenzaParola(tentativi: readonly TentativoReport[]): RigaSenzaParola[] {
+  const esercizi = [
+    ...new Set(
+      tentativi.filter((t) => !t.wordId && !eCognitivo(t.exercise)).map((t) => t.exercise),
+    ),
+  ].sort();
+  return esercizi.map((esercizio) => {
+    const suoi = tentativi.filter((t) => t.exercise === esercizio && !t.wordId);
+    const senzaAiuti = suoi.filter((t) => t.result === 'said' && t.hintsUsed === 0).length;
+    return {
+      esercizio,
+      tentativi: suoi.length,
+      senzaAiuti,
+      accuratezza: senzaAiuti / suoi.length,
+      aiutoMedio: media(suoi.map((t) => t.hintsUsed)) ?? 0,
+      minuti: inMinuti(suoi.reduce((a, t) => a + t.durationMs, 0)),
+      livello: livelloCorrente(suoi),
+    };
+  });
 }
 
 /** Esercizi cognitivi: minuti svolti e livello raggiunto, nient'altro (COG-2). */

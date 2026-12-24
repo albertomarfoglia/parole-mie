@@ -8,6 +8,7 @@ import {
   aggiungiParola,
   controllaBersagli,
   controllaNessunRosso,
+  digitaPin,
   primoAccesso,
   registra,
 } from './supporto';
@@ -77,4 +78,10 @@ test('un dialogo del caregiver arriva nella sessione (EX-DIA)', async ({ page })
     else await page.waitForTimeout(300);
   }
   await expect(fine).toBeVisible();
+
+  // Nel report la battuta ripetuta ha la sua tabella (CARE-6).
+  await page.goto('./#/caregiver/report');
+  await digitaPin(page, '2580');
+  const dialoghi = page.getByTestId('report-dialoghi');
+  await expect(dialoghi.getByRole('row').nth(1)).toContainText('Dialoghi');
 });
