@@ -125,6 +125,9 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
   - Decisioni J1–J7 in SPEC: modello Vosk italiano piccolo dallo stesso sito, libreria nel Worker, ascolto in «Dillo tu» e «Azioni» senza pulsanti nuovi, parola riconosciuta anche con l'articolo, taratura, ritmo e melodia (ASR-1–4, PERF-4, PRIV-1, EX-RIT, SYL-3).
   - `npm run asr:modello` scarica il modello, ne controlla l'impronta SHA-256 e lo prepara in `public/models/`; la pubblicazione su GitHub Pages lo esegue prima della build (PERF-4).
   - Dipendenza vosk-browser 0.0.8 (Apache-2.0) nel README, con il modello (Apache 2.0).
+- **M4.2 · Logica del riconoscimento e del ritmo**
+  - `src/domain/asr.ts`: grammatica ristretta (parola attesa + `[unk]`), parola riconosciuta anche con l'articolo e sopra soglia, mai «sbagliata»; accordo con il caregiver e soglia suggerita per la taratura (ASR-2, ASR-3, ASR-4, decisioni J4, J5).
+  - `src/domain/esercizi/ritmo.ts`: note del canto (alta sulla penultima sillaba), passi e livelli di «Ritmo e melodia»; nel secondo canale al massimo 2 parole con «Ancora» o l'aiuto 3, solo se il caregiver lo attiva (EX-RIT, SYL-3, EX-4, decisione J7).
 
 ### Modificato
 - Pacchetto di prova: altre 19 frasi di «Chi fa cosa» (43 in tutto, ognuna con le foto sbagliate), 7 dialoghi (16: il compleanno, dal parrucchiere, al ristorante, la visita, in autobus, il tempo, la spesa) e 6 sequenze (14: lavarsi le mani, andare a dormire, fare colazione, prendere l'autobus, piantare un fiore, fare la pizza), con la voce Piper (CARE-7, EX-FRA, EX-DIA, COG-ORD).

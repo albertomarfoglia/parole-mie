@@ -8,7 +8,8 @@
  *    con un video fanno «Azioni» (EX-AZI, decisione I7);
  * 3. secondo canale: «Leggi e abbina» o «Scrivi» sulle stesse parole del nucleo; «Componi» per
  *    quelle che hanno avuto «Ancora» (decisione H4); al massimo 2 «Chi fa cosa» sui verbi che
- *    hanno una frase (EX-FRA, I7). Si sceglie a fine nucleo;
+ *    hanno una frase (EX-FRA, I7); se il caregiver lo attiva, al massimo 2 «Ritmo e melodia»
+ *    sulle parole con «Ancora» o l'aiuto 3 (EX-RIT, decisione J7). Si sceglie a fine nucleo;
  * 4. dialogo: dalla fase 4, un dialogo per sessione (EX-DIA, I7);
  * 5. chiusura: una parola facile (FB-5, decisione F1).
  *
@@ -24,6 +25,7 @@ import { adatteAlLivello, SILLABE_MASSIME } from './esercizi/dilloTu';
 import { puoiConfrontare } from './esercizi/eraQuesta';
 import { puoiFareFrase, type FraseSessione } from './esercizi/frase';
 import { puoiOrdinare } from './esercizi/ordine';
+import { MASSIMO_RITMO, puoiFareRitmo } from './esercizi/ritmo';
 import { puoiRicordare } from './esercizi/sequenza';
 import { daRipassare } from './leitner';
 import { LIVELLO_INIZIALE, type Livello } from './livelli';
@@ -38,7 +40,7 @@ export type FaseSessione = 'riscaldamento' | 'nucleo' | 'secondo' | 'dialogo' | 
 export type PassoParola<T extends ParolaSessione = ParolaSessione> =
   | { esercizio: 'ASC' | 'LEG'; fase: FaseSessione; parola: T; scelte: T[] }
   | { esercizio: 'NOM' | 'AZI'; fase: FaseSessione; parola: T; modalita?: HintMode }
-  | { esercizio: 'SCR' | 'SIL'; fase: FaseSessione; parola: T }
+  | { esercizio: 'SCR' | 'SIL' | 'RIT'; fase: FaseSessione; parola: T }
   /** «Chi fa cosa»: il tentativo conta sul verbo (decisione I3). */
   | { esercizio: 'FRA'; fase: FaseSessione; parola: T; frase: string };
 
@@ -266,7 +268,8 @@ function haSecondoCanale(attivi: readonly ExerciseCode[]): boolean {
     attivi.includes('LEG') ||
     attivi.includes('SCR') ||
     attivi.includes('SIL') ||
-    attivi.includes('FRA')
+    attivi.includes('FRA') ||
+    attivi.includes('RIT')
   );
 }
 
@@ -365,6 +368,14 @@ export function risolviSecondoCanale<T extends ParolaSessione>(
       .filter((t) => eDenominazione(t.exercise) && t.result === 'again')
       .flatMap((t) => (t.wordId ? [t.wordId] : [])),
   );
+  // EX-RIT, decisione J7: per le parole più difficili, «Ancora» o l'aiuto 3.
+  const difficili = new Set([
+    ...conAncora,
+    ...tentativiSessione
+      .filter((t) => eDenominazione(t.exercise) && t.hintsUsed === 3)
+      .flatMap((t) => (t.wordId ? [t.wordId] : [])),
+  ]);
+  const ritmo = attivi.has('RIT');
   const parolePerFrase = d.parole.map((p) => ({ ...p, kind: p.kind ?? 'noun' }));
   const frasiPossibili = attivi.has('FRA')
     ? (d.frasi ?? []).filter((f) => puoiFareFrase(f, parolePerFrase))
@@ -373,7 +384,8 @@ export function risolviSecondoCanale<T extends ParolaSessione>(
 
   // Prima le parole con «Ancora» (H4), poi i verbi con una frase (I7), poi le altre.
   const nucleo = paroleDelNucleo(piano);
-  const gruppo = (p: T): number => (conAncora.has(p.id) ? 0 : conFrase.has(p.id) ? 1 : 2);
+  const gruppo = (p: T): number =>
+    conAncora.has(p.id) || (ritmo && difficili.has(p.id)) ? 0 : conFrase.has(p.id) ? 1 : 2;
   const prima = nucleo
     .map((p, i) => ({ p, i }))
     .sort((a, b) => gruppo(a.p) - gruppo(b.p) || a.i - b.i)
@@ -382,6 +394,7 @@ export function risolviSecondoCanale<T extends ParolaSessione>(
   const passi: PassoSessione<T>[] = [];
   let scrivi = 0;
   let frasi = 0;
+  let ritmi = 0;
   let turno = 0;
   for (const p of prima) {
     const frase =
@@ -394,6 +407,11 @@ export function risolviSecondoCanale<T extends ParolaSessione>(
     if (frase) {
       frasi++;
       passi.push({ esercizio: 'FRA', fase: 'secondo', parola: p, frase: frase.id });
+      continue;
+    }
+    if (ritmo && ritmi < MASSIMO_RITMO && difficili.has(p.id) && puoiFareRitmo(p)) {
+      ritmi++;
+      passi.push({ esercizio: 'RIT', fase: 'secondo', parola: p });
       continue;
     }
     if (attivi.has('SIL') && conAncora.has(p.id) && puoiComporre(p.syllables)) {

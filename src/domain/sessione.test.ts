@@ -273,6 +273,68 @@ describe('secondo canale (§7.2, decisione H4)', () => {
   });
 });
 
+describe('«Ritmo e melodia» nel secondo canale (EX-RIT, decisione J7)', () => {
+  const parole = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => parola(id, ['pa', id, 'ro']));
+  const fase4: DatiSessione<ParolaSessione>['eserciziAttivi'] = [
+    'ASC',
+    'NOM',
+    'LEG',
+    'SCR',
+    'SIL',
+    'DIA',
+    'RIT',
+  ];
+
+  function nucleoDi(d: DatiSessione<ParolaSessione>) {
+    const piano = generaSessione(d);
+    return { piano, nucleo: piano.passi.filter((p) => p.fase === 'nucleo').map(idDi) };
+  }
+
+  it('solo per le parole con «Ancora» o l’aiuto 3, al massimo 2', () => {
+    const d = dati(parole, { eserciziAttivi: fase4, parolePerSessione: 6 });
+    const { piano, nucleo } = nucleoDi(d);
+    const [a = '', b = '', c = ''] = nucleo.slice(3);
+    const secondo = risolviSecondoCanale(piano, d, [
+      { wordId: a, exercise: 'NOM', result: 'again', hintsUsed: 3 },
+      { wordId: b, exercise: 'NOM', result: 'said', hintsUsed: 3 },
+      { wordId: c, exercise: 'AZI', result: 'again', hintsUsed: 0 },
+    ]);
+    const ritmi = secondo.filter((p) => p.esercizio === 'RIT').map(idDi);
+    expect(ritmi).toEqual([a, b]);
+    // La terza parola difficile fa «Componi».
+    expect(secondo.find((p) => idDi(p) === c)?.esercizio).toBe('SIL');
+  });
+
+  it('senza parole difficili non compare', () => {
+    const d = dati(parole, { eserciziAttivi: fase4, parolePerSessione: 6 });
+    const secondo = risolviSecondoCanale(generaSessione(d), d, []);
+    expect(secondo.some((p) => p.esercizio === 'RIT')).toBe(false);
+  });
+
+  it('se il caregiver non lo attiva non compare (EX-4)', () => {
+    const d = dati(parole, {
+      eserciziAttivi: fase4.filter((e) => e !== 'RIT'),
+      parolePerSessione: 6,
+    });
+    const { piano, nucleo } = nucleoDi(d);
+    const secondo = risolviSecondoCanale(piano, d, [
+      { wordId: nucleo[0] ?? '', exercise: 'NOM', result: 'again', hintsUsed: 3 },
+    ]);
+    expect(secondo.some((p) => p.esercizio === 'RIT')).toBe(false);
+  });
+
+  it('salta le parole troppo corte o troppo lunghe', () => {
+    const corte = ['a', 'b', 'c', 'd'].map((id) => parola(id, [id]));
+    const d = dati(corte, { eserciziAttivi: ['NOM', 'RIT'], parolePerSessione: 4 });
+    const { piano, nucleo } = nucleoDi(d);
+    expect(piano.secondoCanale).toBe(4);
+    const secondo = risolviSecondoCanale(piano, d, [
+      { wordId: nucleo[0] ?? '', exercise: 'NOM', result: 'again', hintsUsed: 3 },
+    ]);
+    expect(secondo).toEqual([]);
+  });
+});
+
 describe('riscaldamento cognitivo a giorni alterni (COG-1, COG-5, decisione H9)', () => {
   const parole = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => parola(id, ['pa', id]));
   const cog: DatiSessione<ParolaSessione>['eserciziAttivi'] = ['ASC', 'NOM', 'COG-SEQ', 'COG-ORD'];
