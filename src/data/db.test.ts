@@ -33,13 +33,16 @@ function parola(over: Partial<Word> = {}): Word {
 }
 
 describe('schema Dexie (§11)', () => {
-  it('ha le otto tabelle del modello dati', async () => {
+  it('ha le undici tabelle del modello dati', async () => {
     const db = apri('t-tabelle');
     await db.open();
     expect(db.tables.map((t) => t.name).sort()).toEqual(
       [
+        'agenda',
         'attempts',
+        'dialogues',
         'media',
+        'sentences',
         'sequences',
         'sessions',
         'settings',
@@ -100,15 +103,15 @@ describe('schema Dexie (§11)', () => {
 
   it('applica una migrazione futura ai dati esistenti', async () => {
     const nome = 't-migrazione';
-    const v1 = apri(nome);
-    await v1.words.add(parola({ id: 'w1' }));
-    v1.close();
+    const attuale = apri(nome);
+    await attuale.words.add(parola({ id: 'w1' }));
+    attuale.close();
 
-    // Esempio di versione 2: un nuovo indice e un campo calcolato sui dati esistenti.
-    const v1Stores = MIGRATIONS.find((m) => m.version === 1)?.stores ?? {};
-    const v2: Migration = {
-      version: 2,
-      stores: { ...v1Stores, words: 'id, themeId, kind, createdAt, textLower' },
+    // Esempio di versione futura: un nuovo indice e un campo calcolato sui dati esistenti.
+    const ultime = MIGRATIONS.find((m) => m.version === SCHEMA_VERSION)?.stores ?? {};
+    const futura: Migration = {
+      version: SCHEMA_VERSION + 1,
+      stores: { ...ultime, words: 'id, themeId, kind, createdAt, textLower' },
       upgrade: (tx) =>
         tx
           .table('words')
@@ -118,10 +121,27 @@ describe('schema Dexie (§11)', () => {
           })
           .then(() => undefined),
     };
-    const db = apri(nome, [...MIGRATIONS, v2]);
+    const db = apri(nome, [...MIGRATIONS, futura]);
+    await db.open();
+    expect(db.verno).toBe(SCHEMA_VERSION + 1);
+    expect(await db.table('words').where('textLower').equals('caffè').count()).toBe(1);
+  });
+
+  it('dalla versione 1 alla 2 (M3) le parole restano e le tabelle nuove sono vuote', async () => {
+    const nome = 't-v1-v2';
+    const v1 = apri(
+      nome,
+      MIGRATIONS.filter((m) => m.version === 1),
+    );
+    await v1.words.add(parola({ id: 'w1' }));
+    v1.close();
+    const db = apri(nome);
     await db.open();
     expect(db.verno).toBe(2);
-    expect(await db.table('words').where('textLower').equals('caffè').count()).toBe(1);
+    expect(await db.words.count()).toBe(1);
+    expect(await db.sentences.count()).toBe(0);
+    expect(await db.dialogues.count()).toBe(0);
+    expect(await db.agenda.count()).toBe(0);
   });
 
   it('SCHEMA_VERSION è l’ultima versione', () => {

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { andamentoAiuti, inCsv, righeCognitivi, righeParole, righeSettimane } from './report';
+import {
+  andamentoAiuti,
+  inCsv,
+  righeCognitivi,
+  righeParole,
+  righeSenzaParola,
+  righeSettimane,
+} from './report';
 
 const ms = (d: string, ore = 10): number =>
   new Date(`${d}T${String(ore).padStart(2, '0')}:00:00`).getTime();
@@ -104,6 +111,32 @@ describe('report per il logopedista (CARE-6)', () => {
       t({ exercise: 'NOM' }),
     ]);
     expect(righe).toEqual([{ esercizio: 'COG-SEQ', minuti: 2, livello: 1 }]);
+  });
+
+  it('i dialoghi hanno una riga a sé; «Azioni» conta con «Dillo tu» (EX-DIA, EX-AZI)', () => {
+    const dia = [
+      cog({ exercise: 'DIA', durationMs: 30_000 }),
+      cog({ exercise: 'DIA', durationMs: 30_000, hintsUsed: 2 }),
+      cog({ exercise: 'COG-ASF' }),
+      t({ exercise: 'NOM' }),
+    ];
+    expect(righeSenzaParola(dia)).toEqual([
+      {
+        esercizio: 'DIA',
+        tentativi: 2,
+        senzaAiuti: 1,
+        accuratezza: 0.5,
+        aiutoMedio: 1,
+        minuti: 1,
+        livello: 1,
+      },
+    ]);
+    const settimana = righeSettimane(
+      [{ startedAt: ms('2026-12-22'), activeMs: 600_000 }],
+      [t({ at: ms('2026-12-22') }), t({ exercise: 'AZI', at: ms('2026-12-22'), hintsUsed: 1 })],
+      ORA,
+    ).at(-1);
+    expect(settimana?.tentativiNom).toBe(2);
   });
 
   it('CSV con punto e virgola, virgola decimale e virgolette quando servono', () => {

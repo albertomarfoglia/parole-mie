@@ -7,7 +7,13 @@
   import { accesso, blocca } from './accesso.svelte';
   import Accesso from './Accesso.svelte';
   import EditorParola from './EditorParola.svelte';
+  import EditorDialogo from './EditorDialogo.svelte';
+  import EditorFrase from './EditorFrase.svelte';
+  import EditorImpegno from './EditorImpegno.svelte';
+  import TabAgenda from './TabAgenda.svelte';
+  import TabDialoghi from './TabDialoghi.svelte';
   import EditorSequenza from './EditorSequenza.svelte';
+  import TabFrasi from './TabFrasi.svelte';
   import TabSequenze from './TabSequenze.svelte';
   import { sorvegliaInattivita } from './inattivita';
   import TabBackup from './TabBackup.svelte';
@@ -26,7 +32,10 @@
   const SCHEDE: readonly Scheda[] = [
     'parole',
     'temi',
+    'frasi',
+    'dialoghi',
     'sequenze',
+    'agenda',
     'report',
     'impostazioni',
     'backup',
@@ -36,7 +45,13 @@
       ? percorso.scheda
       : percorso.nome === 'nuova-sequenza' || percorso.nome === 'modifica-sequenza'
         ? 'sequenze'
-        : 'parole',
+        : percorso.nome === 'nuova-frase' || percorso.nome === 'modifica-frase'
+          ? 'frasi'
+          : percorso.nome === 'nuovo-dialogo' || percorso.nome === 'modifica-dialogo'
+            ? 'dialoghi'
+            : percorso.nome === 'nuovo-impegno' || percorso.nome === 'modifica-impegno'
+              ? 'agenda'
+              : 'parole',
   );
 
   let segnala: () => void = () => {};
@@ -93,6 +108,24 @@
         <EditorSequenza />
       {:else if percorso.nome === 'modifica-sequenza'}
         {#key percorso.id}<EditorSequenza id={percorso.id} />{/key}
+      {:else if percorso.nome === 'nuova-frase'}
+        <EditorFrase />
+      {:else if percorso.nome === 'modifica-frase'}
+        {#key percorso.id}<EditorFrase id={percorso.id} />{/key}
+      {:else if percorso.nome === 'nuovo-dialogo'}
+        <EditorDialogo />
+      {:else if percorso.nome === 'modifica-dialogo'}
+        {#key percorso.id}<EditorDialogo id={percorso.id} />{/key}
+      {:else if percorso.nome === 'nuovo-impegno'}
+        <EditorImpegno />
+      {:else if percorso.nome === 'modifica-impegno'}
+        {#key percorso.id}<EditorImpegno id={percorso.id} />{/key}
+      {:else if schedaAttiva === 'agenda'}
+        <TabAgenda />
+      {:else if schedaAttiva === 'dialoghi'}
+        <TabDialoghi />
+      {:else if schedaAttiva === 'frasi'}
+        <TabFrasi />
       {:else if schedaAttiva === 'sequenze'}
         <TabSequenze />
       {:else if schedaAttiva === 'temi'}

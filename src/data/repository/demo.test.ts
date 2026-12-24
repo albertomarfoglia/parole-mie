@@ -1,10 +1,13 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { DIALOGHI_DEMO, FRASI_DEMO, type DialogoDemo } from '../../demo/frasi';
 import { PAROLE_DEMO } from '../../demo/parole';
 import { SEQUENZE_DEMO, type SequenzaDemo } from '../../demo/sequenze';
 import { testi } from '../../i18n/it';
 import { ParoleMieDB } from '../db';
 import {
+  caricaDialoghiDemo,
+  caricaFrasiDemo,
   caricaParoleDemo,
   caricaSequenzeDemo,
   ciSonoParoleDemo,
@@ -41,7 +44,7 @@ afterEach(async () => {
 describe('parole di prova', () => {
   it('si caricano nei temi giusti, con immagine, due audio e progresso', async () => {
     expect(await ciSonoParoleDemo(db)).toBe(false);
-    expect(await caricaParoleDemo(db, NOMI, fileFinti)).toBe(80);
+    expect(await caricaParoleDemo(db, NOMI, fileFinti)).toBe(PAROLE_DEMO.length);
     expect(await ciSonoParoleDemo(db)).toBe(true);
 
     const temi = await elencoTemi(db);
@@ -49,14 +52,14 @@ describe('parole di prova', () => {
     const caffe = await db.words.get(idParolaDemo('caffe'));
     expect(caffe).toMatchObject({ text: 'caffè', syllables: ['caf', 'fè'], active: true });
     expect(temi.find((t) => t.id === caffe?.themeId)?.name).toBe('Cibo e bevande');
-    expect(await db.media.count()).toBe(240);
-    expect(await db.wordProgress.count()).toBe(80);
+    expect(await db.media.count()).toBe(PAROLE_DEMO.length * 3);
+    expect(await db.wordProgress.count()).toBe(PAROLE_DEMO.length);
   });
 
   it('caricarle due volte non crea doppioni', async () => {
     await caricaParoleDemo(db, NOMI, fileFinti);
     expect(await caricaParoleDemo(db, NOMI, fileFinti)).toBe(0);
-    expect(await db.words.count()).toBe(80);
+    expect(await db.words.count()).toBe(PAROLE_DEMO.length);
   });
 
   it('se un tema è stato rinominato, lo ricrea con il nome iniziale', async () => {
@@ -73,6 +76,8 @@ describe('parole di prova', () => {
     ]);
     const nonna = await db.words.get(idParolaDemo('nonna'));
     expect(temi.find((t) => t.id === nonna?.themeId)?.name).toBe('Famiglia');
+    // Le persone di famiglia sono di tipo «Persona», per «Ascolta e fermati» (I9).
+    expect(nonna?.kind).toBe('name');
   });
 
   it('togliendole restano le parole vere, con i loro media e tentativi', async () => {
@@ -100,7 +105,7 @@ describe('parole di prova', () => {
     await registraTentativo(db, { ...tentativo, wordId: idParolaDemo('pane') });
     await registraTentativo(db, { ...tentativo, wordId: vera.id });
 
-    expect(await togliParoleDemo(db)).toBe(80);
+    expect(await togliParoleDemo(db)).toBe(PAROLE_DEMO.length);
     expect(await ciSonoParoleDemo(db)).toBe(false);
     expect((await db.words.toArray()).map((w) => w.id)).toEqual([vera.id]);
     expect((await db.media.toArray()).map((m) => m.id)).toEqual([foto.id]);
@@ -145,6 +150,56 @@ describe('sequenze di prova (COG-3)', () => {
     await caricaSequenzeDemo(db, fileSequenza);
     await togliParoleDemo(db);
     expect(await db.sequences.count()).toBe(0);
+    expect(await db.media.count()).toBe(0);
+  });
+});
+
+describe('frasi e dialoghi di prova (EX-FRA, EX-DIA, decisione I9)', () => {
+  const audioFinto = () => Promise.resolve(new Blob(['a'], { type: 'audio/ogg' }));
+  const fileDialogo = (d: DialogoDemo) =>
+    Promise.resolve({
+      immagine: new Blob(['img'], { type: 'image/webp' }),
+      battute: d.battute.map(() => new Blob(['a'], { type: 'audio/ogg' })),
+    });
+
+  it('le frasi si caricano solo con le loro parole, una volta sola', async () => {
+    expect(await caricaFrasiDemo(db, audioFinto)).toBe(0);
+    await caricaParoleDemo(db, NOMI, fileFinti);
+    expect(await caricaFrasiDemo(db, audioFinto)).toBe(FRASI_DEMO.length);
+    expect(await caricaFrasiDemo(db, audioFinto)).toBe(0);
+    const f = await db.sentences.get('demo-frase-nonna-acqua');
+    expect(f).toMatchObject({
+      verbId: 'demo-bere',
+      agentId: 'demo-nonna',
+      objectId: 'demo-acqua',
+      text: 'La nonna beve l’acqua',
+    });
+    expect(await db.media.get(f?.audioId ?? '')).toBeDefined();
+  });
+
+  it('i dialoghi si caricano con foto e audio di ogni battuta', async () => {
+    expect(await caricaDialoghiDemo(db, fileDialogo)).toBe(DIALOGHI_DEMO.length);
+    expect(await caricaDialoghiDemo(db, fileDialogo)).toBe(0);
+    const bar = await db.dialogues.get('demo-dialogo-bar');
+    expect(bar?.title).toBe('Al bar');
+    expect(bar?.lines.map((b) => b.who)).toEqual(['altro', 'lei', 'altro', 'lei']);
+    for (const b of bar?.lines ?? []) expect(await db.media.get(b.audioId ?? '')).toBeDefined();
+  });
+
+  it('si tolgono con le parole di prova, con le frasi del caregiver fatte con quelle', async () => {
+    await caricaParoleDemo(db, NOMI, fileFinti);
+    await caricaFrasiDemo(db, audioFinto);
+    await caricaDialoghiDemo(db, fileDialogo);
+    await db.sentences.add({
+      id: 'mia',
+      verbId: 'demo-bere',
+      agentId: 'demo-mamma',
+      objectId: 'demo-vino',
+      text: 'La mamma beve il vino',
+    });
+    await togliParoleDemo(db);
+    expect(await db.sentences.count()).toBe(0);
+    expect(await db.dialogues.count()).toBe(0);
     expect(await db.media.count()).toBe(0);
   });
 });

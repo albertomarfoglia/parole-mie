@@ -2,6 +2,7 @@
   «Dillo tu» (EX-NOM, mockup 02): foto a tutto schermo, aiuti graduati (NAME-2),
   autovalutazione «Detta!» / «Ancora» (NAME-3). Nessun timer (A11Y-6).
   «Detta!» è l'unica azione principale (A11Y-5, decisione E7); gli altri pulsanti hanno il bordo.
+  Con `video` è «Azioni» (EX-AZI, decisione I2): al posto della foto un video muto, stessi aiuti.
 -->
 <script lang="ts">
   import Check from '@lucide/svelte/icons/check';
@@ -24,6 +25,7 @@
   import { testi } from '../../i18n/it';
   import BigButton from '../../ui/components/BigButton.svelte';
   import ImmagineMedia from '../../ui/components/ImmagineMedia.svelte';
+  import VideoAzione from '../azi/VideoAzione.svelte';
 
   interface Props {
     parola: Word;
@@ -31,9 +33,11 @@
     aiutiAttivi: boolean;
     suoni: boolean;
     onesito: (esito: EsitoDilloTu) => void;
+    /** Id del video dell'azione (EX-AZI): se c'è, si mostra al posto della foto. */
+    video?: string | undefined;
   }
 
-  let { parola, modalita, aiutiAttivi, suoni, onesito }: Props = $props();
+  let { parola, modalita, aiutiAttivi, suoni, onesito, video = undefined }: Props = $props();
   const t = testi.esercizi;
 
   // La parola e la modalità restano fisse per tutta la vita del componente ({#key} nel genitore).
@@ -70,7 +74,11 @@
 
 <div class="dillo-tu">
   <div class="foto">
-    <ImmagineMedia sorgente={parola.imageId} alt={t.fotoDaNominare} />
+    {#if video}
+      <VideoAzione sorgente={video} />
+    {:else}
+      <ImmagineMedia sorgente={parola.imageId} alt={t.fotoDaNominare} />
+    {/if}
   </div>
 
   <div class="lato">

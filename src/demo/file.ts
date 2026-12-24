@@ -30,7 +30,10 @@ export async function svgDi(p: Pick<ParolaDemo, 'openmoji'>): Promise<string> {
   return carica();
 }
 
-/** Audio di un passo di una sequenza di prova (`chiaveAudioPasso`). */
+/**
+ * Audio di prova con la sua chiave: un passo di una sequenza (`chiaveAudioPasso`), una frase
+ * (`chiaveAudioFrase`) o una battuta di un dialogo (`chiaveAudioBattuta`).
+ */
 export async function audioDiPasso(chiave: string): Promise<Blob> {
   const carica = audio[`./audio/${chiave}.opus`];
   if (!carica) throw new Error(`Audio mancante: ${chiave}`);

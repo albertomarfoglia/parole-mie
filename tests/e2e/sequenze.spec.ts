@@ -28,6 +28,8 @@ test('crea, modifica ed elimina una sequenza (COG-3)', async ({ page }) => {
     await page.getByTestId(`foto-passo-${i + 1}`).setInputFiles(fixture(foto));
     await page.getByLabel(new RegExp(`^Passo ${i + 1} · `)).fill(parole);
   }
+  // La foto si prepara sul tablet: si salva quando le miniature ci sono tutte.
+  await expect(page.locator('.miniatura')).toHaveCount(3);
   await page.getByRole('button', { name: 'Salva sequenza' }).click();
   await expect(page.getByRole('alert')).toHaveText('Il passo 3 ha più di due parole.');
   await page.getByLabel(/^Passo 3 · /).fill('La mela');
@@ -44,6 +46,7 @@ test('crea, modifica ed elimina una sequenza (COG-3)', async ({ page }) => {
   await page.getByRole('button', { name: 'Aggiungi un passo' }).click();
   await page.getByTestId('foto-passo-4').setInputFiles(fixture('chiave.png'));
   await page.getByLabel(/^Passo 4 · /).fill('Si esce');
+  await expect(page.locator('.miniatura')).toHaveCount(4);
   await page.getByRole('button', { name: 'Salva sequenza' }).click();
   await expect(scheda).toContainText('4 passi');
 

@@ -69,6 +69,24 @@ async function popola(db: ParoleMieDB): Promise<void> {
       durationMs: 2000,
     });
   }
+  // M3: una frase, un dialogo e un impegno (schema 2).
+  await db.sentences.add({
+    id: 'f1',
+    verbId: w.id,
+    agentId: w.id,
+    objectId: w.id,
+    text: 'La mamma beve il caffè',
+    audioId: voce.id,
+  });
+  await db.dialogues.add({
+    id: 'd1',
+    title: 'Al bar',
+    lines: [
+      { who: 'altro', text: 'Buongiorno!' },
+      { who: 'lei', text: 'Un caffè, per favore.', audioId: voce.id },
+    ],
+  });
+  await db.agenda.add({ id: 'a1', time: '10:30', weekdays: [1, 3], label: 'Medicina' });
   await salvaImpostazioni(db, {
     patientName: 'Prova',
     pinHash: 'pbkdf2-sha256$1$a$b',
@@ -81,6 +99,9 @@ async function istantanea(db: ParoleMieDB) {
   return {
     words: await db.words.orderBy('id').toArray(),
     themes: await db.themes.orderBy('id').toArray(),
+    sentences: await db.sentences.orderBy('id').toArray(),
+    dialogues: await db.dialogues.orderBy('id').toArray(),
+    agenda: await db.agenda.orderBy('id').toArray(),
     attempts: await db.attempts.orderBy('id').toArray(),
     sessions: await db.sessions.orderBy('id').toArray(),
     wordProgress: await db.wordProgress.orderBy('wordId').toArray(),
@@ -106,6 +127,30 @@ describe('backup (CARE-4, criterio §13)', () => {
     const destinazione = await nuovoDb();
     await importaBackup(destinazione, bytes);
     expect(await istantanea(destinazione)).toEqual(await istantanea(origine));
+  });
+
+  it('importa un backup dello schema 1, senza le tabelle di M3', async () => {
+    const origine = await nuovoDb();
+    await popola(origine);
+    const { bytes } = await esportaBackup(origine);
+    // Si riscrive il backup come lo avrebbe fatto M2: schema 1, niente frasi, dialoghi, agenda.
+    const { unzipSync } = await import('fflate');
+    const file = unzipSync(bytes);
+    const leggi = (nome: string) =>
+      JSON.parse(new TextDecoder().decode(file[nome])) as Record<string, unknown>;
+    const dati = leggi('dati.json');
+    delete dati['sentences'];
+    delete dati['dialogues'];
+    delete dati['agenda'];
+    const manifesto = { ...leggi('manifest.json'), schemaVersion: 1 };
+    file['dati.json'] = strToU8(JSON.stringify(dati));
+    file['manifest.json'] = strToU8(JSON.stringify(manifesto));
+
+    const destinazione = await nuovoDb();
+    await importaBackup(destinazione, zipSync(file));
+    expect(await destinazione.words.count()).toBe(1);
+    expect(await destinazione.sentences.count()).toBe(0);
+    expect(await destinazione.agenda.count()).toBe(0);
   });
 
   it('l’importazione sostituisce i dati esistenti (C3)', async () => {

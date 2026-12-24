@@ -70,3 +70,16 @@ describe('parola conquistata (PROG-2, Q4)', () => {
     expect(eNuovaConquista(due, due)).toBe(false);
   });
 });
+
+describe('denominazione dei verbi (EX-AZI, decisione I2)', () => {
+  it('«Azioni» senza aiuti conta per la conquista come «Dillo tu»', () => {
+    expect(eDettaSenzaAiuto(detta('2026-12-21T10:00', { exercise: 'AZI' }))).toBe(true);
+    expect(
+      giorniSenzaAiuto([
+        detta('2026-12-21T10:00', { exercise: 'AZI' }),
+        detta('2026-12-22T10:00'),
+        detta('2026-12-23T10:00', { exercise: 'FRA' }),
+      ]),
+    ).toEqual(['2026-12-21', '2026-12-22']);
+  });
+});

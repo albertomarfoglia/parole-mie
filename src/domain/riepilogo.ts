@@ -1,6 +1,7 @@
 /**
  * Riepilogo della fine sessione (FB-4, FB-5): solo sforzo e conquiste, mai errori.
  */
+import { eDenominazione } from './conquista';
 import { eSuccesso } from './livelli';
 import { aggiungiGiorni, inizioSettimana } from './tempo';
 import { inMinuti } from './tempoAttivo';
@@ -54,7 +55,7 @@ export function riepilogoSessione(dati: {
   const dopo = inMinuti(dati.msOggiPrima + dati.msSessione);
   const dette = new Set(
     dati.tentativiSessione
-      .filter((t) => t.exercise === 'NOM' && eSuccesso(t) && t.wordId)
+      .filter((t) => eDenominazione(t.exercise) && eSuccesso(t) && t.wordId)
       .map((t) => t.wordId),
   );
   return {

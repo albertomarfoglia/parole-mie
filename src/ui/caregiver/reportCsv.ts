@@ -6,6 +6,7 @@ import {
   inCsv,
   type RigaCognitivo,
   type RigaParola,
+  type RigaSenzaParola,
   type RigaSettimana,
   type ValoreCsv,
 } from '../../domain/report';
@@ -76,6 +77,29 @@ export function tabellaParole(righe: readonly RigaParola[]): Tabella {
       percento(p.accuratezza),
       p.aiutoMedio,
       r.andamenti[p.andamento],
+    ]),
+  };
+}
+
+export function tabellaDialoghi(righe: readonly RigaSenzaParola[]): Tabella {
+  return {
+    intestazione: [
+      c.esercizio,
+      c.battute,
+      c.senzaAiuti,
+      c.accuratezza,
+      c.aiutoMedio,
+      c.minuti,
+      c.livello,
+    ],
+    righe: righe.map((d) => [
+      nomeEsercizio(d.esercizio),
+      d.tentativi,
+      d.senzaAiuti,
+      percento(d.accuratezza),
+      d.aiutoMedio,
+      d.minuti,
+      d.livello,
     ]),
   };
 }

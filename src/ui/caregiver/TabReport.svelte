@@ -1,6 +1,7 @@
 <!--
   Report per il logopedista (CARE-6, COG-2): minuti per settimana, accuratezza senza aiuti e aiuto
-  medio per parola ed esercizio, con l'andamento; per i cognitivi solo minuti e livello.
+  medio per parola ed esercizio, con l'andamento; i dialoghi a parte (EX-DIA); per i cognitivi
+  solo minuti e livello.
   Si stampa dalla pagina (la barra e i pulsanti non escono) e ogni tabella si scarica in CSV.
 -->
 <script lang="ts">
@@ -10,13 +11,19 @@
   import { tutteLeParole } from '../../data/repository/parole';
   import { tutteLeSessioni } from '../../data/repository/sessioni';
   import { elencoTemi } from '../../data/repository/temi';
-  import { righeCognitivi, righeParole, righeSettimane } from '../../domain/report';
+  import {
+    righeCognitivi,
+    righeParole,
+    righeSenzaParola,
+    righeSettimane,
+  } from '../../domain/report';
   import { giornoLocale } from '../../domain/tempo';
   import { fmt, testi } from '../../i18n/it';
   import {
     cellaPagina,
     csvDi,
     tabellaCognitivi,
+    tabellaDialoghi,
     tabellaParole,
     tabellaSettimane,
     type Tabella,
@@ -26,7 +33,7 @@
   const db = getDb();
   const dataLunga = new Intl.DateTimeFormat('it-IT', { dateStyle: 'long' });
 
-  type Chiave = 'settimane' | 'parole' | 'cognitivi';
+  type Chiave = 'settimane' | 'parole' | 'dialoghi' | 'cognitivi';
   let tabelle = $state<Record<Chiave, Tabella> | undefined>(undefined);
   let creato = $state(Date.now());
 
@@ -52,6 +59,7 @@
             now,
           }),
         ),
+        dialoghi: tabellaDialoghi(righeSenzaParola(tentativi)),
         cognitivi: tabellaCognitivi(righeCognitivi(tentativi)),
       };
     })();
@@ -72,6 +80,7 @@
   const SEZIONI: readonly { chiave: Chiave; titolo: string; vuoto: string }[] = [
     { chiave: 'settimane', titolo: t.settimane, vuoto: t.vuoto },
     { chiave: 'parole', titolo: t.parole, vuoto: t.nessunaParola },
+    { chiave: 'dialoghi', titolo: t.dialoghi, vuoto: t.nessunDialogo },
     { chiave: 'cognitivi', titolo: t.cognitivi, vuoto: t.nessunCognitivo },
   ];
 </script>
@@ -105,6 +114,7 @@
       {/if}
     </div>
     {#if chiave === 'cognitivi'}<p class="nota">{t.cognitiviNota}</p>{/if}
+    {#if chiave === 'dialoghi'}<p class="nota">{t.dialoghiNota}</p>{/if}
     {#if tabella.righe.length === 0}
       <p class="nota">{vuoto}</p>
     {:else}

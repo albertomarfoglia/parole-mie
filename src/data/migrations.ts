@@ -29,6 +29,24 @@ export const MIGRATIONS: readonly Migration[] = [
       settings: '',
     },
   },
+  {
+    // M3: frasi di «Chi fa cosa», dialoghi e agenda (EX-FRA, EX-DIA, COG-4). Tabelle nuove e
+    // vuote: nessun dato da trasformare.
+    version: 2,
+    stores: {
+      words: 'id, themeId, kind, createdAt',
+      themes: 'id, order',
+      media: 'id, kind',
+      sequences: 'id',
+      attempts: 'id, wordId, sessionId, exercise, at, [wordId+exercise]',
+      sessions: 'id, startedAt',
+      wordProgress: 'wordId, dueAt, box',
+      settings: '',
+      sentences: 'id, verbId',
+      dialogues: 'id',
+      agenda: 'id',
+    },
+  },
 ];
 
 export function ultimaVersione(migrazioni: readonly Migration[]): number {

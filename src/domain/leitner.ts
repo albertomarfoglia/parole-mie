@@ -6,6 +6,7 @@
  *   con l'aiuto 3 (parola intera) o «Ancora» → torna alla scatola 1.
  * - La paziente non vede mai le scatole.
  */
+import { eDenominazione } from './conquista';
 import { aggiungiGiorni, inizioGiorno } from './tempo';
 import type { Attempt, WordProgress } from './types';
 
@@ -48,7 +49,7 @@ export function prossimoRipasso(box: Scatola, at: number): number {
 }
 
 export function aggiornaLeitner(stato: StatoLeitner, t: TentativoLeitner): StatoLeitner {
-  if (t.exercise !== 'NOM') return stato;
+  if (!eDenominazione(t.exercise)) return stato;
   const m = movimento(t);
   const box: Scatola =
     m === 'torna' ? 1 : m === 'sale' ? (Math.min(stato.box + 1, 5) as Scatola) : stato.box;

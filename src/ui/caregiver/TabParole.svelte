@@ -7,6 +7,8 @@
   import type { Theme, Word, WordProgress } from '../../domain/types';
   import { getDb } from '../../data/db';
   import {
+    caricaDialoghiDemo,
+    caricaFrasiDemo,
     caricaParoleDemo,
     caricaSequenzeDemo,
     ciSonoParoleDemo,
@@ -56,9 +58,16 @@
     occupato = true;
     messaggio = { testo: t.demo.caricando, tipo: 'nota' };
     try {
-      const { fileDemoNelBrowser, fileSequenzaNelBrowser } = await import('../../demo/carica');
+      const {
+        audioFraseNelBrowser,
+        fileDemoNelBrowser,
+        fileDialogoNelBrowser,
+        fileSequenzaNelBrowser,
+      } = await import('../../demo/carica');
       const n = await caricaParoleDemo(db, testi.caregiver.temi.iniziali, fileDemoNelBrowser);
       await caricaSequenzeDemo(db, fileSequenzaNelBrowser);
+      await caricaFrasiDemo(db, audioFraseNelBrowser);
+      await caricaDialoghiDemo(db, fileDialogoNelBrowser);
       messaggio = { testo: fmt(t.demo.caricate, { n }), tipo: 'nota' };
     } catch {
       messaggio = { testo: t.demo.errore, tipo: 'avviso' };

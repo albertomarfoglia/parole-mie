@@ -18,16 +18,22 @@ export async function eliminaMedia(db: ParoleMieDB, id: string): Promise<void> {
 
 /** Media ancora usati da parole, temi, sequenze o impostazioni (saluto, complimenti, sorprese). */
 export async function mediaInUso(db: ParoleMieDB): Promise<Set<string>> {
-  const [parole, temi, sequenze, impostazioni] = await Promise.all([
+  const [parole, temi, sequenze, impostazioni, frasi, dialoghi, agenda] = await Promise.all([
     db.words.toArray(),
     db.themes.toArray(),
     db.sequences.toArray(),
     db.settings.toArray(),
+    db.sentences.toArray(),
+    db.dialogues.toArray(),
+    db.agenda.toArray(),
   ]);
   const ids = [
     ...parole.flatMap((w) => [w.imageId, w.audioWordId, w.audioFirstSyllableId, w.videoId]),
     ...temi.map((t) => t.imageId),
     ...sequenze.flatMap((s) => s.steps.flatMap((p) => [p.imageId, p.audioId])),
+    ...frasi.map((f) => f.audioId),
+    ...dialoghi.flatMap((d) => [d.imageId, ...d.lines.map((b) => b.audioId)]),
+    ...agenda.flatMap((a) => [a.imageId, a.audioId]),
     ...impostazioni.flatMap((s) => [
       s.greetingAudioId,
       ...s.praiseAudioIds,
@@ -36,6 +42,23 @@ export async function mediaInUso(db: ParoleMieDB): Promise<Set<string>> {
     ]),
   ];
   return new Set(ids.filter((id): id is string => id !== undefined && id !== ''));
+}
+
+/**
+ * Tabelle lette da `mediaInUso`: una transazione che chiama `eliminaMediaNonUsati` deve
+ * includerle tutte, oltre a quelle che modifica.
+ */
+export function tabelleDeiMedia(db: ParoleMieDB) {
+  return [
+    db.media,
+    db.words,
+    db.themes,
+    db.sequences,
+    db.settings,
+    db.sentences,
+    db.dialogues,
+    db.agenda,
+  ];
 }
 
 /** Elimina i media indicati che nessuno usa più. */

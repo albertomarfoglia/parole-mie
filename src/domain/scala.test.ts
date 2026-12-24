@@ -59,8 +59,13 @@ describe('gradinoSuperato', () => {
     expect(gradinoSuperato(4, [...due, t('NOM', '2026-12-23')])).toBe(true);
   });
 
-  it('il gradino 6 si supera con Chi fa cosa o con i Dialoghi', () => {
-    expect(gradinoSuperato(6, [t('FRA', '2026-12-21'), t('DIA', '2026-12-22')])).toBe(true);
+  it('il gradino 6 si supera solo con Chi fa cosa: i dialoghi non hanno parole (I4)', () => {
+    expect(gradinoSuperato(6, [t('FRA', '2026-12-21'), t('FRA', '2026-12-22')])).toBe(true);
+    expect(gradinoSuperato(6, [t('FRA', '2026-12-21'), t('DIA', '2026-12-22')])).toBe(false);
+  });
+
+  it('per i verbi con un video «Azioni» vale come «Dillo tu» (I2)', () => {
+    expect(gradinoSuperato(3, [t('AZI', '2026-12-21'), t('NOM', '2026-12-22')])).toBe(true);
   });
 });
 

@@ -18,7 +18,7 @@ La specifica completa, con le fonti scientifiche, è in [`docs/SPEC.md`](docs/SP
 
 ## Stato
 
-In sviluppo. Fatte le milestone M0 (scheletro), M1 (le prime parole: Ascolta e scegli, Dillo tu, area caregiver, backup, progressi) e M2 (Leggi e abbina, Scrivi, Componi, Ricorda la sequenza, Metti in ordine, album, cammino, umore, sorprese, scelta del tema, promemoria e report per il logopedista). Vedi [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
+In sviluppo. Fatte le milestone M0 (scheletro), M1 (le prime parole: Ascolta e scegli, Dillo tu, area caregiver, backup, progressi) e M2 (Leggi e abbina, Scrivi, Componi, Ricorda la sequenza, Metti in ordine, album, cammino, umore, sorprese, scelta del tema, promemoria e report per il logopedista). In corso M3: Azioni con i video di famiglia, Chi fa cosa, dialoghi, Ascolta e fermati, Era questa? e agenda illustrata. Vedi [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
 
 ## Installazione sul tablet
 
@@ -125,11 +125,11 @@ TypeScript resta alla 6.0 perché typescript-eslint 8.77 non supporta ancora la 
 
 ### Parole di prova
 
-Nell'area caregiver, scheda Parole, «Carica parole di prova» aggiunge 80 parole d'uso quotidiano (28 oggetti di casa, 28 cibi, 12 di famiglia e 12 fuori casa) con immagine, sillabe e i due audio, per provare l'app senza dati personali (PRIV-3). «Togli parole di prova» le elimina con i loro progressi e tentativi; le parole del caregiver restano. I file stanno in `src/demo/` e si caricano solo quando servono.
+Nell'area caregiver, scheda Parole, «Carica parole di prova» aggiunge 88 parole d'uso quotidiano (32 di casa, 31 di cibo e bevande, 12 di famiglia e 13 fuori casa, tra cui 8 azioni senza video) con immagine, sillabe e i due audio, per provare l'app senza dati personali (PRIV-3). Con le parole arrivano anche 3 sequenze di «Metti in ordine», 6 frasi di «Chi fa cosa» e 2 dialoghi («Al bar», «Al telefono»), con la voce sintetica. «Togli parole di prova» le elimina con i loro progressi e tentativi, insieme a sequenze, frasi e dialoghi di prova; le parole del caregiver restano. I file stanno in `src/demo/` e si caricano solo quando servono.
 
 Immagini delle parole di prova: [OpenMoji](https://openmoji.org/) 16.0.0, «the open-source emoji and icon project», licenza [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). I file SVG in `src/demo/immagini/` sono quelli originali; nell'app diventano WebP quadrati su fondo bianco. Chi li modifica deve ridistribuirli con la stessa licenza.
 
-Voce sintetica delle frasi di feedback: Piper `it_IT-paola-medium` ([rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices/tree/main/it/it_IT/paola/medium)), addestrata su registrazioni di Paola rilasciate CC0 a partire da un modello di base addestrato sul dataset Hi-Fi TTS (Bakhturina et al., 2021, CC BY 4.0). I disegni in `tests/fixtures/` sono originali del progetto.
+Voce sintetica delle frasi di feedback: Piper `it_IT-paola-medium` ([rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices/tree/main/it/it_IT/paola/medium)), addestrata su registrazioni di Paola rilasciate CC0 a partire da un modello di base addestrato sul dataset Hi-Fi TTS (Bakhturina et al., 2021, CC BY 4.0). I disegni e il video di prova (`azione.webm`, un cerchio che si muove) in `tests/fixtures/` sono originali del progetto.
 
 ## Licenza
 

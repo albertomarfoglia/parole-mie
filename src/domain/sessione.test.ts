@@ -358,3 +358,131 @@ describe('difficoltà adattiva nella sessione (NAME-7)', () => {
     expect(piuFacili(passi, 1).map(idDi)).toEqual(['lunga', 'corta', 'media', 'lunga']);
   });
 });
+
+describe('fasi 3 e 4: Azioni, Chi fa cosa, dialoghi, nuovi cognitivi (decisione I7)', () => {
+  const verbo = (id: string, video = true): ParolaSessione => ({
+    ...parola(id, ['man', id]),
+    kind: 'verb',
+    ...(video ? { videoId: `v-${id}` } : {}),
+  });
+  const persona = (id: string): ParolaSessione => ({ ...parola(id, ['ma', 'm']), kind: 'name' });
+  const cosa = (id: string): ParolaSessione => ({ ...parola(id, ['pa', id]), kind: 'noun' });
+  const persone = ['mamma', 'papà', 'nonna', 'nonno'].map(persona);
+  const cose = ['pane', 'mela', 'pasta', 'uva', 'riso', 'latte', 'tè', 'miele'].map(cosa);
+  const verbi = [verbo('mangiare'), verbo('bere', false)];
+  const tutte = [...verbi, ...persone, ...cose];
+  const fase3: DatiSessione<ParolaSessione>['eserciziAttivi'] = ['ASC', 'NOM', 'AZI', 'FRA'];
+
+  it('nel nucleo i verbi con un video fanno «Azioni», gli altri «Dillo tu»', () => {
+    const piano = generaSessione(dati(verbi, { eserciziAttivi: fase3 }));
+    const nucleo = piano.passi.filter((p) => p.fase === 'nucleo');
+    expect(nucleo.find((p) => idDi(p) === 'mangiare')?.esercizio).toBe('AZI');
+    expect(nucleo.find((p) => idDi(p) === 'bere')?.esercizio).toBe('NOM');
+    const senzaAzi = generaSessione(dati(verbi));
+    expect(senzaAzi.passi.some((p) => p.esercizio === 'AZI')).toBe(false);
+  });
+
+  it('«Chi fa cosa» sui verbi del nucleo con una frase possibile, al massimo 2', () => {
+    const frasi = [
+      { id: 'f1', verbId: 'mangiare', agentId: 'mamma', objectId: 'pane' },
+      { id: 'f2', verbId: 'bere', agentId: 'nonno', objectId: 'latte' },
+      { id: 'f3', verbId: 'bere', agentId: 'nonno', objectId: 'inesistente' },
+    ];
+    const d = dati(tutte, { eserciziAttivi: fase3, frasi, parolePerSessione: 4 }, [
+      prog('mangiare'),
+      prog('bere'),
+      prog('mamma', { dueAt: ORA + GIORNO }),
+      prog('pane', { dueAt: ORA + 2 * GIORNO }),
+    ]);
+    const piano = generaSessione(d);
+    expect(piano.secondoCanale).toBe(4);
+    const secondo = risolviSecondoCanale(piano, d, []);
+    const fra = secondo.filter((p) => p.esercizio === 'FRA');
+    expect(fra.map((p) => ('frase' in p ? p.frase : '')).sort()).toEqual(['f1', 'f2']);
+    expect(fra.map(idDi).sort()).toEqual(['bere', 'mangiare']);
+  });
+
+  it('i verbi con una frase entrano nel secondo canale anche se sono in fondo al nucleo', () => {
+    const lungo = { ...verbo('mangiare'), syllables: ['man', 'gia', 're'] };
+    const parole = [lungo, ...persone, ...cose];
+    const frasi = [{ id: 'f1', verbId: 'mangiare', agentId: 'mamma', objectId: 'pane' }];
+    const d = dati(parole, { eserciziAttivi: [...fase3, 'LEG'], frasi, parolePerSessione: 13 });
+    const piano = generaSessione(d);
+    const nucleo = piano.passi.filter((p) => p.fase === 'nucleo').map(idDi);
+    expect(nucleo.indexOf('mangiare')).toBeGreaterThanOrEqual(piano.secondoCanale);
+    const secondo = risolviSecondoCanale(piano, d, []);
+    expect(secondo).toContainEqual(expect.objectContaining({ esercizio: 'FRA', frase: 'f1' }));
+  });
+
+  it('«Ancora» in «Azioni» porta a «Componi» come in «Dillo tu»', () => {
+    const d = dati(verbi, { eserciziAttivi: [...fase3, 'SIL'] });
+    const piano = generaSessione(d);
+    const secondo = risolviSecondoCanale(piano, d, [
+      { wordId: 'mangiare', exercise: 'AZI', result: 'again', hintsUsed: 2 },
+    ]);
+    expect(secondo[0]).toMatchObject({ esercizio: 'SIL', parola: { id: 'mangiare' } });
+  });
+
+  it('dalla fase 4 un dialogo prima della chiusura, contato nei pallini', () => {
+    const d = dati(tutte, { eserciziAttivi: [...fase3, 'DIA'], dialoghi: [{ id: 'bar' }] });
+    const piano = generaSessione(d);
+    expect(piano.dialogo).toEqual({ esercizio: 'DIA', fase: 'dialogo', dialogo: 'bar' });
+    expect(passiPrevisti(piano)).toBe(
+      piano.passi.length + piano.secondoCanale + 1 + (piano.chiusura ? 1 : 0),
+    );
+    expect(generaSessione(dati(tutte, { dialoghi: [{ id: 'bar' }] })).dialogo).toBeUndefined();
+    expect(
+      generaSessione(dati(tutte, { eserciziAttivi: ['ASC', 'NOM', 'DIA'] })).dialogo,
+    ).toBeUndefined();
+  });
+
+  it('i giorni cognitivi ruotano fra i quattro esercizi possibili', () => {
+    const foto = tutte.map((p) => `img-${p.id}`);
+    const eserciziAttivi: DatiSessione<ParolaSessione>['eserciziAttivi'] = [
+      'ASC',
+      'NOM',
+      'COG-SEQ',
+      'COG-ORD',
+      'COG-ASF',
+      'COG-NBK',
+    ];
+    const visti = Array.from({ length: 8 }, (_, n) => {
+      const piano = generaSessione(
+        dati(tutte, {
+          now: ORA + n * GIORNO,
+          eserciziAttivi,
+          fotoCognitive: foto,
+          sequenze: [{ id: 'caffe', passi: 4 }],
+        }),
+      );
+      return piano.passi.find((p) => p.fase === 'riscaldamento')?.esercizio;
+    });
+    const cognitivi = visti.filter((e) => e?.startsWith('COG'));
+    expect(cognitivi).toHaveLength(4);
+    expect([...cognitivi].sort()).toEqual(['COG-ASF', 'COG-NBK', 'COG-ORD', 'COG-SEQ']);
+  });
+
+  it('«Ascolta e fermati» non c’è senza 3 persone con la voce', () => {
+    for (let n = 0; n < 8; n++) {
+      const piano = generaSessione(
+        dati([...persone.slice(0, 2), ...cose], {
+          now: ORA + n * GIORNO,
+          eserciziAttivi: ['NOM', 'COG-ASF'],
+        }),
+      );
+      expect(piano.passi.some((p) => p.esercizio === 'COG-ASF')).toBe(false);
+    }
+  });
+
+  it('«Azioni» conta per i 3 aiuti di fila e per le parole più facili (NAME-7)', () => {
+    const t = { exercise: 'AZI' as const, hintMode: 'prova' as const, hintsUsed: 3 as const };
+    expect(troppiAiutiDiFila([t, t, t])).toBe(true);
+    const lunga = { ...verbo('lunga'), syllables: ['te', 'le', 'fo'] };
+    const corta = { ...parola('corta', ['va']), kind: 'verb' as const };
+    const passi: PassoSessione[] = [
+      { esercizio: 'AZI', fase: 'nucleo', parola: lunga },
+      { esercizio: 'NOM', fase: 'nucleo', parola: corta },
+    ];
+    expect(piuFacili(passi, 0).map(idDi)).toEqual(['corta', 'lunga']);
+  });
+});

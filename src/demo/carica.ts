@@ -2,7 +2,8 @@
  * Prepara i file di una parola o di una sequenza di prova nel browser: l'SVG di OpenMoji diventa un WebP
  * quadrato di 1024 px su fondo bianco, come le foto del caregiver (PERF-3).
  */
-import type { FileDemo, FileSequenzaDemo } from '../data/repository/demo';
+import type { FileDemo, FileDialogoDemo, FileSequenzaDemo } from '../data/repository/demo';
+import { chiaveAudioBattuta, chiaveAudioFrase, type DialogoDemo, type FraseDemo } from './frasi';
 import type { ParolaDemo } from './parole';
 import { chiaveAudioPasso, type SequenzaDemo } from './sequenze';
 
@@ -41,6 +42,21 @@ export async function fileSequenzaNelBrowser(s: SequenzaDemo): Promise<FileSeque
       audio: await audioDiPasso(chiaveAudioPasso(s.chiave, i)),
     })),
   );
+}
+
+export async function audioFraseNelBrowser(f: FraseDemo): Promise<Blob> {
+  const { audioDiPasso } = await import('./file');
+  return audioDiPasso(chiaveAudioFrase(f.chiave));
+}
+
+export async function fileDialogoNelBrowser(d: DialogoDemo): Promise<FileDialogoDemo> {
+  const { audioDiPasso, svgDi } = await import('./file');
+  return {
+    immagine: await svgInWebp(await svgDi(d)),
+    battute: await Promise.all(
+      d.battute.map((_b, i) => audioDiPasso(chiaveAudioBattuta(d.chiave, i))),
+    ),
+  };
 }
 
 export async function fileDemoNelBrowser(p: ParolaDemo): Promise<FileDemo> {

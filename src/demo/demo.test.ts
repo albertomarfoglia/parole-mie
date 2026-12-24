@@ -2,18 +2,43 @@ import { describe, expect, it } from 'vitest';
 import { sillaba, sillabeCoerenti } from '../domain/sillabe';
 import { testi } from '../i18n/it';
 import { audioDi, audioDiPasso, svgDi } from './file';
+import { chiaveAudioBattuta, chiaveAudioFrase, DIALOGHI_DEMO, FRASI_DEMO } from './frasi';
 import { PAROLE_DEMO } from './parole';
 import { chiaveAudioPasso, SEQUENZE_DEMO } from './sequenze';
 
 describe('pacchetto dimostrativo', () => {
-  it('80 parole, soprattutto di casa e di cibo, con chiavi diverse', () => {
-    expect(PAROLE_DEMO).toHaveLength(80);
-    expect(new Set(PAROLE_DEMO.map((p) => p.chiave)).size).toBe(80);
+  it('88 parole, soprattutto di casa e di cibo, con chiavi diverse', () => {
+    expect(PAROLE_DEMO).toHaveLength(88);
+    expect(new Set(PAROLE_DEMO.map((p) => p.chiave)).size).toBe(88);
+    expect(PAROLE_DEMO.filter((p) => p.tipo === 'verb')).toHaveLength(8);
     const perTema = testi.caregiver.temi.iniziali.map(
       (_, tema) => PAROLE_DEMO.filter((p) => p.tema === tema).length,
     );
-    expect(perTema).toEqual([12, 28, 28, 12]);
+    expect(perTema).toEqual([12, 32, 31, 13]);
   });
+
+  const tipoDi = (chiave: string) => PAROLE_DEMO.find((p) => p.chiave === chiave)?.tipo ?? 'noun';
+
+  it.each(FRASI_DEMO.map((f) => [f.testo, f]))(
+    'frase «%s»: persona, azione e oggetto del pacchetto, con audio (EX-FRA)',
+    async (_, f) => {
+      expect([tipoDi(f.chi), tipoDi(f.azione), tipoDi(f.cosa)]).toEqual(['name', 'verb', 'noun']);
+      expect((await audioDiPasso(chiaveAudioFrase(f.chiave))).size).toBeGreaterThan(1000);
+    },
+  );
+
+  it.each(DIALOGHI_DEMO.map((d) => [d.titolo, d]))(
+    'dialogo «%s»: da 2 a 4 battute con audio, almeno una sua (EX-DIA)',
+    async (_, d) => {
+      expect(d.battute.length).toBeGreaterThanOrEqual(2);
+      expect(d.battute.length).toBeLessThanOrEqual(4);
+      expect(d.battute.some((b) => b.chi === 'lei')).toBe(true);
+      expect(await svgDi(d)).not.toMatch(/https?:\/\/(?!www\.w3\.org)/);
+      for (const i of d.battute.keys()) {
+        expect((await audioDiPasso(chiaveAudioBattuta(d.chiave, i))).size).toBeGreaterThan(1000);
+      }
+    },
+  );
 
   it.each(PAROLE_DEMO.map((p) => [p.testo, p]))('«%s»: sillabe, immagine e audio', async (_, p) => {
     expect(sillabeCoerenti(p.testo, p.sillabe)).toBe(true);
