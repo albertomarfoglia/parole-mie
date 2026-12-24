@@ -47,6 +47,13 @@ export const testi = {
     giorniSettimana: 'giorni su 7',
     conquistate: 'parole conquistate',
     conquistata: 'parola conquistata',
+    /** FB-6: 4 giorni di pratica su 7 nella settimana. */
+    obiettivo: 'Obiettivo raggiunto',
+    album: 'Il mio album',
+    avanti: 'Avanti',
+    /** Solo per gli screen reader: i pulsanti delle pagine dell'album. */
+    paginaPrima: 'Pagina prima dell’album',
+    paginaDopo: 'Pagina dopo dell’album',
   },
   traguardo: {
     /** Sotto il numero dei minuti fatti oggi, es. "di 15 min". */

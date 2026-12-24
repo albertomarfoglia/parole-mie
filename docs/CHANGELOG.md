@@ -78,6 +78,8 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
   - Nel riscaldamento a giorni alterni, alternando i due esercizi (COG-1, H9).
   - Impostazioni: gli esercizi cognitivi si possono attivare solo dopo aver segnato il parere favorevole del logopedista o del neuropsicologo; togliendolo si spengono, con la nota che non sono un test (COG-5, COG-2).
   - Area caregiver, nuova scheda «Sequenze»: elenco con le anteprime dei passi; editor con nome dell'attività e 3–5 passi, ognuno con foto (ritagliata al centro, quadrata), una o due parole e la voce del caregiver; i passi si spostano con «su» e «giù» e si possono togliere o aggiungere (COG-3).
+- **M2.5 · Album, cammino, umore, sorprese e temi**
+  - «I miei progressi» con l'album delle figurine: le parole conquistate a colori (verde-acqua, arancio, blu, in ordine di conquista), le altre in grigio da trovare; pagine di 8 con «Avanti» e «Indietro», senza scorrimento. I giorni della settimana contano verso l'obiettivo clemente di 4 su 7, con «Obiettivo raggiunto». La pagina sta in una schermata (PROG-3, PROG-4, FB-6, decisione H5).
 
 ### Modificato
 - SPEC A11Y-4: contrasto ≥ 4,5:1 per il testo grande e ≥ 3:1 per le icone, con le tonalità derivate del tema (decisione D1).
