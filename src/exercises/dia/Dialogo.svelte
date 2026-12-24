@@ -1,7 +1,9 @@
 <!--
   Dialogo personale (EX-DIA, SCR-1, SCR-2, decisione I4).
   1. «Leggiamo insieme»: le battute scorrono con la voce del caregiver e la parola che si sente
-     si illumina (in proporzione alle sillabe, senza allineamento vero).
+     si illumina (in proporzione alle sillabe, senza allineamento vero). Se le battute non
+     stanno tutte nello schermo, l'elenco segue da solo quella che si sente: niente
+     scorrimento a mano (A11Y-3).
   2. «Ora tu!»: per ogni battuta sua si sente prima quella dell'altra persona, poi lei la
      ripete con l'aiuto del suo livello: testo intero, solo le prime parole, solo la foto.
      «Aiuto» mostra e fa sentire la battuta intera. Dopo «Detta!» o «Ancora» la battuta giusta
@@ -65,6 +67,19 @@
   let aiutoChiesto = $state(false);
   let esiti = $state<{ detta: boolean; aiuto: boolean }[]>([]);
   let chiuso = false;
+  let elenco = $state<HTMLOListElement | undefined>(undefined);
+
+  // La battuta che si sente resta sempre in vista, al centro se le battute non c'entrano.
+  $effect(() => {
+    const i = suona;
+    if (!elenco || i < 0) return;
+    const fumetto = elenco.children[i];
+    if (!(fumetto instanceof HTMLElement)) return;
+    const centro = fumetto.offsetTop - (elenco.clientHeight - fumetto.offsetHeight) / 2;
+    const calmo = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true;
+    // `scrollTo` può mancare fuori dai browser veri (per esempio nei test con jsdom).
+    elenco.scrollTo?.({ top: Math.max(0, centro), behavior: calmo ? 'auto' : 'smooth' });
+  });
 
   const attuale = $derived(sue[turno] ?? -1);
   const battuta = $derived(righe[attuale]);
@@ -155,7 +170,7 @@
   <section class="corpo">
     {#if fase === 'insieme'}
       <p class="invito">{t.leggiInsieme}</p>
-      <ol class="battute" aria-label={t.dialogo}>
+      <ol class="battute" aria-label={t.dialogo} bind:this={elenco} data-testid="battute-insieme">
         {#each righe as b, i (i)}
           <li class={['fumetto', b.who, { suona: suona === i }]} lang="it">
             {@render parole(b, i)}
@@ -232,7 +247,7 @@
   .dialogo {
     flex: 1;
     display: grid;
-    grid-template-columns: minmax(220px, 0.32fr) 1fr;
+    grid-template-columns: minmax(180px, 0.26fr) 1fr;
     gap: 32px;
     min-height: 0;
   }
@@ -278,22 +293,27 @@
   .battute {
     flex: 1;
     min-height: 0;
+    /* Si scorre solo dal codice, per seguire la battuta che si sente. */
     overflow: hidden;
+    position: relative;
     margin: 0;
-    padding: 0;
+    /* Spazio per il bordo e l'evidenziazione della prima e dell'ultima battuta. */
+    padding: 6px 4px;
     list-style: none;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: 16px;
+    /* «safe»: se le battute non c'entrano, la prima resta in alto e non viene tagliata. */
+    justify-content: safe center;
+    gap: 12px;
   }
 
   .fumetto {
-    max-width: 85%;
-    padding: 16px 24px;
+    flex: none;
+    max-width: 92%;
+    padding: 12px 22px;
     border-radius: 28px;
     font-size: var(--misura-testo-etichetta);
-    line-height: 1.35;
+    line-height: 1.3;
     background: var(--colore-superficie);
     border: 3px solid var(--colore-bordo);
     align-self: flex-start;
@@ -343,6 +363,49 @@
   .azioni :global(.big-button) {
     min-width: 200px;
     min-height: 112px;
+  }
+
+  /*
+   * In orizzontale, durante «Leggiamo insieme», «Ascolta» e «Avanti» vanno nella colonna della
+   * scena: così le battute hanno tutta l'altezza e sui tablet più bassi c'entrano intere.
+   */
+  @media (orientation: landscape) {
+    .dialogo[data-fase='insieme'] {
+      grid-template-columns: minmax(220px, 0.28fr) 1fr;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        'scena invito'
+        'scena battute'
+        'azioni battute';
+      row-gap: var(--misura-spazio-min);
+    }
+
+    .dialogo[data-fase='insieme'] .scena {
+      grid-area: scena;
+    }
+
+    .dialogo[data-fase='insieme'] .corpo {
+      display: contents;
+    }
+
+    .dialogo[data-fase='insieme'] .invito {
+      grid-area: invito;
+    }
+
+    .dialogo[data-fase='insieme'] .battute {
+      grid-area: battute;
+    }
+
+    .dialogo[data-fase='insieme'] .azioni {
+      grid-area: azioni;
+      flex-direction: column;
+    }
+
+    .dialogo[data-fase='insieme'] .azioni :global(.big-button) {
+      min-width: 0;
+      width: 100%;
+      min-height: 96px;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

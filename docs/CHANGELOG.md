@@ -133,6 +133,7 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
 - Parole di prova portate da 16 a 80: 28 oggetti di casa, 28 cibi, 12 di famiglia e 12 fuori casa, con nuove icone OpenMoji e audio generati con Piper. Ogni immagine e ogni audio è ora un piccolo file a sé, caricato solo a richiesta, così nessun file si avvicina al limite di 2 MB della cache offline (PRIV-3, PERF-1, PERF-2).
 
 ### Corretto
+- «Leggiamo insieme»: sui tablet con lo schermo più basso la prima e l'ultima battuta non vengono più tagliate. In orizzontale «Ascolta» e «Avanti» stanno nella colonna della scena, i fumetti sono più compatti e, se le battute non c'entrano comunque, l'elenco segue da solo quella che si sente, senza scorrere a mano (EX-DIA, A11Y-3).
 - Impostazioni del caregiver: due caselle toccate in fretta non si sovrascrivono più (i salvataggi vanno in fila).
 - «Ascolta» durante la risposta giusta non viene più coperto dal complimento o da «Ci riproviamo insieme»: la sequenza audio automatica si ferma quando la paziente riascolta (FB-1, FB-3).
 - In «Ascolta e scegli» un doppio tocco su «Avanti» non fa più saltare una parola.
