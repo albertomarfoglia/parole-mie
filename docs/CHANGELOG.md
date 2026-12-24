@@ -134,6 +134,9 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
   - Impostazioni, «Riconoscimento vocale»: scarica (circa 50 MB, solo su richiesta) o togli il modello, accendi l'ascolto dopo il permesso del microfono, scegli la sicurezza richiesta tra 0,50 e 0,95; «Taratura» con 20 parole confermate dal caregiver, accordo e soglia suggerita (ASR-1, ASR-4, decisione J5).
   - vosk-browser nella precache (2,4 MB compressi), il modello fuori (PERF-1, PERF-4).
   - Test end-to-end con Vosk vero e il microfono finto che dice «pane»: si salta se il modello non c'è, come in CI.
+- **M4.4 · Ritmo e melodia**
+  - Nuova schermata «Ritmo e melodia» (EX-RIT, SYL-3, decisione J7): le sillabe si cantano su due note morbide generate dall'app, alta sulla penultima, e si illuminano a ritmo; poi «Insieme» col tamburo da toccare (ogni tocco va bene) e «Tocca a te» con «Detta!» o «Ancora». Alla fine la parola si vede e si sente (FB-1). Livelli: dal 2 in «Tocca a te» resta solo la foto, al 3 si parte da «Insieme».
+  - Nelle Impostazioni la casella «Ritmo e melodia» compare solo in fase 4 e parte spenta, con la nota «Solo su indicazione del logopedista» (EX-4). Nel secondo canale arriva per al massimo 2 parole con «Ancora» o l'aiuto 3.
 
 ### Modificato
 - Pacchetto di prova: altre 19 frasi di «Chi fa cosa» (43 in tutto, ognuna con le foto sbagliate), 7 dialoghi (16: il compleanno, dal parrucchiere, al ristorante, la visita, in autobus, il tempo, la spesa) e 6 sequenze (14: lavarsi le mani, andare a dormire, fare colazione, prendere l'autobus, piantare un fiore, fare la pizza), con la voce Piper (CARE-7, EX-FRA, EX-DIA, COG-ORD).

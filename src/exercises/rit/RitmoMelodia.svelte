@@ -1,0 +1,341 @@
+<!--
+  «Ritmo e melodia» (EX-RIT, SYL-3, decisione J7), ispirato alla Melodic Intonation Therapy.
+  Tre passi, una sola azione principale ciascuno:
+  1. «Ascolta»: le sillabe si cantano su due note e si illuminano, poi si sente la parola;
+  2. «Insieme»: il canto riparte e lei tocca il tamburo a ogni battito (ogni tocco va bene);
+  3. «Tocca a te»: la dice da sola battendo il tamburo, poi «Detta!» o «Ancora».
+  Alla fine la parola si vede e si sente (FB-1). Niente tempo da rispettare (A11Y-6).
+-->
+<script lang="ts">
+  import ArrowRight from '@lucide/svelte/icons/arrow-right';
+  import Check from '@lucide/svelte/icons/check';
+  import Drum from '@lucide/svelte/icons/drum';
+  import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
+  import Volume2 from '@lucide/svelte/icons/volume-2';
+  import { onMount } from 'svelte';
+  import { fermaRiproduzione } from '../../audio/riproduttore';
+  import { battitoTamburo, notaCanto } from '../../audio/suoni';
+  import { riproduciMedia } from '../../audio/voci';
+  import type { EsitoEsercizio } from '../../domain/esercizi/esito';
+  import {
+    BATTITO_MS,
+    esitoRitmo,
+    noteDi,
+    passiDelLivello,
+    sillabeVisibili,
+    type PassoRitmo,
+  } from '../../domain/esercizi/ritmo';
+  import type { Livello } from '../../domain/livelli';
+  import type { Word } from '../../domain/types';
+  import { testi } from '../../i18n/it';
+  import BigButton from '../../ui/components/BigButton.svelte';
+  import ImmagineMedia from '../../ui/components/ImmagineMedia.svelte';
+  import { avviaFesta, diciComplimento, type ContestoFesta } from '../../ui/patient/festa';
+
+  interface Props {
+    parola: Word;
+    livello: Livello;
+    contesto: ContestoFesta;
+    onesito: (esito: EsitoEsercizio) => void;
+    onavanti: () => void;
+  }
+
+  let { parola, livello, contesto, onesito, onavanti }: Props = $props();
+  const t = testi.esercizi;
+  // La sessione rimonta il componente a ogni passo: parola e livello restano fissi.
+  // svelte-ignore state_referenced_locally
+  const passi = passiDelLivello(livello);
+  // svelte-ignore state_referenced_locally
+  const note = noteDi(parola.syllables);
+
+  let indice = $state(0);
+  const passo = $derived<PassoRitmo | 'fine'>(passi[indice] ?? 'fine');
+  /** Sillaba che si sta cantando; -1 a riposo. */
+  let accesa = $state(-1);
+  let cantando = $state(false);
+  /** Il canto del passo è finito: compare «Avanti». */
+  let sentito = $state(false);
+  let colpi = $state(0);
+  let chiuso = false;
+  let timer: ReturnType<typeof setTimeout>[] = [];
+
+  const vediSillabe = $derived(passo === 'fine' || sillabeVisibili(livello, passo));
+
+  function fermaCanto(): void {
+    timer.forEach(clearTimeout);
+    timer = [];
+    accesa = -1;
+    cantando = false;
+  }
+
+  /** Canta le sillabe a ritmo; con `parolaDopo` poi si sente la parola intera. */
+  function canta(parolaDopo: boolean): Promise<void> {
+    fermaCanto();
+    cantando = true;
+    return new Promise((risolvi) => {
+      note.forEach((n, i) => {
+        timer.push(
+          setTimeout(() => {
+            if (chiuso) return;
+            accesa = i;
+            notaCanto(n.alta);
+          }, n.inizioMs),
+        );
+      });
+      timer.push(
+        setTimeout(async () => {
+          accesa = -1;
+          if (parolaDopo && !chiuso) await riproduciMedia(parola.audioWordId);
+          cantando = false;
+          risolvi();
+        }, note.length * BATTITO_MS),
+      );
+    });
+  }
+
+  async function ascolta(): Promise<void> {
+    await canta(true);
+    if (!chiuso) sentito = true;
+  }
+
+  function tamburo(): void {
+    colpi++;
+    if (contesto.soundsOn) battitoTamburo();
+  }
+
+  function prossimo(): void {
+    fermaCanto();
+    fermaRiproduzione();
+    sentito = false;
+    indice++;
+    // «Insieme»: il canto riparte da solo, lei batte con il tamburo.
+    if (passi[indice] === 'insieme') {
+      timer.push(setTimeout(() => void ascolta(), 600));
+    }
+  }
+
+  let esito = $state<EsitoEsercizio | undefined>(undefined);
+
+  function autovaluta(detta: boolean): void {
+    fermaCanto();
+    esito = esitoRitmo(detta);
+    indice = passi.length;
+    onesito(esito);
+    if (detta) avviaFesta('piccolo', contesto);
+    void (async () => {
+      const finita = await riproduciMedia(parola.audioWordId);
+      if (finita && !chiuso && detta) await diciComplimento(contesto);
+    })();
+  }
+
+  function avanti(): void {
+    chiuso = true;
+    fermaCanto();
+    fermaRiproduzione();
+    onavanti();
+  }
+
+  onMount(() => {
+    if (passi[0] === 'insieme') timer.push(setTimeout(() => void ascolta(), 600));
+    return () => {
+      chiuso = true;
+      fermaCanto();
+    };
+  });
+</script>
+
+<div class="ritmo" data-testid="ritmo" data-passo={passo}>
+  <div class="foto">
+    <ImmagineMedia sorgente={parola.imageId} alt="" />
+  </div>
+
+  <div class="lavoro">
+    {#if vediSillabe}
+      <ol class="sillabe" aria-label={t.ritmo.sillabe} lang="it">
+        {#each note as n, i (i)}
+          <li class={['sillaba', { alta: n.alta, accesa: accesa === i }]}>{n.sillaba}</li>
+        {/each}
+      </ol>
+    {/if}
+
+    {#if passo === 'fine'}
+      <p class="parola" lang="it">{parola.text.toLocaleUpperCase('it')}</p>
+      <div class="azioni">
+        <BigButton etichetta={t.avanti} icona={ArrowRight} onclick={avanti} />
+      </div>
+    {:else}
+      {#if passo !== 'ascolta'}
+        {#key colpi}
+          <button
+            type="button"
+            class={['tamburo', { battito: accesa >= 0, colpo: colpi > 0 }]}
+            onclick={tamburo}
+          >
+            <Drum size={72} strokeWidth={2.2} aria-hidden="true" />
+            <span class="etichetta">{t.ritmo.tamburo}</span>
+          </button>
+        {/key}
+      {/if}
+
+      <div class="azioni">
+        {#if passo === 'ascolta' && !sentito}
+          <BigButton
+            etichetta={t.ascolta}
+            icona={Volume2}
+            disabilitato={cantando}
+            onclick={() => void ascolta()}
+          />
+        {:else if passo === 'tocca'}
+          <BigButton etichetta={t.detta} icona={Check} onclick={() => autovaluta(true)} />
+          <BigButton
+            etichetta={t.ancora}
+            icona={RotateCcw}
+            variante="secondario"
+            onclick={() => autovaluta(false)}
+          />
+        {:else if sentito}
+          <BigButton etichetta={t.avanti} icona={ArrowRight} onclick={prossimo} />
+        {/if}
+      </div>
+    {/if}
+  </div>
+</div>
+
+<style>
+  .ritmo {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(240px, 0.7fr) 1fr;
+    gap: 32px;
+    min-height: 0;
+  }
+
+  .foto {
+    min-height: 0;
+    display: flex;
+    border-radius: var(--misura-raggio);
+    background: var(--colore-superficie);
+    padding: 20px;
+  }
+
+  .foto :global(img),
+  .foto :global(.vuota) {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+  }
+
+  .lavoro {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 40px;
+    min-height: 0;
+  }
+
+  .sillabe {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-end;
+    gap: var(--misura-spazio-min);
+  }
+
+  .sillaba {
+    min-width: 120px;
+    min-height: 96px;
+    padding: 0 16px;
+    box-sizing: border-box;
+    border-radius: var(--misura-raggio-piccolo);
+    border: 4px solid var(--colore-bordo);
+    background: var(--colore-superficie);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--misura-testo-parola);
+    font-weight: 700;
+    transition:
+      transform 200ms ease-out,
+      background 200ms ease-out;
+  }
+
+  /* La sillaba con la nota alta sta un po' più su: si vede la melodia. */
+  .sillaba.alta {
+    margin-bottom: 28px;
+  }
+
+  .sillaba.accesa {
+    border-color: var(--colore-ascolto);
+    background: var(--colore-ascolto-tinta);
+    transform: scale(1.1);
+  }
+
+  .tamburo {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    border: none;
+    background: var(--colore-aiuto);
+    color: var(--colore-testo);
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .tamburo.battito {
+    box-shadow: 0 0 0 12px var(--colore-aiuto-tinta);
+  }
+
+  .tamburo.colpo {
+    animation: colpo 250ms ease-out;
+  }
+
+  @keyframes colpo {
+    50% {
+      transform: scale(0.94);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tamburo.colpo {
+      animation: none;
+    }
+
+    .sillaba {
+      transition: none;
+    }
+  }
+
+  .etichetta {
+    font-size: var(--misura-testo-etichetta);
+    font-weight: 700;
+  }
+
+  .azioni {
+    display: flex;
+    gap: var(--misura-spazio-min);
+    justify-content: center;
+  }
+
+  .parola {
+    margin: 0;
+    font-size: var(--misura-testo-parola);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  @media (orientation: portrait) {
+    .ritmo {
+      grid-template-columns: 1fr;
+      grid-template-rows: minmax(0, 0.8fr) auto;
+    }
+  }
+</style>

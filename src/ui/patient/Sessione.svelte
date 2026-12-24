@@ -70,6 +70,7 @@
   import RispostaGiusta from '../../exercises/nom/RispostaGiusta.svelte';
   import Scrivi from '../../exercises/scr/Scrivi.svelte';
   import Componi from '../../exercises/sil/Componi.svelte';
+  import RitmoMelodia from '../../exercises/rit/RitmoMelodia.svelte';
   import ChiFaCosa from '../../exercises/fra/ChiFaCosa.svelte';
   import Dialogo from '../../exercises/dia/Dialogo.svelte';
   import AscoltaFermati from '../../exercises/cog/AscoltaFermati.svelte';
@@ -102,6 +103,7 @@
     'LEG',
     'SCR',
     'SIL',
+    'RIT',
     'COG-SEQ',
     'COG-ORD',
     'COG-ASF',
@@ -482,6 +484,14 @@
       {:else if passo.esercizio === 'SIL'}
         <Componi
           parola={passo.parola}
+          contesto={impostazioni}
+          onesito={esitoConAiuti}
+          onavanti={avanti}
+        />
+      {:else if passo.esercizio === 'RIT'}
+        <RitmoMelodia
+          parola={passo.parola}
+          livello={livelli.RIT ?? 1}
           contesto={impostazioni}
           onesito={esitoConAiuti}
           onavanti={avanti}

@@ -121,6 +121,11 @@ export const testi = {
     ancora: 'Ancora',
     /** Segno, non pulsante: il riconoscimento vocale sta ascoltando (ASR-1, decisione J3). */
     tiAscolto: 'Ti ascolto',
+    /** «Ritmo e melodia» (EX-RIT, decisione J7). */
+    ritmo: {
+      tamburo: 'Tocca',
+      sillabe: 'Sillabe della parola',
+    },
     ascolta: 'Ascolta',
     avanti: 'Avanti',
     /** Invito dopo la scelta in «Leggi e abbina» (EX-LEG): non è un pulsante. */

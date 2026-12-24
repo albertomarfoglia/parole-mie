@@ -75,3 +75,21 @@ export function avviaRumore(): () => void {
     sorgente.stop(t + 0.6);
   };
 }
+
+/**
+ * «Ritmo e melodia» (EX-RIT, decisione J7): una sillaba cantata su due note morbide,
+ * alta (Mi) sull'accento e bassa (Do) sulle altre. È il contenuto dell'esercizio, non un
+ * feedback: si sente anche con i suoni spenti.
+ */
+export function notaCanto(alta: boolean, durataSecondi = 0.9): void {
+  const c = ctx();
+  if (!c) return;
+  nota(c, alta ? 329.63 : 261.63, 0, durataSecondi);
+}
+
+/** Tocco sul tamburo: un colpo basso e breve. */
+export function battitoTamburo(): void {
+  const c = ctx();
+  if (!c) return;
+  nota(c, 130.81, 0, 0.2);
+}
