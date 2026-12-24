@@ -108,6 +108,18 @@ describe('AscoltaEScegli in modo «leggi» (EX-LEG)', () => {
     expect(screen.queryByRole('button', { name: 'Ascolta' })).toBeNull();
   });
 
+  it('toccare la parola scritta non è una scelta: si illuminano le foto, senza audio', async () => {
+    const onesito = vi.fn();
+    render(AscoltaEScegli, { props: props(onesito) });
+    const griglia = screen.getByRole('button', { name: 'Foto 1' }).parentElement;
+    expect(griglia).not.toHaveClass('richiamo');
+    await fireEvent.click(screen.getByTestId('parola-scritta'));
+    expect(griglia).toHaveClass('richiamo');
+    expect(onesito).not.toHaveBeenCalled();
+    expect(voci.riproduciMedia).not.toHaveBeenCalled();
+    expect(screen.getByTestId('parola-scritta').closest('button')).toBeNull();
+  });
+
   it('dopo la scelta si sente la parola e c’è l’invito a leggerla, senza «Detta!» (H10)', async () => {
     const onesito = vi.fn();
     render(AscoltaEScegli, { props: props(onesito) });

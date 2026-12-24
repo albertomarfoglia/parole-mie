@@ -6,9 +6,12 @@
   Con `modo="leggi"` è «Leggi e abbina» (EX-LEG): al posto dell'audio c'è la parola scritta
   grande, che non si sente finché non sceglie. Dopo la scelta si sente la parola e c'è l'invito
   a leggerla ad alta voce, senza autovalutazione: l'esito è la scelta (decisione H10).
+  La parola sta sullo sfondo, senza riquadro, perché non sembri una carta da toccare; una freccia
+  indica le foto e, se la paziente tocca la parola, le foto si illuminano di arancio (EX-LEG).
 -->
 <script lang="ts">
   import SegnoAzione from '../../ui/components/SegnoAzione.svelte';
+  import ArrowDown from '@lucide/svelte/icons/arrow-down';
   import ArrowRight from '@lucide/svelte/icons/arrow-right';
   import Check from '@lucide/svelte/icons/check';
   import Speech from '@lucide/svelte/icons/speech';
@@ -41,6 +44,16 @@
   let scelta = $state<string | undefined>(undefined);
   const giusta = $derived(scelta === target.id);
   let chiuso = false;
+  /** Le foto si illuminano quando la paziente tocca la parola scritta invece di una foto. */
+  let richiamo = $state(false);
+  let timerRichiamo: ReturnType<typeof setTimeout> | undefined;
+
+  function richiamaLeFoto(): void {
+    if (scelta) return;
+    richiamo = true;
+    clearTimeout(timerRichiamo);
+    timerRichiamo = setTimeout(() => (richiamo = false), 1600);
+  }
 
   function ascolta(): void {
     void riproduciMedia(target.audioWordId);
@@ -49,6 +62,7 @@
   function tocca(id: string): void {
     if (scelta) return;
     scelta = id;
+    richiamo = false;
     const ok = id === target.id;
     onesito(ok);
     avviaFesta(ok ? 'medio' : 'piccolo', contesto);
@@ -70,6 +84,7 @@
     if (modo === 'ascolta') ascolta();
     return () => {
       chiuso = true;
+      clearTimeout(timerRichiamo);
     };
   });
 </script>
@@ -77,10 +92,19 @@
 <div class="ascolta-e-scegli">
   <div class="lato">
     {#if leggi}
-      <div class="scritta">
+      <!-- La parola non è un pulsante: toccarla fa solo illuminare le foto. -->
+      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+      <div class="scritta" data-testid="parola-scritta" onclick={richiamaLeFoto}>
         <p class="parola" lang="it" style:font-size="{misuraScritta}px">{target.text}</p>
         {#if scelta}
           <p class="invito"><Speech size={40} aria-hidden="true" />{t.leggila}</p>
+        {:else}
+          <span class="freccia orizzontale" aria-hidden="true">
+            <ArrowRight size={96} strokeWidth={2.5} />
+          </span>
+          <span class="freccia verticale" aria-hidden="true">
+            <ArrowDown size={72} strokeWidth={2.5} />
+          </span>
         {/if}
       </div>
     {/if}
@@ -97,7 +121,7 @@
     {/if}
   </div>
 
-  <div class={['griglia', `n${scelte.length}`]}>
+  <div class={['griglia', `n${scelte.length}`, { richiamo }]}>
     {#each scelte as s, i (s.id)}
       {@render carta(s, i)}
     {/each}
@@ -173,11 +197,10 @@
     font-weight: 700;
   }
 
+  /* Sullo sfondo, senza riquadro né bordo: le uniche carte sono le foto. */
   .scritta {
     flex: 1;
     min-height: 0;
-    border-radius: var(--misura-raggio);
-    background: var(--colore-superficie);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -191,6 +214,20 @@
     margin: 0;
     font-weight: 700;
     line-height: 1.1;
+  }
+
+  .freccia {
+    display: inline-flex;
+    color: var(--colore-testo-secondario);
+  }
+
+  .freccia.verticale {
+    display: none;
+  }
+
+  .richiamo .carta:not(:disabled) {
+    border-color: var(--colore-aiuto);
+    box-shadow: 0 0 0 6px var(--colore-aiuto-tinta);
   }
 
   .invito {
@@ -319,6 +356,14 @@
     /* In verticale la parola scritta occupa tutta la riga, sopra «Ascolta» e «Avanti». */
     .lato > .scritta {
       flex-basis: 100%;
+    }
+
+    .freccia.orizzontale {
+      display: none;
+    }
+
+    .freccia.verticale {
+      display: inline-flex;
     }
 
     /* Due foto una sopra l'altra: affiancate verrebbero strette e alte. */
