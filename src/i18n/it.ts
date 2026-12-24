@@ -61,6 +61,19 @@ export const testi = {
     paginaPrima: 'Temi di prima',
     paginaDopo: 'Altri temi',
   },
+  /** Scelta del gruppo di esercizi prima della sessione (HOME-5, decisione K1). */
+  esercizio: {
+    titolo: 'Che cosa facciamo?',
+    tutto: 'Tutto',
+    indietro: 'Indietro',
+    gruppi: {
+      parole: 'Parole',
+      leggere: 'Leggi e scrivi',
+      frasi: 'Frasi',
+      dialoghi: 'Dialoghi',
+      memoria: 'Memoria',
+    },
+  },
   /** I miei progressi, versione base (PROG-1, PROG-2, mockup 04). */
   progressi: {
     titolo: 'I miei progressi',
@@ -581,6 +594,10 @@ export const testi = {
       temaScelta: 'Prima di iniziare, la paziente sceglie un tema oppure «Tutte»',
       temaNota:
         'Di solito le parole le sceglie l’app, ripassando quelle in scadenza. Con questa scelta il nucleo prende prima le parole del tema scelto.',
+      esercizioScelta:
+        'Prima di iniziare, la paziente sceglie che cosa fare: «Tutto», Parole, Leggi e scrivi, Frasi, Dialoghi o Memoria',
+      esercizioNota:
+        'Consigliato «Tutto»: solo «Dillo tu» fa conquistare le parole, quindi con gli altri gruppi l’album e il cammino non vanno avanti. Compaiono solo i gruppi con esercizi accesi e contenuti pronti.',
       umore: 'Umore',
       umoreAttivo: 'Chiedi «Come ti senti?» a fine sessione, con tre faccine',
       umoreNota: 'Serve solo a notare come va. Non è uno strumento diagnostico.',

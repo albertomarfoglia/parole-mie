@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { eAreaCaregiver, hashDi, leggiPercorso, percorsoAllenati, type Percorso } from './percorso';
+import {
+  eAreaCaregiver,
+  hashDi,
+  leggiPercorso,
+  percorsoAllenati,
+  percorsoDopoIlGruppo,
+  type Percorso,
+} from './percorso';
 
 describe('percorsi', () => {
   it.each([
@@ -39,6 +46,10 @@ describe('percorsi', () => {
       { nome: 'sessione' },
       { nome: 'sessione', tema: 'Cibo e bevande' },
       { nome: 'scegli-tema' },
+      { nome: 'scegli-tema', gruppo: 'leggere' },
+      { nome: 'scegli-esercizio' },
+      { nome: 'sessione', gruppo: 'memoria' },
+      { nome: 'sessione', gruppo: 'parole', tema: 'tema casa' },
       { nome: 'progressi' },
       { nome: 'cammino' },
       { nome: 'caregiver', scheda: 'backup' },
@@ -55,5 +66,22 @@ describe('percorsi', () => {
     expect(percorsoAllenati(undefined)).toEqual({ nome: 'sessione' });
     expect(percorsoAllenati({ themeChoice: true })).toEqual({ nome: 'scegli-tema' });
     expect(eAreaCaregiver({ nome: 'scegli-tema' })).toBe(false);
+  });
+
+  it('«Allenati» passa prima dai gruppi, poi dal tema solo per i gruppi di parole (HOME-5, K1)', () => {
+    const entrambe = { themeChoice: true, exerciseChoice: true };
+    expect(percorsoAllenati(entrambe)).toEqual({ nome: 'scegli-esercizio' });
+    expect(percorsoDopoIlGruppo(entrambe, undefined)).toEqual({ nome: 'scegli-tema' });
+    expect(percorsoDopoIlGruppo(entrambe, 'leggere')).toEqual({
+      nome: 'scegli-tema',
+      gruppo: 'leggere',
+    });
+    expect(percorsoDopoIlGruppo(entrambe, 'frasi')).toEqual({ nome: 'sessione', gruppo: 'frasi' });
+    expect(percorsoDopoIlGruppo({ themeChoice: false }, 'parole')).toEqual({
+      nome: 'sessione',
+      gruppo: 'parole',
+    });
+    expect(leggiPercorso('#/gruppo/sconosciuto')).toEqual({ nome: 'home' });
+    expect(eAreaCaregiver({ nome: 'scegli-esercizio' })).toBe(false);
   });
 });

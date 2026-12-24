@@ -406,6 +406,21 @@
         </label>
         <p class="nota">{t.temaNota}</p>
       </div>
+      <div>
+        <label class="scelta">
+          <input
+            type="checkbox"
+            checked={s.exerciseChoice}
+            data-testid="scelta-esercizio"
+            onchange={(e) => {
+              const attiva = e.currentTarget.checked;
+              aggiorna(() => ({ exerciseChoice: attiva }));
+            }}
+          />
+          {t.esercizioScelta}
+        </label>
+        <p class="nota">{t.esercizioNota}</p>
+      </div>
     </fieldset>
 
     <RiconoscimentoVocale impostazioni={s} onsalva={(modifiche) => aggiorna(() => modifiche)} />
