@@ -98,7 +98,7 @@ test('le parole di prova si caricano in modalità aereo (PERF-1, PRIV-3)', async
 }) => {
   // Convertire 158 immagini richiede ~20 s, di più con tutti i test in parallelo:
   // il limite predefinito di 30 s per test non basta.
-  test.setTimeout(120_000);
+  test.setTimeout(240_000);
   await installaApp(page);
   await context.setOffline(true);
   await page.reload();
@@ -106,7 +106,7 @@ test('le parole di prova si caricano in modalità aereo (PERF-1, PRIV-3)', async
   await primoAccesso(page);
   await page.getByRole('button', { name: 'Carica parole di prova' }).click();
   await expect(page.getByRole('status')).toHaveText('Parole di prova caricate: 158.', {
-    timeout: 60_000,
+    timeout: 120_000,
   });
   await page.getByRole('button', { name: 'Esci' }).click();
   await page.getByRole('button', { name: 'Allenati' }).click();

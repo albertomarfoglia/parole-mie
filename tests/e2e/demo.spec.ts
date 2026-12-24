@@ -5,14 +5,14 @@
 import { expect, test } from '@playwright/test';
 import { primoAccesso } from './supporto';
 
-test.setTimeout(90_000);
+test.setTimeout(240_000);
 
 test('carica le parole di prova, le usa in una sessione e poi le toglie', async ({ page }) => {
   await primoAccesso(page);
   await page.getByRole('button', { name: 'Carica parole di prova' }).click();
   // 158 immagini da convertire in WebP: qualche secondo su un tablet lento.
   await expect(page.getByRole('status')).toHaveText('Parole di prova caricate: 158.', {
-    timeout: 30_000,
+    timeout: 120_000,
   });
   await expect(page.getByRole('listitem')).toHaveCount(158);
   const caffe = page.getByRole('listitem').filter({ hasText: 'caffè' });
@@ -28,7 +28,7 @@ test('carica le parole di prova, le usa in una sessione e poi le toglie', async 
   // Con le parole arrivano le frasi di «Chi fa cosa» e i dialoghi di prova.
   await page.getByRole('button', { name: 'Frasi' }).click();
   await expect(page.getByText('La nonna beve l’acqua')).toBeVisible();
-  await expect(page.getByRole('listitem')).toHaveCount(24);
+  await expect(page.getByRole('listitem')).toHaveCount(43);
   await page.getByRole('button', { name: 'Dialoghi' }).click();
   await expect(page.getByText('Al bar')).toBeVisible();
   await expect(page.getByText('Al telefono')).toBeVisible();

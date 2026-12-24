@@ -20,10 +20,11 @@ describe('pacchetto dimostrativo', () => {
 
   const tipoDi = (chiave: string) => PAROLE_DEMO.find((p) => p.chiave === chiave)?.tipo ?? 'noun';
 
-  it('24 frasi, 9 dialoghi e 8 sequenze, con chiavi diverse', () => {
-    expect(new Set(FRASI_DEMO.map((f) => f.chiave)).size).toBe(24);
-    expect(new Set(DIALOGHI_DEMO.map((d) => d.chiave)).size).toBe(9);
-    expect(new Set(SEQUENZE_DEMO.map((q) => q.chiave)).size).toBe(8);
+  it('43 frasi, 16 dialoghi e 14 sequenze, con chiavi e testi diversi', () => {
+    expect(new Set(FRASI_DEMO.map((f) => f.chiave)).size).toBe(43);
+    expect(new Set(FRASI_DEMO.map((f) => f.testo)).size).toBe(43);
+    expect(new Set(DIALOGHI_DEMO.map((d) => d.chiave)).size).toBe(16);
+    expect(new Set(SEQUENZE_DEMO.map((q) => q.chiave)).size).toBe(14);
   });
 
   it.each(FRASI_DEMO.map((f) => [f.testo, f]))(
