@@ -122,7 +122,7 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
   - Pacchetto di prova: 8 azioni (bere, mangiare, cucinare, dormire, leggere, lavare, scrivere, camminare) con icona OpenMoji e audio Piper, senza video; 6 frasi di «Chi fa cosa» e 2 dialoghi, «Al bar» e «Al telefono», con la voce sintetica. Si caricano e si tolgono con le parole di prova; togliendole vanno via anche le frasi del caregiver fatte con parole di prova (CARE-7, decisione I9).
   - Report: nuova tabella «Dialoghi» (battute ripetute, senza aiuti, aiuto medio, minuti, livello) con il suo CSV; nelle settimane «Azioni» conta con «Dillo tu». «Chi fa cosa» ha già le sue righe sul verbo; «Ascolta e fermati» ed «Era questa?» stanno tra i cognitivi, con minuti e livello (CARE-6, COG-2).
 - **M4.1 · Decisioni e modello del riconoscimento vocale**
-  - Decisioni J1–J7 in SPEC: modello Vosk italiano piccolo dallo stesso sito, libreria nel Worker, ascolto in «Dillo tu» e «Azioni» senza pulsanti nuovi, parola riconosciuta anche con l'articolo, taratura, ritmo e melodia (ASR-1–4, PERF-4, PRIV-1, EX-RIT, SYL-3).
+  - Decisioni J1–J7 in SPEC, confermate: modello Vosk italiano piccolo dallo stesso sito, libreria nel Worker, ascolto in «Dillo tu» e «Azioni» senza pulsanti nuovi, parola riconosciuta anche con l'articolo, taratura, ritmo e melodia (ASR-1–4, PERF-4, PRIV-1, EX-RIT, SYL-3).
   - `npm run asr:modello` scarica il modello, ne controlla l'impronta SHA-256 e lo prepara in `public/models/`; la pubblicazione su GitHub Pages lo esegue prima della build (PERF-4).
   - Dipendenza vosk-browser 0.0.8 (Apache-2.0) nel README, con il modello (Apache 2.0).
 - **M4.2 · Logica del riconoscimento e del ritmo**
