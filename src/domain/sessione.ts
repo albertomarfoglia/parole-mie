@@ -64,6 +64,11 @@ export interface DatiSessione<T extends ParolaSessione> {
   fotoCognitive?: readonly string[];
   /** Sequenze del caregiver per «Metti in ordine» (COG-3). */
   sequenze?: readonly SequenzaSessione[];
+  /**
+   * Tema scelto dalla paziente (HOME-4, decisione H6): il nucleo prende prima le parole di
+   * questo tema, sempre nell'ordine della ripetizione spaziata. Assente = «Tutte».
+   */
+  tema?: string;
   casuale?: Casuale;
 }
 
@@ -139,7 +144,14 @@ function paroleNucleo<T extends ParolaSessione>(
   const senzaProgresso = d.parole.filter((p) => !d.progressi.has(p.id));
   const ordinate = [...dovute, ...senzaProgresso, ...nonDovute];
   const adatte = adatteAlLivello(ordinate, liv);
-  const scelte = [...adatte, ...ordinate.filter((p) => !adatte.includes(p))];
+  const altre = ordinate.filter((p) => !adatte.includes(p));
+  // H6: prima le parole del tema adatte al livello, poi le altre adatte, poi il resto del tema.
+  const diTema = (l: T[]) => l.filter((p) => p.themeId === d.tema);
+  const fuoriTema = (l: T[]) => l.filter((p) => p.themeId !== d.tema);
+  const scelte =
+    d.tema === undefined
+      ? [...adatte, ...altre]
+      : [...diTema(adatte), ...fuoriTema(adatte), ...diTema(altre), ...fuoriTema(altre)];
   return scelte.slice(0, quante);
 }
 

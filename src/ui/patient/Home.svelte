@@ -25,7 +25,7 @@
   import BigButton from '../components/BigButton.svelte';
   import ProgressRing from '../components/ProgressRing.svelte';
   import PuntiniSettimana from '../components/PuntiniSettimana.svelte';
-  import type { Percorso } from '../percorso';
+  import { percorsoAllenati, type Percorso } from '../percorso';
   import { vai } from '../router.svelte';
   import { salutoDaFare } from './saluto';
 
@@ -104,7 +104,11 @@
     </section>
 
     <div class="azioni">
-      <BigButton etichetta={t.allenati} icona={Play} onclick={() => apri({ nome: 'sessione' })} />
+      <BigButton
+        etichetta={t.allenati}
+        icona={Play}
+        onclick={() => apri(percorsoAllenati(impostazioni))}
+      />
       <div class="progressi">
         <BigButton
           etichetta={t.progressi}

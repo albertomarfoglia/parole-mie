@@ -17,6 +17,7 @@
   import { FASI, prossimaTappa, type Fase, type ProssimaTappa } from '../../domain/fasi';
   import { fmt, testi } from '../../i18n/it';
   import BigButton from '../components/BigButton.svelte';
+  import { percorsoAllenati } from '../percorso';
   import { vai } from '../router.svelte';
 
   const t = testi.cammino;
@@ -24,6 +25,7 @@
   let conquistate = $state(0);
   let tappa = $state<ProssimaTappa | undefined>(undefined);
   let caricato = $state(false);
+  let themeChoice = $state(false);
 
   const frase = $derived.by(() => {
     if (!tappa) return t.ultima;
@@ -42,6 +44,7 @@
       ]);
       const esistenti = new Set(parole.map((w) => w.id));
       fase = s.phase;
+      themeChoice = s.themeChoice;
       conquistate = progressi.filter(
         (p) => esistenti.has(p.wordId) && eConquistata(p.daysSaidUnaided),
       ).length;
@@ -77,7 +80,11 @@
         {frase}
       </p>
       <div class="allenati">
-        <BigButton etichetta={t.allenati} icona={Play} onclick={() => vai({ nome: 'sessione' })} />
+        <BigButton
+          etichetta={t.allenati}
+          icona={Play}
+          onclick={() => vai(percorsoAllenati({ themeChoice }))}
+        />
       </div>
     </div>
   {/if}

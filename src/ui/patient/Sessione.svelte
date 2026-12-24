@@ -73,6 +73,12 @@
   import Pausa from './Pausa.svelte';
   import { salutaDiNuovo } from './saluto';
 
+  interface Props {
+    /** Tema scelto prima di iniziare (HOME-4); assente = «Tutte». */
+    tema?: string | undefined;
+  }
+
+  let { tema = undefined }: Props = $props();
   const t = testi.esercizi;
   const db = getDb();
   /** Esercizi che hanno già la loro schermata; quelli delle fasi 3 e 4 si saltano. */
@@ -170,6 +176,7 @@
       now,
       fotoCognitive: parole.map((w) => w.imageId),
       sequenze: [...sequenze.values()].map((q) => ({ id: q.id, passi: q.steps.length })),
+      ...(tema === undefined ? {} : { tema }),
     };
     piano = generaSessione(dati);
     passi = piano.passi.filter(conSchermata);

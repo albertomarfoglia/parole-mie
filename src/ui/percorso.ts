@@ -7,7 +7,9 @@ export type Scheda = 'parole' | 'temi' | 'sequenze' | 'impostazioni' | 'backup';
 
 export type Percorso =
   | { nome: 'home' }
-  | { nome: 'sessione' }
+  /** `tema` assente = «Tutte» (HOME-4). */
+  | { nome: 'sessione'; tema?: string }
+  | { nome: 'scegli-tema' }
   | { nome: 'progressi' }
   | { nome: 'cammino' }
   | { nome: 'caregiver'; scheda: Scheda }
@@ -20,7 +22,9 @@ const SCHEDE: readonly Scheda[] = ['parole', 'temi', 'sequenze', 'impostazioni',
 
 export function leggiPercorso(hash: string): Percorso {
   const parti = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
-  if (parti[0] === 'sessione') return { nome: 'sessione' };
+  if (parti[0] === 'sessione')
+    return parti[1] ? { nome: 'sessione', tema: parti[1] } : { nome: 'sessione' };
+  if (parti[0] === 'tema') return { nome: 'scegli-tema' };
   if (parti[0] === 'progressi') return { nome: 'progressi' };
   if (parti[0] === 'cammino') return { nome: 'cammino' };
   if (parti[0] !== 'caregiver') return { nome: 'home' };
@@ -37,7 +41,9 @@ export function hashDi(p: Percorso): string {
     case 'home':
       return '#/';
     case 'sessione':
-      return '#/sessione';
+      return p.tema === undefined ? '#/sessione' : `#/sessione/${encodeURIComponent(p.tema)}`;
+    case 'scegli-tema':
+      return '#/tema';
     case 'progressi':
       return '#/progressi';
     case 'cammino':
@@ -55,6 +61,11 @@ export function hashDi(p: Percorso): string {
   }
 }
 
+/** «Allenati»: con la scelta del tema accesa si passa prima dalle schede dei temi (HOME-4). */
+export function percorsoAllenati(s: { themeChoice: boolean } | undefined): Percorso {
+  return s?.themeChoice ? { nome: 'scegli-tema' } : { nome: 'sessione' };
+}
+
 export function eAreaCaregiver(p: Percorso): boolean {
-  return !['home', 'sessione', 'progressi', 'cammino'].includes(p.nome);
+  return !['home', 'sessione', 'scegli-tema', 'progressi', 'cammino'].includes(p.nome);
 }

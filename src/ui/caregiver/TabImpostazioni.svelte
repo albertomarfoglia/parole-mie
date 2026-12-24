@@ -333,6 +333,20 @@
           {t.suoni}
         </label>
       </div>
+      <div>
+        <label class="scelta">
+          <input
+            type="checkbox"
+            checked={s.themeChoice}
+            onchange={(e) => {
+              const attiva = e.currentTarget.checked;
+              aggiorna(() => ({ themeChoice: attiva }));
+            }}
+          />
+          {t.temaScelta}
+        </label>
+        <p class="nota">{t.temaNota}</p>
+      </div>
     </fieldset>
 
     <fieldset class="scheda">

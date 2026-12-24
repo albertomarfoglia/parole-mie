@@ -110,6 +110,37 @@ describe('generatore di sessione (PATH-2, §7.2)', () => {
     expect(piano.passi.map(idDi)).toEqual(['corta']);
   });
 
+  it('HOME-4, H6: con un tema scelto il nucleo prende prima le sue parole', () => {
+    const casa = (id: string, sillabe = ['pa', id]) => ({
+      ...parola(id, sillabe),
+      themeId: 'casa',
+    });
+    const parole = [parola('a', ['pa', 'a']), casa('b'), parola('c', ['pa', 'c']), casa('d')];
+    const progressi = [
+      prog('a', { dueAt: ORA - 3 * GIORNO }),
+      prog('b', { dueAt: ORA - GIORNO }),
+      prog('c', { dueAt: ORA - 2 * GIORNO }),
+      prog('d', { dueAt: ORA + GIORNO }),
+    ];
+    const piano = generaSessione(
+      dati(parole, { eserciziAttivi: ['NOM'], parolePerSessione: 3, tema: 'casa' }, progressi),
+    );
+    // Il tema non basta per tutto il nucleo: si completa con le altre, in ordine di scadenza.
+    expect(piano.passi.map(idDi)).toEqual(['b', 'd', 'a']);
+  });
+
+  it('H6: le parole del tema troppo lunghe per il livello vengono dopo le altre adatte', () => {
+    const lunga = { ...parola('lunga', ['te', 'le', 'fo', 'no']), themeId: 'casa' };
+    const piano = generaSessione(
+      dati([lunga, parola('corta', ['pa', 'ne'])], {
+        eserciziAttivi: ['NOM'],
+        parolePerSessione: 2,
+        tema: 'casa',
+      }),
+    );
+    expect(piano.passi.map(idDi)).toEqual(['corta', 'lunga']);
+  });
+
   it('la stessa parola non compare mai due volte di fila', () => {
     const quattro = dodici.slice(0, 4);
     for (let seme = 0; seme < 40; seme++) {

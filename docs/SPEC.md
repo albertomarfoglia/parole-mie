@@ -46,7 +46,7 @@ Priorità: **M** = obbligatorio per la prima versione usabile, **S** = dopo, **C
 - **HOME-1 (M)** Schermata con 2–4 grandi pulsanti a icona: "Allenati", "I miei progressi", "Il mio cammino". Nessun menu nascosto. «Il mio cammino» arriva con PATH-3.
 - **HOME-2 (M)** Saluto con nome e una frase audio registrata dal caregiver (es. "Ciao mamma, iniziamo?"). La frase suona da sola quando la home riappare dopo un tocco (per esempio alla fine di una sessione); all'apertura dell'app, quando il browser non permette ancora l'audio, c'è il pulsante con l'altoparlante.
 - **HOME-3 (M)** Indicatore visivo del traguardo giornaliero (es. 15 minuti) come anello che si riempie, più i giorni di pratica della settimana (da lunedì). Un giorno conta come giorno di pratica con almeno 5 minuti attivi; con meno il pallino resta vuoto, ma nulla si perde.
-- **HOME-4 (S)** Scelta del tema (Famiglia, Casa, Cibo, …) tramite schede con foto. È spenta di base perché le parole le sceglie la ripetizione spaziata; se il caregiver la accende, «Allenati» fa scegliere un tema oppure «Tutte», e il nucleo prende prima le parole in scadenza di quel tema (decisione H6).
+- **HOME-4 (S)** Scelta del tema (Famiglia, Casa, Cibo, …) tramite schede con foto. È spenta di base perché le parole le sceglie la ripetizione spaziata; se il caregiver la accende, «Allenati» fa scegliere un tema oppure «Tutte», e il nucleo prende prima le parole in scadenza di quel tema (decisione H6). Il livello conta più del tema: prima le parole del tema adatte al livello di «Dillo tu», poi le altre adatte, poi le parole del tema più lunghe. Con meno di due temi che hanno parole la scelta si salta.
 
 ### 4.2 Esercizio di denominazione (NAME) — è l'esercizio EX-NOM
 

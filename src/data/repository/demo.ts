@@ -142,7 +142,8 @@ export async function caricaParoleDemo(
           audioFirstSyllableId: `${id}-sillaba`,
           kind: 'noun',
           active: true,
-          createdAt: now,
+          // Un millisecondo l'una dall'altra: negli elenchi restano nell'ordine del pacchetto.
+          createdAt: now + i,
         });
       });
 

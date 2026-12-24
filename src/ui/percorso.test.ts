@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hashDi, leggiPercorso, type Percorso } from './percorso';
+import { eAreaCaregiver, hashDi, leggiPercorso, percorsoAllenati, type Percorso } from './percorso';
 
 describe('percorsi', () => {
   it.each([
@@ -7,6 +7,8 @@ describe('percorsi', () => {
     ['#/', { nome: 'home' }],
     ['#/qualcosa', { nome: 'home' }],
     ['#/sessione', { nome: 'sessione' }],
+    ['#/sessione/tema-casa', { nome: 'sessione', tema: 'tema-casa' }],
+    ['#/tema', { nome: 'scegli-tema' }],
     ['#/progressi', { nome: 'progressi' }],
     ['#/cammino', { nome: 'cammino' }],
     ['#/caregiver', { nome: 'caregiver', scheda: 'parole' }],
@@ -25,6 +27,8 @@ describe('percorsi', () => {
     const percorsi: Percorso[] = [
       { nome: 'home' },
       { nome: 'sessione' },
+      { nome: 'sessione', tema: 'Cibo e bevande' },
+      { nome: 'scegli-tema' },
       { nome: 'progressi' },
       { nome: 'cammino' },
       { nome: 'caregiver', scheda: 'backup' },
@@ -34,5 +38,12 @@ describe('percorsi', () => {
       { nome: 'modifica-sequenza', id: 'demo-seq-caffe' },
     ];
     for (const p of percorsi) expect(leggiPercorso(hashDi(p))).toEqual(p);
+  });
+
+  it('«Allenati» passa dalla scelta del tema solo se il caregiver l’ha accesa (HOME-4)', () => {
+    expect(percorsoAllenati({ themeChoice: false })).toEqual({ nome: 'sessione' });
+    expect(percorsoAllenati(undefined)).toEqual({ nome: 'sessione' });
+    expect(percorsoAllenati({ themeChoice: true })).toEqual({ nome: 'scegli-tema' });
+    expect(eAreaCaregiver({ nome: 'scegli-tema' })).toBe(false);
   });
 });

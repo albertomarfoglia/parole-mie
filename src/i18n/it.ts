@@ -45,6 +45,15 @@ export const testi = {
     menoAiuti: 'Ti servono meno aiuti della settimana scorsa',
     fine: 'Fine',
   },
+  /** Scelta del tema prima della sessione (HOME-4, decisione H6). */
+  tema: {
+    titolo: 'Che cosa alleniamo?',
+    tutte: 'Tutte',
+    indietro: 'Indietro',
+    avanti: 'Avanti',
+    paginaPrima: 'Temi di prima',
+    paginaDopo: 'Altri temi',
+  },
   /** I miei progressi, versione base (PROG-1, PROG-2, mockup 04). */
   progressi: {
     titolo: 'I miei progressi',
@@ -337,6 +346,9 @@ export const testi = {
         'Finché non ne registri almeno 5, l’app usa anche la voce sintetica «{brava}».',
       nuovoComplimento: 'Nuova frase',
       elimina: 'Elimina',
+      temaScelta: 'Prima di iniziare, la paziente sceglie un tema oppure «Tutte»',
+      temaNota:
+        'Di solito le parole le sceglie l’app, ripassando quelle in scadenza. Con questa scelta il nucleo prende prima le parole del tema scelto.',
       umore: 'Umore',
       umoreAttivo: 'Chiedi «Come ti senti?» a fine sessione, con tre faccine',
       umoreNota: 'Serve solo a notare come va. Non è uno strumento diagnostico.',
