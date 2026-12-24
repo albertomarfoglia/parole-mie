@@ -2,6 +2,8 @@
  * Percorsi dell'app, letti dall'indirizzo dopo il «#» (es. `#/caregiver/parole/nuova`).
  * Il routing a hash funziona su GitHub Pages e offline senza configurazioni del server.
  */
+import { eGruppo, usaIlTema, type GruppoEsercizi } from '../domain/gruppi';
+import type { Settings } from '../domain/types';
 
 export type Scheda =
   | 'parole'
@@ -12,13 +14,15 @@ export type Scheda =
   | 'agenda'
   | 'report'
   | 'impostazioni'
-  | 'backup';
+  | 'backup'
+  | 'guida';
 
 export type Percorso =
   | { nome: 'home' }
-  /** `tema` assente = «Tutte» (HOME-4). */
-  | { nome: 'sessione'; tema?: string }
-  | { nome: 'scegli-tema' }
+  /** `tema` assente = «Tutte» (HOME-4); `gruppo` assente = «Tutto» (HOME-5). */
+  | { nome: 'sessione'; tema?: string; gruppo?: GruppoEsercizi }
+  | { nome: 'scegli-tema'; gruppo?: GruppoEsercizi }
+  | { nome: 'scegli-esercizio' }
   | { nome: 'progressi' }
   | { nome: 'cammino' }
   | { nome: 'caregiver'; scheda: Scheda }
@@ -43,13 +47,20 @@ const SCHEDE: readonly Scheda[] = [
   'report',
   'impostazioni',
   'backup',
+  'guida',
 ];
 
 export function leggiPercorso(hash: string): Percorso {
   const parti = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
   if (parti[0] === 'sessione')
     return parti[1] ? { nome: 'sessione', tema: parti[1] } : { nome: 'sessione' };
-  if (parti[0] === 'tema') return { nome: 'scegli-tema' };
+  if (parti[0] === 'gruppo' && eGruppo(parti[1]))
+    return parti[2]
+      ? { nome: 'sessione', gruppo: parti[1], tema: parti[2] }
+      : { nome: 'sessione', gruppo: parti[1] };
+  if (parti[0] === 'tema')
+    return eGruppo(parti[1]) ? { nome: 'scegli-tema', gruppo: parti[1] } : { nome: 'scegli-tema' };
+  if (parti[0] === 'esercizio') return { nome: 'scegli-esercizio' };
   if (parti[0] === 'progressi') return { nome: 'progressi' };
   if (parti[0] === 'cammino') return { nome: 'cammino' };
   if (parti[0] !== 'caregiver') return { nome: 'home' };
@@ -71,10 +82,14 @@ export function hashDi(p: Percorso): string {
   switch (p.nome) {
     case 'home':
       return '#/';
-    case 'sessione':
-      return p.tema === undefined ? '#/sessione' : `#/sessione/${encodeURIComponent(p.tema)}`;
+    case 'sessione': {
+      const tema = p.tema === undefined ? '' : `/${encodeURIComponent(p.tema)}`;
+      return p.gruppo === undefined ? `#/sessione${tema}` : `#/gruppo/${p.gruppo}${tema}`;
+    }
     case 'scegli-tema':
-      return '#/tema';
+      return p.gruppo === undefined ? '#/tema' : `#/tema/${p.gruppo}`;
+    case 'scegli-esercizio':
+      return '#/esercizio';
     case 'progressi':
       return '#/progressi';
     case 'cammino':
@@ -104,11 +119,30 @@ export function hashDi(p: Percorso): string {
   }
 }
 
-/** «Allenati»: con la scelta del tema accesa si passa prima dalle schede dei temi (HOME-4). */
-export function percorsoAllenati(s: { themeChoice: boolean } | undefined): Percorso {
-  return s?.themeChoice ? { nome: 'scegli-tema' } : { nome: 'sessione' };
+type SceltePrima = Partial<Pick<Settings, 'themeChoice' | 'exerciseChoice'>>;
+
+/**
+ * «Allenati»: con la scelta dell'esercizio accesa si passa prima dai gruppi (HOME-5), con la
+ * scelta del tema dalle schede dei temi (HOME-4).
+ */
+export function percorsoAllenati(s: SceltePrima | undefined): Percorso {
+  if (s?.exerciseChoice) return { nome: 'scegli-esercizio' };
+  return percorsoDopoIlGruppo(s, undefined);
+}
+
+/** Dopo il gruppo: il tema si chiede solo per «Tutto» e i gruppi di parole (K1). */
+export function percorsoDopoIlGruppo(
+  s: SceltePrima | undefined,
+  gruppo: GruppoEsercizi | undefined,
+): Percorso {
+  const conGruppo = gruppo === undefined ? {} : { gruppo };
+  return s?.themeChoice && usaIlTema(gruppo)
+    ? { nome: 'scegli-tema', ...conGruppo }
+    : { nome: 'sessione', ...conGruppo };
 }
 
 export function eAreaCaregiver(p: Percorso): boolean {
-  return !['home', 'sessione', 'scegli-tema', 'progressi', 'cammino'].includes(p.nome);
+  return !['home', 'sessione', 'scegli-tema', 'scegli-esercizio', 'progressi', 'cammino'].includes(
+    p.nome,
+  );
 }

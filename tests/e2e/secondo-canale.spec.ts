@@ -3,7 +3,13 @@
  * parola con «Ancora» e «Leggi e abbina» per le altre. Senza errori (H3, H10).
  */
 import { expect, test } from '@playwright/test';
-import { aggiungiParola, controllaBersagli, controllaNessunRosso, primoAccesso } from './supporto';
+import {
+  aggiungiParola,
+  apriScheda,
+  controllaBersagli,
+  controllaNessunRosso,
+  primoAccesso,
+} from './supporto';
 
 test.setTimeout(120_000);
 
@@ -17,7 +23,7 @@ test('dopo «Dillo tu» arrivano «Componi» e «Leggi e abbina» (EX-SIL, EX-LE
   ] as const) {
     await aggiungiParola(page, testo, foto);
   }
-  await page.getByRole('button', { name: 'Impostazioni' }).click();
+  await apriScheda(page, 'Impostazioni');
   await page.getByRole('checkbox', { name: 'Leggi e abbina' }).check();
   await page.getByRole('checkbox', { name: 'Componi' }).check();
   await page.goto('./#/');

@@ -7,6 +7,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
   aggiungiParola,
+  apriScheda,
   controllaBersagli,
   controllaNessunRosso,
   digitaPin,
@@ -86,7 +87,7 @@ test('quarto giorno: sorpresa, figurina e faccine a fine sessione (FB-7, FB-8)',
   await scriviSessioniPrima(page);
 
   // Il caregiver aggiunge una foto di sorpresa e vede l'avviso sull'umore (H8).
-  await page.getByRole('button', { name: 'Impostazioni' }).click();
+  await apriScheda(page, 'Impostazioni');
   const umore = page.getByTestId('umore');
   await expect(umore.getByTestId('umore-basso')).toContainText('medico o il logopedista');
   await expect(umore.getByRole('img', { name: 'Giù' })).toHaveCount(3);
@@ -138,11 +139,11 @@ test('quarto giorno: sorpresa, figurina e faccine a fine sessione (FB-7, FB-8)',
   // Nel caregiver la sorpresa risulta arrivata.
   await page.goto('./#/caregiver/impostazioni');
   await digitaPin(page, '2580');
-  await page.getByRole('button', { name: 'Impostazioni' }).click();
+  await apriScheda(page, 'Impostazioni');
   await expect(page.getByTestId('sorprese').getByText(/^Arrivata il 24 dicembre/)).toBeVisible();
 
   // Report per il logopedista (CARE-6): settimane, parole e CSV; nessun cognitivo svolto.
-  await page.getByRole('button', { name: 'Report' }).click();
+  await apriScheda(page, 'Report');
   const settimane = page.getByTestId('report-settimane');
   await expect(settimane.getByRole('row')).toHaveCount(2);
   await expect(settimane.getByRole('row').nth(1)).toContainText('2026-12-21');

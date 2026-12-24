@@ -81,6 +81,8 @@ export const coppieIcona: readonly (readonly [Colore, Colore])[] = [
   ['aiutoIcona', 'superficie'],
   ['ascolto', 'superficie'],
   ['cognitivo', 'superficie'],
+  // EX-5: la persona bianca sul tondo arancio del segno delle azioni.
+  ['suColore', 'aiutoIcona'],
 ];
 
 const kebab = (s: string): string => s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);

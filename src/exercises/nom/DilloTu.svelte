@@ -7,6 +7,7 @@
   riconosce la parola vale come «Detta!». Altrimenti non succede niente (ASR-3).
 -->
 <script lang="ts">
+  import SegnoAzione from '../../ui/components/SegnoAzione.svelte';
   import Check from '@lucide/svelte/icons/check';
   import Lightbulb from '@lucide/svelte/icons/lightbulb';
   import Mic from '@lucide/svelte/icons/mic';
@@ -127,6 +128,7 @@
     {:else}
       <ImmagineMedia sorgente={parola.imageId} alt={t.fotoDaNominare} />
     {/if}
+    {#if parola.kind === 'verb'}<SegnoAzione />{/if}
   </div>
 
   <div class="lato">
@@ -199,6 +201,7 @@
   }
 
   .foto {
+    position: relative;
     background: var(--colore-superficie);
     border-radius: var(--misura-raggio);
     padding: 24px;

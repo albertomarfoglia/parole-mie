@@ -7,6 +7,7 @@
   Alla fine la parola si vede e si sente (FB-1). Niente tempo da rispettare (A11Y-6).
 -->
 <script lang="ts">
+  import SegnoAzione from '../../ui/components/SegnoAzione.svelte';
   import ArrowRight from '@lucide/svelte/icons/arrow-right';
   import Check from '@lucide/svelte/icons/check';
   import Drum from '@lucide/svelte/icons/drum';
@@ -147,6 +148,7 @@
 <div class="ritmo" data-testid="ritmo" data-passo={passo}>
   <div class="foto">
     <ImmagineMedia sorgente={parola.imageId} alt="" />
+    {#if parola.kind === 'verb'}<SegnoAzione />{/if}
   </div>
 
   <div class="lavoro">
@@ -211,6 +213,7 @@
   }
 
   .foto {
+    position: relative;
     min-height: 0;
     display: flex;
     border-radius: var(--misura-raggio);

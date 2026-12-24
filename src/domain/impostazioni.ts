@@ -23,6 +23,7 @@ export function impostazioniPredefinite(): Settings {
     cogApproved: false,
     moodEnabled: true,
     themeChoice: false,
+    exerciseChoice: false,
     surprises: [],
   };
 }

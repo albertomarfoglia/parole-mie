@@ -12,11 +12,18 @@
   import { paroleAttive } from '../../data/repository/parole';
   import { elencoTemi } from '../../data/repository/temi';
   import { pagine } from '../../domain/album';
+  import type { GruppoEsercizi } from '../../domain/gruppi';
   import { testi } from '../../i18n/it';
   import BigButton from '../components/BigButton.svelte';
   import ImmagineMedia from '../components/ImmagineMedia.svelte';
   import { sostituisci, vai } from '../router.svelte';
 
+  interface Props {
+    /** Gruppo scelto prima del tema (HOME-5); assente = «Tutto». */
+    gruppo?: GruppoEsercizi | undefined;
+  }
+
+  let { gruppo = undefined }: Props = $props();
   const t = testi.tema;
   /** Schede per pagina, «Tutte» compresa sulla prima. */
   const PER_PAGINA = 6;
@@ -42,7 +49,7 @@
       });
       // Con un solo tema la scelta non serve: si comincia subito.
       if (usati.length < 2) {
-        sostituisci({ nome: 'sessione' });
+        sostituisci(gruppo === undefined ? { nome: 'sessione' } : { nome: 'sessione', gruppo });
         return;
       }
       schede = pagine([{ id: undefined, nome: t.tutte, foto: undefined }, ...usati], PER_PAGINA);
@@ -52,7 +59,12 @@
   function scegli(id: string | undefined): void {
     if (scelto) return;
     scelto = true;
-    sostituisci(id === undefined ? { nome: 'sessione' } : { nome: 'sessione', tema: id });
+    const conGruppo = gruppo === undefined ? {} : { gruppo };
+    sostituisci(
+      id === undefined
+        ? { nome: 'sessione', ...conGruppo }
+        : { nome: 'sessione', tema: id, ...conGruppo },
+    );
   }
 </script>
 

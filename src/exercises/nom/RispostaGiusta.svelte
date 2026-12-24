@@ -4,6 +4,7 @@
   «Ci riproviamo insieme» (E5). Nessun segno di errore.
 -->
 <script lang="ts">
+  import SegnoAzione from '../../ui/components/SegnoAzione.svelte';
   import ArrowRight from '@lucide/svelte/icons/arrow-right';
   import Heart from '@lucide/svelte/icons/heart';
   import Star from '@lucide/svelte/icons/star';
@@ -61,6 +62,7 @@
   <div class="carta">
     <div class="foto">
       <ImmagineMedia sorgente={parola.imageId} alt={parola.text} />
+      {#if parola.kind === 'verb'}<SegnoAzione />{/if}
     </div>
     <p class="parola" lang="it">{parola.text.toLocaleUpperCase('it')}</p>
     {#if parola.syllables.length > 1}
@@ -126,6 +128,7 @@
   }
 
   .foto {
+    position: relative;
     flex: 1;
     min-height: 0;
     display: flex;

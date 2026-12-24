@@ -7,6 +7,7 @@
   tasti ≥ 72 px con spazio di 12 px (eccezione ad A11Y-2).
 -->
 <script lang="ts">
+  import SegnoAzione from '../../ui/components/SegnoAzione.svelte';
   import ArrowRight from '@lucide/svelte/icons/arrow-right';
   import Speech from '@lucide/svelte/icons/speech';
   import Volume2 from '@lucide/svelte/icons/volume-2';
@@ -97,6 +98,7 @@
   <div class="alto">
     <div class="foto">
       <ImmagineMedia sorgente={parola.imageId} alt="" />
+      {#if parola.kind === 'verb'}<SegnoAzione />{/if}
     </div>
     <div class="parola">
       <div class="riga-modello">
@@ -182,6 +184,7 @@
   }
 
   .foto {
+    position: relative;
     display: flex;
     min-height: 0;
     border-radius: var(--misura-raggio);

@@ -3,7 +3,13 @@
  * indicazione del logopedista, e arriva nel secondo canale per la parola che ha avuto «Ancora».
  */
 import { expect, test } from '@playwright/test';
-import { aggiungiParola, controllaBersagli, controllaNessunRosso, primoAccesso } from './supporto';
+import {
+  aggiungiParola,
+  apriScheda,
+  controllaBersagli,
+  controllaNessunRosso,
+  primoAccesso,
+} from './supporto';
 
 test.setTimeout(180_000);
 
@@ -20,7 +26,7 @@ test('dalla fase 4 il caregiver attiva il ritmo e la parola con «Ancora» si ca
     await aggiungiParola(page, testo, foto);
   }
 
-  await page.getByRole('button', { name: 'Impostazioni' }).click();
+  await apriScheda(page, 'Impostazioni');
   // EX-4: livello C, prima della fase 4 non si vede nemmeno.
   await expect(page.getByRole('checkbox', { name: 'Ritmo e melodia' })).toHaveCount(0);
   page.on('dialog', (d) => void d.accept());

@@ -3,12 +3,12 @@
  * oggi compare un invito gentile, una volta sola. L'orologio del browser parte alle 17:28.
  */
 import { expect, test } from '@playwright/test';
-import { controllaBersagli, controllaNessunRosso, primoAccesso } from './supporto';
+import { apriScheda, controllaBersagli, controllaNessunRosso, primoAccesso } from './supporto';
 
 test('all’ora scelta compare l’invito, una volta al giorno (FB-9)', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-12-24T17:28:00') });
   await primoAccesso(page);
-  await page.getByRole('button', { name: 'Impostazioni' }).click();
+  await apriScheda(page, 'Impostazioni');
   const promemoria = page.getByTestId('promemoria');
   await expect(promemoria).toContainText('app Orologio di Android');
   await promemoria.getByLabel('Ora del promemoria').fill('17:30');

@@ -113,3 +113,21 @@ export async function controllaNessunRosso(page: Page, dove: string): Promise<vo
   });
   expect(rossi, dove).toEqual([]);
 }
+
+/** Le schede che stanno nei menu a tendina della barra del caregiver (CARE-9). */
+const MENU_DELLA_SCHEDA: Record<string, string> = {
+  Frasi: 'Contenuti',
+  Dialoghi: 'Contenuti',
+  Sequenze: 'Contenuti',
+  Agenda: 'Altro',
+  Report: 'Altro',
+  Impostazioni: 'Altro',
+  Backup: 'Altro',
+};
+
+/** Apre una scheda dell'area caregiver, passando dal suo menu a tendina se serve. */
+export async function apriScheda(page: Page, nome: string): Promise<void> {
+  const menu = MENU_DELLA_SCHEDA[nome];
+  if (menu) await page.getByRole('button', { name: menu, exact: true }).click();
+  await page.getByRole('button', { name: nome, exact: true }).click();
+}

@@ -3,7 +3,7 @@
  * sessione e si tolgono (pacchetto demo).
  */
 import { expect, test } from '@playwright/test';
-import { primoAccesso } from './supporto';
+import { apriScheda, primoAccesso } from './supporto';
 
 test.setTimeout(240_000);
 
@@ -26,10 +26,10 @@ test('carica le parole di prova, le usa in una sessione e poi le toglie', async 
   expect(foto).toEqual({ l: 1024, a: 1024 });
 
   // Con le parole arrivano le frasi di «Chi fa cosa» e i dialoghi di prova.
-  await page.getByRole('button', { name: 'Frasi' }).click();
+  await apriScheda(page, 'Frasi');
   await expect(page.getByText('La nonna beve l’acqua')).toBeVisible();
   await expect(page.getByRole('listitem')).toHaveCount(43);
-  await page.getByRole('button', { name: 'Dialoghi' }).click();
+  await apriScheda(page, 'Dialoghi');
   await expect(page.getByText('Al bar')).toBeVisible();
   await expect(page.getByText('Al telefono')).toBeVisible();
 
@@ -50,6 +50,6 @@ test('carica le parole di prova, le usa in una sessione e poi le toglie', async 
   await expect(page.getByRole('status')).toHaveText('Parole di prova tolte: 158.');
   await expect(page.getByText('Nessuna parola. Aggiungi la prima!')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Togli parole di prova' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Dialoghi' }).click();
+  await apriScheda(page, 'Dialoghi');
   await expect(page.getByText(/Nessun dialogo/)).toBeVisible();
 });

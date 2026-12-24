@@ -5,6 +5,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import {
+  apriScheda,
   controllaBersagli,
   controllaNessunRosso,
   fixture,
@@ -33,7 +34,7 @@ test('una frase del caregiver diventa «Chi fa cosa» nella sessione (EX-FRA)', 
   await parola(page, 'pane', 'pane.png', 'noun');
   await parola(page, 'chiave', 'chiave.png', 'noun');
 
-  await page.getByRole('button', { name: 'Frasi' }).click();
+  await apriScheda(page, 'Frasi');
   await expect(page.getByText(/Nessuna frase/)).toBeVisible();
   await page.getByRole('button', { name: 'Nuova frase' }).click();
   await page.getByRole('button', { name: 'Salva frase' }).click();
@@ -52,7 +53,7 @@ test('una frase del caregiver diventa «Chi fa cosa» nella sessione (EX-FRA)', 
   await page.getByRole('button', { name: 'Salva frase' }).click();
   await expect(page.getByText('La mamma mangia il pane')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Impostazioni' }).click();
+  await apriScheda(page, 'Impostazioni');
   await page.getByRole('checkbox', { name: 'Ascolta e scegli' }).uncheck();
   await page.getByRole('checkbox', { name: 'Chi fa cosa' }).check();
   await page.goto('./#/');

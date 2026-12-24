@@ -5,6 +5,7 @@
  */
 import { expect, test } from '@playwright/test';
 import {
+  apriScheda,
   controllaBersagli,
   controllaNessunRosso,
   fixture,
@@ -16,7 +17,7 @@ test('un impegno dell’agenda compare sulla home e all’ora giusta (COG-4)', a
   await page.clock.install({ time: new Date('2026-12-24T15:58:00') });
   await primoAccesso(page);
 
-  await page.getByRole('button', { name: 'Agenda' }).click();
+  await apriScheda(page, 'Agenda');
   await expect(page.getByText('Nessun impegno.')).toBeVisible();
   await page.getByRole('button', { name: 'Nuovo impegno' }).click();
   await page.getByRole('button', { name: 'Salva impegno' }).click();

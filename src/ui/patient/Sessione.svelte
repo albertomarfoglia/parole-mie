@@ -14,7 +14,6 @@
   import type { Riconoscitore } from '../../asr/riconoscitore';
   import { getDb } from '../../data/db';
   import { leggiImpostazioni, salvaImpostazioni } from '../../data/repository/impostazioni';
-  import { paroleAttive } from '../../data/repository/parole';
   import {
     aggiornaTempoAttivo,
     chiudiSessione,
@@ -23,12 +22,12 @@
     sessioniDal,
     tutteLeSessioni,
   } from '../../data/repository/sessioni';
-  import { livelloEsercizio, registraTentativo } from '../../data/repository/tentativi';
+  import { registraTentativo } from '../../data/repository/tentativi';
   import { eDenominazione } from '../../domain/conquista';
-  import { dialogoValido } from '../../domain/esercizi/dialogo';
   import type { EsitoDilloTu } from '../../domain/esercizi/dilloTu';
   import type { EsitoEsercizio } from '../../domain/esercizi/esito';
   import { livelloFeedback, passaAFacile, type LivelloFeedback } from '../../domain/feedback';
+  import type { GruppoEsercizi } from '../../domain/gruppi';
   import type { Livello } from '../../domain/livelli';
   import { riepilogoSessione, type Riepilogo } from '../../domain/riepilogo';
   import {
@@ -83,14 +82,17 @@
   import { vai } from '../router.svelte';
   import FineSessione from './FineSessione.svelte';
   import Pausa from './Pausa.svelte';
+  import { caricaDatiSessione } from './datiSessione';
   import { salutaDiNuovo } from './saluto';
 
   interface Props {
     /** Tema scelto prima di iniziare (HOME-4); assente = «Tutte». */
     tema?: string | undefined;
+    /** Gruppo di esercizi scelto prima di iniziare (HOME-5); assente = «Tutto». */
+    gruppo?: GruppoEsercizi | undefined;
   }
 
-  let { tema = undefined }: Props = $props();
+  let { tema = undefined, gruppo = undefined }: Props = $props();
   const t = testi.esercizi;
   const db = getDb();
   /** Esercizi che hanno già la loro schermata; quelli delle fasi 3 e 4 si saltano. */
@@ -196,40 +198,24 @@
 
   async function prepara(): Promise<void> {
     const now = Date.now();
-    const s = await leggiImpostazioni(db);
+    const c = await caricaDatiSessione(db, now);
+    const s = c.impostazioni;
     impostazioni = s;
     void preparaRiconoscimento(s);
     modalita = s.defaultHintMode;
-    livelli = {};
-    for (const e of s.enabledExercises) livelli[e] = await livelloEsercizio(db, e);
-    const parole = (await paroleAttive(db)).filter((w) => w.imageId);
-    const lista = await db.wordProgress.bulkGet(parole.map((w) => w.id));
-    progressi = new Map(lista.flatMap((p) => (p ? [[p.wordId, p] as const] : [])));
-    const riconosciute = new Set(
-      (await db.attempts.where('exercise').equals('ASC').toArray()).flatMap((a) =>
-        a.result === 'said' && a.wordId ? [a.wordId] : [],
-      ),
-    );
+    livelli = c.livelli;
+    progressi = c.progressi;
     msOggiPrima = msOggi(await tutteLeSessioni(db), now);
-    sequenze = new Map((await db.sequences.toArray()).map((q) => [q.id, q]));
-    frasi = new Map((await db.sentences.toArray()).map((f) => [f.id, f]));
-    paroleSessione = parole;
-    temi = await db.themes.toArray();
-    dialoghi = new Map((await db.dialogues.toArray()).filter(dialogoValido).map((d) => [d.id, d]));
+    sequenze = c.sequenze;
+    frasi = c.frasi;
+    paroleSessione = c.parole;
+    temi = c.temi;
+    dialoghi = c.dialoghi;
 
     dati = {
-      parole,
-      progressi,
-      livelli,
-      eserciziAttivi: s.enabledExercises,
-      parolePerSessione: s.sessionSize,
-      riconosciute,
-      now,
-      fotoCognitive: parole.map((w) => w.imageId),
-      sequenze: [...sequenze.values()].map((q) => ({ id: q.id, passi: q.steps.length })),
-      frasi: [...frasi.values()],
-      dialoghi: [...dialoghi.values()],
+      ...c.dati,
       ...(tema === undefined ? {} : { tema }),
+      ...(gruppo === undefined ? {} : { gruppo }),
     };
     piano = generaSessione(dati);
     passi = piano.passi.filter(conSchermata);
