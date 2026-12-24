@@ -1,7 +1,10 @@
 import Dexie, { type EntityTable, type Table } from 'dexie';
 import type {
+  AgendaItem,
   Attempt,
+  Dialogue,
   Media,
+  Sentence,
   Sequence,
   Session,
   Settings,
@@ -25,6 +28,9 @@ export class ParoleMieDB extends Dexie {
   sessions!: EntityTable<Session, 'id'>;
   wordProgress!: EntityTable<WordProgress, 'wordId'>;
   settings!: Table<Settings, string>;
+  sentences!: EntityTable<Sentence, 'id'>;
+  dialogues!: EntityTable<Dialogue, 'id'>;
+  agenda!: EntityTable<AgendaItem, 'id'>;
 
   constructor(nome: string = DB_NAME, migrazioni: readonly Migration[] = MIGRATIONS) {
     super(nome);

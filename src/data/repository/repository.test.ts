@@ -161,6 +161,32 @@ describe('parole', () => {
     expect((await mediaInUso(db)).has(m.id)).toBe(true);
   });
 
+  it('eliminando una parola si tolgono le frasi che la usano e il loro audio (I3)', async () => {
+    const verbo = await parolaDiProva({ text: 'bere', kind: 'verb' });
+    const chi = await parolaDiProva({ text: 'mamma', kind: 'name' });
+    const voce = await salvaMedia(db, 'audio', new Blob(['frase'], { type: 'audio/webm' }));
+    await db.sentences.add({
+      id: 'f1',
+      verbId: verbo.id,
+      agentId: chi.id,
+      objectId: chi.id,
+      text: 'La mamma beve',
+      audioId: voce.id,
+    });
+    await db.dialogues.add({
+      id: 'd1',
+      title: 'Al bar',
+      lines: [{ who: 'lei', text: 'Ciao', audioId: voce.id }],
+    });
+    await eliminaParola(db, chi.id);
+    expect(await db.sentences.count()).toBe(0);
+    // L'audio serve ancora al dialogo: resta.
+    expect(await leggiMedia(db, voce.id)).toBeDefined();
+    await db.dialogues.clear();
+    await eliminaParola(db, verbo.id);
+    expect((await mediaInUso(db)).has(voce.id)).toBe(false);
+  });
+
   it('sostituendo la foto elimina quella vecchia', async () => {
     const w = await parolaDiProva();
     const nuova = await salvaMedia(db, 'image', new Blob(['nuova'], { type: 'image/webp' }));

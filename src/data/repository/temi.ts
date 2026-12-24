@@ -1,6 +1,6 @@
 import type { Theme } from '../../domain/types';
 import { nuovoId, type ParoleMieDB } from '../db';
-import { eliminaMediaNonUsati } from './media';
+import { eliminaMediaNonUsati, tabelleDeiMedia } from './media';
 
 export async function aggiungiTema(
   db: ParoleMieDB,
@@ -34,17 +34,13 @@ export async function aggiornaTema(
 
 /** Si elimina solo un tema vuoto, per non lasciare parole senza tema. Restituisce se l'ha eliminato. */
 export async function eliminaTema(db: ParoleMieDB, id: string): Promise<boolean> {
-  return db.transaction(
-    'rw',
-    [db.themes, db.words, db.media, db.sequences, db.settings],
-    async () => {
-      if ((await db.words.where('themeId').equals(id).count()) > 0) return false;
-      const tema = await db.themes.get(id);
-      await db.themes.delete(id);
-      await eliminaMediaNonUsati(db, [tema?.imageId]);
-      return true;
-    },
-  );
+  return db.transaction('rw', tabelleDeiMedia(db), async () => {
+    if ((await db.words.where('themeId').equals(id).count()) > 0) return false;
+    const tema = await db.themes.get(id);
+    await db.themes.delete(id);
+    await eliminaMediaNonUsati(db, [tema?.imageId]);
+    return true;
+  });
 }
 
 /** Decisione C4: al primo accesso, se non ci sono temi, crea quelli di partenza. */

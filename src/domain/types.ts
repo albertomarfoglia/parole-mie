@@ -64,6 +64,54 @@ export interface Sequence {
   steps: { imageId: string; audioId?: string; label: string }[];
 }
 
+/** Per EX-FRA, «Chi fa cosa» (decisione I3). */
+export interface Sentence {
+  id: string;
+  /** -> Word di tipo 'verb' */
+  verbId: string;
+  /** -> Word di tipo 'name': chi fa l'azione */
+  agentId: string;
+  /** -> Word: su che cosa */
+  objectId: string;
+  /** es. "La mamma cucina la pasta" */
+  text: string;
+  /** -> Media, la frase intera */
+  audioId?: string;
+}
+
+/** Una battuta di un dialogo: dell'«altro» o della paziente («lei»), che la ripete. */
+export interface DialogueLine {
+  who: 'altro' | 'lei';
+  text: string;
+  /** -> Media */
+  audioId?: string;
+}
+
+/** Per EX-DIA (SCR-1, decisione I4): da 2 a 4 battute. */
+export interface Dialogue {
+  id: string;
+  title: string;
+  /** -> Media */
+  imageId?: string;
+  lines: DialogueLine[];
+}
+
+/** Impegno dell'agenda illustrata (COG-4, decisione I8). */
+export interface AgendaItem {
+  id: string;
+  /** "10:30" */
+  time: string;
+  /** "2026-12-28": una volta sola. */
+  date?: string;
+  /** 1 = lunedì … 7 = domenica: ogni settimana in questi giorni. */
+  weekdays?: number[];
+  label: string;
+  /** -> Media */
+  imageId?: string;
+  /** -> Media */
+  audioId?: string;
+}
+
 export interface Attempt {
   id: string;
   /** Assente per esercizi COG non legati a una parola. */

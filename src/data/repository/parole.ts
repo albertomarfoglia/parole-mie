@@ -3,7 +3,7 @@ import { sillaba, sillabeCoerenti } from '../../domain/sillabe';
 import type { Word } from '../../domain/types';
 import { nuovoId, type ParoleMieDB } from '../db';
 import { leggiImpostazioni } from './impostazioni';
-import { eliminaMediaNonUsati } from './media';
+import { eliminaMediaNonUsati, tabelleDeiMedia } from './media';
 import { ricalcolaParola } from './progressi';
 
 /** Dati per una parola nuova; se mancano, le sillabe si propongono in automatico (SYL-1). */
@@ -47,32 +47,28 @@ export async function aggiornaParola(
   id: string,
   modifiche: ModificheParola,
 ): Promise<Word> {
-  return db.transaction(
-    'rw',
-    [db.words, db.media, db.themes, db.sequences, db.settings],
-    async () => {
-      const prima = await db.words.get(id);
-      if (!prima) throw new Error(`Parola ${id} inesistente`);
-      const testoCambiato = modifiche.text !== undefined && modifiche.text !== prima.text;
-      const dopo: Word = {
-        ...prima,
-        ...modifiche,
-        syllables:
-          modifiche.syllables ??
-          (testoCambiato ? sillaba(modifiche.text ?? prima.text) : prima.syllables),
-      };
-      verificaSillabe(dopo);
-      await db.words.put(dopo);
-      // Una foto o un audio sostituiti non servono più.
-      await eliminaMediaNonUsati(db, [
-        prima.imageId,
-        prima.audioWordId,
-        prima.audioFirstSyllableId,
-        prima.videoId,
-      ]);
-      return dopo;
-    },
-  );
+  return db.transaction('rw', tabelleDeiMedia(db), async () => {
+    const prima = await db.words.get(id);
+    if (!prima) throw new Error(`Parola ${id} inesistente`);
+    const testoCambiato = modifiche.text !== undefined && modifiche.text !== prima.text;
+    const dopo: Word = {
+      ...prima,
+      ...modifiche,
+      syllables:
+        modifiche.syllables ??
+        (testoCambiato ? sillaba(modifiche.text ?? prima.text) : prima.syllables),
+    };
+    verificaSillabe(dopo);
+    await db.words.put(dopo);
+    // Una foto o un audio sostituiti non servono più.
+    await eliminaMediaNonUsati(db, [
+      prima.imageId,
+      prima.audioWordId,
+      prima.audioFirstSyllableId,
+      prima.videoId,
+    ]);
+    return dopo;
+  });
 }
 
 /** Disattivare è reversibile (CARE-3): la parola esce dalle sessioni ma resta con i suoi progressi. */
@@ -85,22 +81,24 @@ export async function impostaAttiva(db: ParoleMieDB, id: string, active: boolean
  * I tentativi restano: sono lo storico per il report del logopedista (CARE-6).
  */
 export async function eliminaParola(db: ParoleMieDB, id: string): Promise<void> {
-  await db.transaction(
-    'rw',
-    [db.words, db.wordProgress, db.media, db.themes, db.sequences, db.settings],
-    async () => {
-      const parola = await db.words.get(id);
-      if (!parola) return;
-      await db.words.delete(id);
-      await db.wordProgress.delete(id);
-      await eliminaMediaNonUsati(db, [
-        parola.imageId,
-        parola.audioWordId,
-        parola.audioFirstSyllableId,
-        parola.videoId,
-      ]);
-    },
-  );
+  await db.transaction('rw', [...tabelleDeiMedia(db), db.wordProgress], async () => {
+    const parola = await db.words.get(id);
+    if (!parola) return;
+    await db.words.delete(id);
+    await db.wordProgress.delete(id);
+    // Una frase di «Chi fa cosa» senza una delle sue parole non si può più usare (I3).
+    const frasi = (await db.sentences.toArray()).filter((f) =>
+      [f.verbId, f.agentId, f.objectId].includes(id),
+    );
+    await db.sentences.bulkDelete(frasi.map((f) => f.id));
+    await eliminaMediaNonUsati(db, [
+      ...frasi.map((f) => f.audioId),
+      parola.imageId,
+      parola.audioWordId,
+      parola.audioFirstSyllableId,
+      parola.videoId,
+    ]);
+  });
 }
 
 export async function leggiParola(db: ParoleMieDB, id: string): Promise<Word | undefined> {

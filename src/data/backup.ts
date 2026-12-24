@@ -9,8 +9,11 @@
  */
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate';
 import type {
+  AgendaItem,
   Attempt,
+  Dialogue,
   Media,
+  Sentence,
   Sequence,
   Session,
   Settings,
@@ -37,6 +40,10 @@ interface DatiBackup {
   words: Word[];
   themes: Theme[];
   sequences: Sequence[];
+  /** Dallo schema 2 (M3); assenti nei backup dello schema 1. */
+  sentences: Sentence[];
+  dialogues: Dialogue[];
+  agenda: AgendaItem[];
   attempts: Attempt[];
   sessions: Session[];
   wordProgress: WordProgress[];
@@ -76,36 +83,41 @@ export async function esportaBackup(
   db: ParoleMieDB,
   now: number = Date.now(),
 ): Promise<{ bytes: Uint8Array; manifesto: Manifesto }> {
-  const [words, themes, sequences, attempts, sessions, wordProgress, settings, media] =
-    await db.transaction(
-      'r',
-      [
-        db.words,
-        db.themes,
-        db.sequences,
-        db.attempts,
-        db.sessions,
-        db.wordProgress,
-        db.settings,
-        db.media,
-      ],
-      () =>
-        Promise.all([
-          db.words.toArray(),
-          db.themes.toArray(),
-          db.sequences.toArray(),
-          db.attempts.toArray(),
-          db.sessions.toArray(),
-          db.wordProgress.toArray(),
-          db.settings.get(SETTINGS_KEY),
-          db.media.toArray(),
-        ]),
-    );
+  const [
+    words,
+    themes,
+    sequences,
+    sentences,
+    dialogues,
+    agenda,
+    attempts,
+    sessions,
+    wordProgress,
+    settings,
+    media,
+  ] = await db.transaction('r', db.tables, () =>
+    Promise.all([
+      db.words.toArray(),
+      db.themes.toArray(),
+      db.sequences.toArray(),
+      db.sentences.toArray(),
+      db.dialogues.toArray(),
+      db.agenda.toArray(),
+      db.attempts.toArray(),
+      db.sessions.toArray(),
+      db.wordProgress.toArray(),
+      db.settings.get(SETTINGS_KEY),
+      db.media.toArray(),
+    ]),
+  );
 
   const dati: DatiBackup = {
     words,
     themes,
     sequences,
+    sentences,
+    dialogues,
+    agenda,
     attempts,
     sessions,
     wordProgress,
@@ -183,7 +195,14 @@ export async function importaBackup(db: ParoleMieDB, bytes: Uint8Array): Promise
   const dati = leggiJson<DatiBackup>(file, 'dati.json');
   if (TABELLE.some((t) => !Array.isArray(dati[t])))
     throw new BackupNonValido('formato', 'Tabelle mancanti');
-  // Qui andranno le trasformazioni dei dati da schemi più vecchi, quando ce ne saranno.
+  // Schema 1 → 2 (M3): le tabelle nuove non c'erano e partono vuote.
+  if (manifesto.schemaVersion < 2) {
+    dati.sentences = [];
+    dati.dialogues = [];
+    dati.agenda = [];
+  }
+  if ([dati.sentences, dati.dialogues, dati.agenda].some((t) => !Array.isArray(t)))
+    throw new BackupNonValido('formato', 'Tabelle mancanti');
 
   const media: Media[] = dati.media.map((m) => {
     const contenuto = file[`media/${m.id}`];
@@ -191,30 +210,20 @@ export async function importaBackup(db: ParoleMieDB, bytes: Uint8Array): Promise
     return { ...m, blob: new Blob([new Uint8Array(contenuto)], { type: m.mime }) };
   });
 
-  await db.transaction(
-    'rw',
-    [
-      db.words,
-      db.themes,
-      db.sequences,
-      db.attempts,
-      db.sessions,
-      db.wordProgress,
-      db.settings,
-      db.media,
-    ],
-    async () => {
-      await Promise.all(db.tables.map((t) => t.clear()));
-      await db.words.bulkAdd(dati.words);
-      await db.themes.bulkAdd(dati.themes);
-      await db.sequences.bulkAdd(dati.sequences);
-      await db.attempts.bulkAdd(dati.attempts);
-      await db.sessions.bulkAdd(dati.sessions);
-      await db.media.bulkAdd(media);
-      if (dati.settings) await db.settings.put(dati.settings, SETTINGS_KEY);
-      // I progressi sono derivati: si ricalcolano invece di fidarsi del file.
-      await ricalcolaTutto(db);
-    },
-  );
+  await db.transaction('rw', db.tables, async () => {
+    await Promise.all(db.tables.map((t) => t.clear()));
+    await db.words.bulkAdd(dati.words);
+    await db.themes.bulkAdd(dati.themes);
+    await db.sequences.bulkAdd(dati.sequences);
+    await db.sentences.bulkAdd(dati.sentences);
+    await db.dialogues.bulkAdd(dati.dialogues);
+    await db.agenda.bulkAdd(dati.agenda);
+    await db.attempts.bulkAdd(dati.attempts);
+    await db.sessions.bulkAdd(dati.sessions);
+    await db.media.bulkAdd(media);
+    if (dati.settings) await db.settings.put(dati.settings, SETTINGS_KEY);
+    // I progressi sono derivati: si ricalcolano invece di fidarsi del file.
+    await ricalcolaTutto(db);
+  });
   return manifesto;
 }
