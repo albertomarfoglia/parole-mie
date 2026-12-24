@@ -57,14 +57,27 @@ export function inizioBattuta(testo: string): string {
   return `${parole.slice(0, quante).join(' ')} …`;
 }
 
+export type ProblemaDialogo =
+  | { tipo: 'titolo' }
+  | { tipo: 'battute' }
+  | { tipo: 'testo'; battuta: number }
+  | { tipo: 'nessunaSua' };
+
+/** Che cosa manca a un dialogo per essere usato; `battuta` conta da 1. */
+export function problemiDialogo(d: Pick<Dialogue, 'title' | 'lines'>): ProblemaDialogo[] {
+  const problemi: ProblemaDialogo[] = [];
+  if (d.title.trim() === '') problemi.push({ tipo: 'titolo' });
+  if (d.lines.length < BATTUTE_MINIME || d.lines.length > BATTUTE_MASSIME)
+    problemi.push({ tipo: 'battute' });
+  d.lines.forEach((b, i) => {
+    if (b.text.trim() === '') problemi.push({ tipo: 'testo', battuta: i + 1 });
+  });
+  if (!d.lines.some((b) => b.who === 'lei')) problemi.push({ tipo: 'nessunaSua' });
+  return problemi;
+}
+
 export function dialogoValido(d: Pick<Dialogue, 'title' | 'lines'>): boolean {
-  return (
-    d.title.trim() !== '' &&
-    d.lines.length >= BATTUTE_MINIME &&
-    d.lines.length <= BATTUTE_MASSIME &&
-    d.lines.every((b) => b.text.trim() !== '') &&
-    d.lines.some((b) => b.who === 'lei')
-  );
+  return problemiDialogo(d).length === 0;
 }
 
 /**

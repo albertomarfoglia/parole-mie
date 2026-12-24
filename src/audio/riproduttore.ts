@@ -19,7 +19,11 @@ export function fermaRiproduzione(): void {
  * automatiche (parola → complimento) si fermano quando l'audio è stato interrotto:
  * così un tocco su «Ascolta» non viene coperto dal passo successivo.
  */
-export function riproduci(sorgente: Blob | string): Promise<boolean> {
+export function riproduci(
+  sorgente: Blob | string,
+  /** Secondi già ascoltati, a ogni fotogramma (per «Leggi insieme», SCR-2). */
+  avanzamento?: (secondi: number) => void,
+): Promise<boolean> {
   fermaRiproduzione();
   return new Promise((risolvi) => {
     const url = typeof sorgente === 'string' ? undefined : URL.createObjectURL(sorgente);
@@ -35,5 +39,13 @@ export function riproduci(sorgente: Blob | string): Promise<boolean> {
     audio.onended = chiudi;
     audio.onerror = chiudi;
     audio.play().catch(chiudi);
+    if (avanzamento && typeof requestAnimationFrame === 'function') {
+      const segui = (): void => {
+        if (attuale !== voce) return;
+        avanzamento(audio.currentTime);
+        requestAnimationFrame(segui);
+      };
+      requestAnimationFrame(segui);
+    }
   });
 }

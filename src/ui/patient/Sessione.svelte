@@ -23,6 +23,7 @@
   } from '../../data/repository/sessioni';
   import { livelloEsercizio, registraTentativo } from '../../data/repository/tentativi';
   import { eDenominazione } from '../../domain/conquista';
+  import { dialogoValido } from '../../domain/esercizi/dialogo';
   import type { EsitoDilloTu } from '../../domain/esercizi/dilloTu';
   import type { EsitoEsercizio } from '../../domain/esercizi/esito';
   import { livelloFeedback, passaAFacile, type LivelloFeedback } from '../../domain/feedback';
@@ -51,6 +52,7 @@
   } from '../../domain/tempoAttivo';
   import type {
     Attempt,
+    Dialogue,
     ExerciseCode,
     HintMode,
     Sentence,
@@ -67,6 +69,7 @@
   import Scrivi from '../../exercises/scr/Scrivi.svelte';
   import Componi from '../../exercises/sil/Componi.svelte';
   import ChiFaCosa from '../../exercises/fra/ChiFaCosa.svelte';
+  import Dialogo from '../../exercises/dia/Dialogo.svelte';
   import AscoltaFermati from '../../exercises/cog/AscoltaFermati.svelte';
   import EraQuesta from '../../exercises/cog/EraQuesta.svelte';
   import MettiInOrdine from '../../exercises/cog/MettiInOrdine.svelte';
@@ -93,6 +96,7 @@
     'NOM',
     'AZI',
     'FRA',
+    'DIA',
     'LEG',
     'SCR',
     'SIL',
@@ -119,6 +123,7 @@
   let piano: PianoSessione<Word> = { passi: [], secondoCanale: 0, chiusura: undefined };
   let dati: DatiSessione<Word> | undefined;
   let secondoRisolto = false;
+  let dialogoRisolto = false;
   let chiusuraRisolta = false;
   // Non serve all'interfaccia: solo al generatore e alla chiusura, quindi niente SvelteMap.
   // eslint-disable-next-line svelte/prefer-svelte-reactivity
@@ -129,6 +134,7 @@
   /** Parole della sessione: le alternative di «Chi fa cosa» vengono da qui. */
   let paroleSessione = $state.raw<Word[]>([]);
   let temi = $state.raw<Theme[]>([]);
+  let dialoghi = $state.raw(new Map<string, Dialogue>());
   let sessionId: string | undefined;
   let tentativi: Attempt[] = [];
   const conquiste: string[] = [];
@@ -147,6 +153,9 @@
   let attesaInizio: ReturnType<typeof setTimeout> | undefined;
   const passo = $derived(passi[indice]);
   const fraseAttuale = $derived(passo?.esercizio === 'FRA' ? frasi.get(passo.frase) : undefined);
+  const dialogoAttuale = $derived(
+    passo?.esercizio === 'DIA' ? dialoghi.get(passo.dialogo) : undefined,
+  );
   const sequenzaAttuale = $derived(
     passo?.esercizio === 'COG-ORD' ? sequenze.get(passo.sequenza) : undefined,
   );
@@ -185,6 +194,7 @@
     frasi = new Map((await db.sentences.toArray()).map((f) => [f.id, f]));
     paroleSessione = parole;
     temi = await db.themes.toArray();
+    dialoghi = new Map((await db.dialogues.toArray()).filter(dialogoValido).map((d) => [d.id, d]));
 
     dati = {
       parole,
@@ -197,13 +207,20 @@
       fotoCognitive: parole.map((w) => w.imageId),
       sequenze: [...sequenze.values()].map((q) => ({ id: q.id, passi: q.steps.length })),
       frasi: [...frasi.values()],
+      dialoghi: [...dialoghi.values()],
       ...(tema === undefined ? {} : { tema }),
     };
     piano = generaSessione(dati);
     passi = piano.passi.filter(conSchermata);
     totale = passiPrevisti(piano) - (piano.passi.length - passi.length);
     if (totale > 0) {
-      const esercizi = [...new Set([...passi.map((p) => p.esercizio), piano.chiusura?.esercizio])];
+      const esercizi = [
+        ...new Set([
+          ...passi.map((p) => p.esercizio),
+          piano.dialogo?.esercizio,
+          piano.chiusura?.esercizio,
+        ]),
+      ];
       sessionId = (
         await iniziaSessione(
           db,
@@ -337,6 +354,11 @@
       passi = [...passi, ...secondo];
       totale -= piano.secondoCanale - secondo.length;
     }
+    if (indice + 1 >= passi.length && !dialogoRisolto) {
+      // Dalla fase 4: il dialogo dopo il secondo canale, prima della chiusura (I7).
+      dialogoRisolto = true;
+      if (piano.dialogo) passi = [...passi, piano.dialogo];
+    }
     if (indice + 1 >= passi.length && !chiusuraRisolta && piano.chiusura) {
       // Ultimo passo: la chiusura si sceglie adesso, sugli esiti di questa sessione (F1).
       chiusuraRisolta = true;
@@ -444,6 +466,14 @@
         <RicordaSequenza
           foto={passo.foto}
           livello={livelli['COG-SEQ'] ?? 1}
+          contesto={impostazioni}
+          onesito={esitoConAiuti}
+          onavanti={avanti}
+        />
+      {:else if passo.esercizio === 'DIA' && dialogoAttuale}
+        <Dialogo
+          dialogo={dialogoAttuale}
+          livello={livelli.DIA ?? 1}
           contesto={impostazioni}
           onesito={esitoConAiuti}
           onavanti={avanti}

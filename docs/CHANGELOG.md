@@ -110,6 +110,12 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
   - «Era questa?»: una foto alla volta, con «Guarda bene» e «Avanti» per la prima (le prime due al livello 3), poi «Era questa?» con «Uguale» e «Diversa», al suo ritmo. Tra una foto e l'altra un attimo di vuoto, così anche una foto uguale si nota. Una risposta sbagliata non viene accettata e quella giusta si illumina in arancio (COG-NBK, decisioni H3, I6).
   - I due esercizi si attivano in Impostazioni, dopo il parere del professionista, e ruotano con gli altri nei giorni cognitivi (COG-5, decisione I7).
   - Pacchetto di prova: nonna, nonno, mamma e papà sono di tipo «Persona», così «Ascolta e fermati» si può provare subito (decisione I9). Chi ha già caricato le parole di prova deve toglierle e ricaricarle.
+- **M3.5 · Dialoghi e fase 4**
+  - Scheda «Dialoghi» nell'area caregiver: elenco con le battute; editor con titolo, foto facoltativa della scena e da 2 a 4 battute, ognuna dell'altra persona o sua, con testo e voce, spostabili con su e giù. L'editor dice che cosa manca: titolo, numero di battute, testi, almeno una battuta sua (EX-DIA, SCR-1, CARE-8, decisione I4).
+  - Schermata del dialogo: «Leggiamo insieme» fa sentire tutte le battute con la parola che si sente illuminata, in proporzione alle sillabe; «Avanti» compare dopo il primo ascolto. Poi «Ora tu!»: per ogni battuta sua si sente quella dell'altra persona, e lei la ripete con il testo intero (livello 1), le prime parole (livello 2) o solo la foto (livello 3; senza foto, le prime parole). «Aiuto» mostra e fa sentire la battuta intera; dopo «Detta!» o «Ancora» la battuta giusta si vede e si sente sempre (SCR-2, FB-1, decisione I4).
+  - Nella sessione il dialogo arriva dopo il secondo canale e prima della chiusura, uno per sessione; i suoi tentativi non hanno `wordId` (§7.2, decisioni I4, I7).
+  - Impostazioni: «Dialoghi» tra gli esercizi; le fasi 3 e 4 si possono aprire, perché tutte le loro schermate sono pronte (PATH-3).
+  - Il riproduttore riporta i secondi ascoltati e la durata si legge decodificando l'audio, perché quella delle registrazioni del browser spesso non è nota prima della fine.
 
 ### Modificato
 - SPEC A11Y-4: contrasto ≥ 4,5:1 per il testo grande e ≥ 3:1 per le icone, con le tonalità derivate del tema (decisione D1).

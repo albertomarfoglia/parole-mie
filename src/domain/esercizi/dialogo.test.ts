@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { dialogoValido, esitoDialogo, inizioBattuta, parolaAttiva, tempiParole } from './dialogo';
+import {
+  dialogoValido,
+  esitoDialogo,
+  inizioBattuta,
+  parolaAttiva,
+  problemiDialogo,
+  tempiParole,
+} from './dialogo';
 
 describe('dialoghi (EX-DIA, SCR-1, SCR-2, decisione I4)', () => {
   it('ogni parola riceve una parte della durata proporzionale alle sillabe', () => {
@@ -26,6 +33,21 @@ describe('dialoghi (EX-DIA, SCR-1, SCR-2, decisione I4)', () => {
     expect(dialogoValido({ title: '', lines: [altro, lei] })).toBe(false);
     expect(dialogoValido({ title: 'Al bar', lines: [lei] })).toBe(false);
     expect(dialogoValido({ title: 'Al bar', lines: [altro, lei, altro, lei, altro] })).toBe(false);
+  });
+
+  it('dice al caregiver che cosa manca', () => {
+    expect(
+      problemiDialogo({
+        title: ' ',
+        lines: [
+          { who: 'altro', text: 'Ciao' },
+          { who: 'altro', text: '' },
+        ],
+      }),
+    ).toEqual([{ tipo: 'titolo' }, { tipo: 'testo', battuta: 2 }, { tipo: 'nessunaSua' }]);
+    expect(problemiDialogo({ title: 'Bar', lines: [{ who: 'lei', text: 'Ciao' }] })).toEqual([
+      { tipo: 'battute' },
+    ]);
   });
 
   it('riuscito se tutte le sue battute sono dette; gli aiuti sono i testi chiesti', () => {

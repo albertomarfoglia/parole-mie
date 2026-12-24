@@ -23,6 +23,9 @@ describe('percorsi', () => {
     ['#/caregiver/frasi', { nome: 'caregiver', scheda: 'frasi' }],
     ['#/caregiver/frasi/nuova', { nome: 'nuova-frase' }],
     ['#/caregiver/frasi/xyz', { nome: 'modifica-frase', id: 'xyz' }],
+    ['#/caregiver/dialoghi', { nome: 'caregiver', scheda: 'dialoghi' }],
+    ['#/caregiver/dialoghi/nuovo', { nome: 'nuovo-dialogo' }],
+    ['#/caregiver/dialoghi/xyz', { nome: 'modifica-dialogo', id: 'xyz' }],
   ] as [string, Percorso][])('%s', (hash, atteso) => {
     expect(leggiPercorso(hash)).toEqual(atteso);
   });

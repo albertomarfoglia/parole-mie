@@ -7,7 +7,9 @@
   import { accesso, blocca } from './accesso.svelte';
   import Accesso from './Accesso.svelte';
   import EditorParola from './EditorParola.svelte';
+  import EditorDialogo from './EditorDialogo.svelte';
   import EditorFrase from './EditorFrase.svelte';
+  import TabDialoghi from './TabDialoghi.svelte';
   import EditorSequenza from './EditorSequenza.svelte';
   import TabFrasi from './TabFrasi.svelte';
   import TabSequenze from './TabSequenze.svelte';
@@ -29,6 +31,7 @@
     'parole',
     'temi',
     'frasi',
+    'dialoghi',
     'sequenze',
     'report',
     'impostazioni',
@@ -41,7 +44,9 @@
         ? 'sequenze'
         : percorso.nome === 'nuova-frase' || percorso.nome === 'modifica-frase'
           ? 'frasi'
-          : 'parole',
+          : percorso.nome === 'nuovo-dialogo' || percorso.nome === 'modifica-dialogo'
+            ? 'dialoghi'
+            : 'parole',
   );
 
   let segnala: () => void = () => {};
@@ -102,6 +107,12 @@
         <EditorFrase />
       {:else if percorso.nome === 'modifica-frase'}
         {#key percorso.id}<EditorFrase id={percorso.id} />{/key}
+      {:else if percorso.nome === 'nuovo-dialogo'}
+        <EditorDialogo />
+      {:else if percorso.nome === 'modifica-dialogo'}
+        {#key percorso.id}<EditorDialogo id={percorso.id} />{/key}
+      {:else if schedaAttiva === 'dialoghi'}
+        <TabDialoghi />
       {:else if schedaAttiva === 'frasi'}
         <TabFrasi />
       {:else if schedaAttiva === 'sequenze'}

@@ -26,14 +26,18 @@
 
   const t = testi.caregiver.impostazioni;
   const db = getDb();
-  /** Ultima fase con le schermate pronte: le fasi 3 e 4 arrivano con M3 e M4. */
-  const FASE_MASSIMA = 2;
+  /**
+   * Ultima fase con le schermate pronte (PATH-3): con M3 ci sono tutte. EX-RIT della fase 4
+   * è facoltativo e arriva con M4, se indicato.
+   */
+  const FASE_MASSIMA = 4;
   /** Esercizi di linguaggio con la schermata pronta (fasi 1 e 2, e quelli già pronti di M3). */
   const ESERCIZI = [
     'ASC',
     'NOM',
     'AZI',
     'FRA',
+    'DIA',
     'LEG',
     'SCR',
     'SIL',
