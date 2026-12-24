@@ -89,14 +89,16 @@ Incluse nell'app:
 | Lucide (icone, @lucide/svelte) | 1.96.0 | ISC |
 | fflate (backup .zip) | 0.8.4 | MIT |
 | canvas-confetti (festa) | 1.9.4 | ISC |
+| vosk-browser (riconoscimento vocale facoltativo, con il motore WebAssembly di Vosk e Kaldi) | 0.0.8 | Apache-2.0 |
+| uuid (dipendenza di vosk-browser) | 9.0.0 | MIT |
 | Immagini OpenMoji delle parole di prova (`src/demo/immagini/`) | 16.0.0 | CC BY-SA 4.0 |
 | Etichette parlate e audio delle parole di prova generati con Piper, voce `it_IT-paola-medium` (`public/audio/ui/`, `src/demo/audio/`) | — | dati della voce CC0; modello di base addestrato su Hi-Fi TTS, CC BY 4.0 (vedi sotto) |
 
-Previste nelle milestone successive:
+Scaricato solo se il caregiver attiva il riconoscimento vocale (PERF-4), non nel repository:
 
-| Componente | Licenza |
-| --- | --- |
-| vosk-browser (opzionale) | Apache-2.0 |
+| Componente | Versione | Licenza |
+| --- | --- | --- |
+| Modello italiano piccolo di Vosk, `vosk-model-small-it-0.22` (`public/models/`, preparato da `npm run asr:modello`) | 0.22 | Apache-2.0 |
 
 Strumenti di sviluppo, build e test (non finiscono nell'app, tranne il service worker generato da Workbox, MIT):
 

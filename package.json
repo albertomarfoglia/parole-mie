@@ -19,7 +19,8 @@
     "format": "prettier --write .",
     "icons": "pwa-assets-generator",
     "check:privacy": "sh scripts/check-no-personal-data.sh",
-    "audio:genera": "\"${PIPER_PYTHON:-python3}\" scripts/genera-audio.py"
+    "audio:genera": "\"${PIPER_PYTHON:-python3}\" scripts/genera-audio.py",
+    "asr:modello": "sh scripts/modello-asr.sh"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "5.3.1",
@@ -28,6 +29,7 @@
     "dexie": "4.4.7",
     "fflate": "0.8.4",
     "svelte": "5.63.0",
+    "vosk-browser": "0.0.8",
     "workbox-window": "7.4.1"
   },
   "devDependencies": {
