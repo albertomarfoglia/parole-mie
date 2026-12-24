@@ -4,7 +4,15 @@
  */
 
 export type Scheda =
-  'parole' | 'temi' | 'frasi' | 'dialoghi' | 'sequenze' | 'report' | 'impostazioni' | 'backup';
+  | 'parole'
+  | 'temi'
+  | 'frasi'
+  | 'dialoghi'
+  | 'sequenze'
+  | 'agenda'
+  | 'report'
+  | 'impostazioni'
+  | 'backup';
 
 export type Percorso =
   | { nome: 'home' }
@@ -21,7 +29,9 @@ export type Percorso =
   | { nome: 'nuova-frase' }
   | { nome: 'modifica-frase'; id: string }
   | { nome: 'nuovo-dialogo' }
-  | { nome: 'modifica-dialogo'; id: string };
+  | { nome: 'modifica-dialogo'; id: string }
+  | { nome: 'nuovo-impegno' }
+  | { nome: 'modifica-impegno'; id: string };
 
 const SCHEDE: readonly Scheda[] = [
   'parole',
@@ -29,6 +39,7 @@ const SCHEDE: readonly Scheda[] = [
   'frasi',
   'dialoghi',
   'sequenze',
+  'agenda',
   'report',
   'impostazioni',
   'backup',
@@ -51,6 +62,8 @@ export function leggiPercorso(hash: string): Percorso {
   if (scheda === 'frasi' && terzo) return { nome: 'modifica-frase', id: terzo };
   if (scheda === 'dialoghi' && terzo === 'nuovo') return { nome: 'nuovo-dialogo' };
   if (scheda === 'dialoghi' && terzo) return { nome: 'modifica-dialogo', id: terzo };
+  if (scheda === 'agenda' && terzo === 'nuovo') return { nome: 'nuovo-impegno' };
+  if (scheda === 'agenda' && terzo) return { nome: 'modifica-impegno', id: terzo };
   return { nome: 'caregiver', scheda: SCHEDE.find((s) => s === scheda) ?? 'parole' };
 }
 
@@ -84,6 +97,10 @@ export function hashDi(p: Percorso): string {
       return '#/caregiver/dialoghi/nuovo';
     case 'modifica-dialogo':
       return `#/caregiver/dialoghi/${encodeURIComponent(p.id)}`;
+    case 'nuovo-impegno':
+      return '#/caregiver/agenda/nuovo';
+    case 'modifica-impegno':
+      return `#/caregiver/agenda/${encodeURIComponent(p.id)}`;
   }
 }
 

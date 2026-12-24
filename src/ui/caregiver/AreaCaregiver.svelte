@@ -9,6 +9,8 @@
   import EditorParola from './EditorParola.svelte';
   import EditorDialogo from './EditorDialogo.svelte';
   import EditorFrase from './EditorFrase.svelte';
+  import EditorImpegno from './EditorImpegno.svelte';
+  import TabAgenda from './TabAgenda.svelte';
   import TabDialoghi from './TabDialoghi.svelte';
   import EditorSequenza from './EditorSequenza.svelte';
   import TabFrasi from './TabFrasi.svelte';
@@ -33,6 +35,7 @@
     'frasi',
     'dialoghi',
     'sequenze',
+    'agenda',
     'report',
     'impostazioni',
     'backup',
@@ -46,7 +49,9 @@
           ? 'frasi'
           : percorso.nome === 'nuovo-dialogo' || percorso.nome === 'modifica-dialogo'
             ? 'dialoghi'
-            : 'parole',
+            : percorso.nome === 'nuovo-impegno' || percorso.nome === 'modifica-impegno'
+              ? 'agenda'
+              : 'parole',
   );
 
   let segnala: () => void = () => {};
@@ -111,6 +116,12 @@
         <EditorDialogo />
       {:else if percorso.nome === 'modifica-dialogo'}
         {#key percorso.id}<EditorDialogo id={percorso.id} />{/key}
+      {:else if percorso.nome === 'nuovo-impegno'}
+        <EditorImpegno />
+      {:else if percorso.nome === 'modifica-impegno'}
+        {#key percorso.id}<EditorImpegno id={percorso.id} />{/key}
+      {:else if schedaAttiva === 'agenda'}
+        <TabAgenda />
       {:else if schedaAttiva === 'dialoghi'}
         <TabDialoghi />
       {:else if schedaAttiva === 'frasi'}

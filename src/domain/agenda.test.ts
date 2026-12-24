@@ -5,6 +5,7 @@ import {
   giornoDellaSettimana,
   impegniDiOggi,
   impegnoDaAnnunciare,
+  problemiImpegno,
   prossimoImpegno,
 } from './agenda';
 
@@ -45,5 +46,22 @@ describe('agenda illustrata (COG-4, decisione I8)', () => {
     );
     expect(impegnoDaAnnunciare(impegni, ms('2026-12-28', '13:10'), new Set())).toBeUndefined();
     expect(impegnoDaAnnunciare(impegni, ms('2026-12-28', '12:29'), new Set())).toBeUndefined();
+  });
+});
+
+describe('problemiImpegno (COG-4)', () => {
+  it('servono etichetta, ora e il giorno o i giorni', () => {
+    expect(problemiImpegno({ label: ' ', time: '' }, false)).toEqual([
+      'etichetta',
+      'ora',
+      'giorno',
+    ]);
+    expect(problemiImpegno({ label: 'Pastiglia', time: '09:00', weekdays: [] }, true)).toEqual([
+      'giorni',
+    ]);
+    expect(problemiImpegno({ label: 'Pastiglia', time: '09:00', weekdays: [1] }, true)).toEqual([]);
+    expect(problemiImpegno({ label: 'Visita', time: '9:30', date: '2026-12-28' }, false)).toEqual(
+      [],
+    );
   });
 });

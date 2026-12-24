@@ -68,3 +68,18 @@ export function chiaveAnnuncio(
 ): `${GiornoIso}:${string}` {
   return `${giornoLocale(now)}:${impegno.id}`;
 }
+
+export type ProblemaImpegno = 'etichetta' | 'ora' | 'giorno' | 'giorni';
+
+/** Che cosa manca a un impegno per essere salvato (COG-4). */
+export function problemiImpegno(
+  impegno: Pick<AgendaItem, 'label' | 'time' | 'date' | 'weekdays'>,
+  ripetuto: boolean,
+): ProblemaImpegno[] {
+  const problemi: ProblemaImpegno[] = [];
+  if (!impegno.label.trim()) problemi.push('etichetta');
+  if (minutiDiOrario(impegno.time) === undefined) problemi.push('ora');
+  if (ripetuto && (impegno.weekdays ?? []).length === 0) problemi.push('giorni');
+  if (!ripetuto && !/^\d{4}-\d{2}-\d{2}$/.test(impegno.date ?? '')) problemi.push('giorno');
+  return problemi;
+}
