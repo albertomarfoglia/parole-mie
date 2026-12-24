@@ -18,7 +18,7 @@ La specifica completa, con le fonti scientifiche, è in [`docs/SPEC.md`](docs/SP
 
 ## Stato
 
-In sviluppo. Vedi [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
+In sviluppo. Fatte le milestone M0 (scheletro), M1 (le prime parole: Ascolta e scegli, Dillo tu, area caregiver, backup, progressi) e M2 (Leggi e abbina, Scrivi, Componi, Ricorda la sequenza, Metti in ordine, album, cammino, umore, sorprese, scelta del tema, promemoria e report per il logopedista). Vedi [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
 
 ## Installazione sul tablet
 
@@ -28,6 +28,10 @@ In sviluppo. Vedi [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
 4. Consigliato: attiva il **blocco app** di Android (Impostazioni → Sicurezza → Blocco app, il nome varia per produttore), così la paziente non esce dall'app per sbaglio.
 
 Fai un **backup** regolare dall'area caregiver (file .zip): i dati vivono solo sul tablet.
+
+Per un **promemoria quotidiano** anche ad app chiusa, imposta una sveglia ricorrente nell'app Orologio di Android: una PWA offline non può mandare notifiche senza un server. Con l'app aperta all'ora scelta, l'invito compare da solo (Impostazioni → Promemoria).
+
+Il **report per il logopedista** si apre dall'area caregiver (scheda Report): si stampa dalla pagina o si scarica in CSV, con «;» come separatore, pronto per un foglio di calcolo italiano.
 
 ## Sviluppo
 

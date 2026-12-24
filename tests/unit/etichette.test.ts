@@ -44,7 +44,17 @@ describe('frasi parlate (A11Y-1)', () => {
       e.ascolta,
       e.avanti,
       testi.progressi.indietro,
+      testi.progressi.avanti,
       testi.fine.fine,
+      testi.fine.ascoltaSorpresa,
+      e.guarda,
+      e.toccaTu,
+      e.rivedi,
+      testi.home.piuTardi,
+      testi.tema.tutte,
+      testi.tema.avanti,
+      testi.tema.indietro,
+      testi.cammino.indietro,
     ];
     for (const testo of pulsanti) expect(testo.split(/\s+/).length, testo).toBeLessThanOrEqual(2);
   });

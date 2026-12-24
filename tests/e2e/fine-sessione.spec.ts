@@ -2,7 +2,7 @@
  * Fine sessione di M2.5: figurina nuova, sorpresa del caregiver al quarto giorno della settimana
  * (FB-7, decisione H7) e termometro dell'umore con le tre faccine (FB-8, decisione H8).
  * Le sessioni dei giorni prima si scrivono direttamente in IndexedDB; l'orologio del browser
- * parte da giovedì 24 dicembre 2026 e scorre.
+ * parte da giovedì 24 dicembre 2026 e scorre. In fondo, il report per il logopedista (CARE-6).
  */
 import { expect, test, type Page } from '@playwright/test';
 import {
@@ -137,4 +137,22 @@ test('quarto giorno: sorpresa, figurina e faccine a fine sessione (FB-7, FB-8)',
   await digitaPin(page, '2580');
   await page.getByRole('button', { name: 'Impostazioni' }).click();
   await expect(page.getByTestId('sorprese').getByText(/^Arrivata il 24 dicembre/)).toBeVisible();
+
+  // Report per il logopedista (CARE-6): settimane, parole e CSV; nessun cognitivo svolto.
+  await page.getByRole('button', { name: 'Report' }).click();
+  const settimane = page.getByTestId('report-settimane');
+  await expect(settimane.getByRole('row')).toHaveCount(2);
+  await expect(settimane.getByRole('row').nth(1)).toContainText('2026-12-21');
+  await expect(page.getByTestId('report-parole').getByRole('row').first()).toContainText(
+    'Accuratezza senza aiuti',
+  );
+  await expect(page.getByTestId('report-cognitivi')).toContainText('non sono un test');
+  const download = page.waitForEvent('download');
+  await settimane.getByRole('button', { name: 'Scarica CSV' }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('parole-mie-settimane-2026-12-24.csv');
+  const testo = await (await file.createReadStream()).toArray();
+  const csv = Buffer.concat(testo).toString('utf8');
+  expect(csv.split('\r\n')[0]).toContain('Settimana dal;Minuti;Giorni di pratica');
+  expect(csv.split('\r\n')[1]).toMatch(/^2026-12-21;\d+;4;/);
 });

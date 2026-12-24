@@ -333,6 +333,36 @@
           {t.suoni}
         </label>
       </div>
+      <div data-testid="promemoria">
+        <div class="riga">
+          <label>
+            <span class="etichetta">{t.promemoriaOra}</span>
+            <input
+              class="campo numero"
+              type="time"
+              value={s.reminderTime ?? ''}
+              onchange={(e) => {
+                const ora = e.currentTarget.value;
+                aggiorna(() => ({ reminderTime: ora }));
+              }}
+            />
+          </label>
+          {#if s.reminderTime}
+            <button
+              type="button"
+              class="pulsante"
+              onclick={() => aggiorna(() => ({ reminderTime: '' }))}
+            >
+              {t.promemoriaTogli}
+            </button>
+          {/if}
+        </div>
+        <p class="nota">{t.promemoriaNota}</p>
+        <p class="nota">{t.promemoriaSveglia}</p>
+        <ol class="nota passi">
+          {#each t.promemoriaPassi as passo (passo)}<li>{passo}</li>{/each}
+        </ol>
+      </div>
       <div>
         <label class="scelta">
           <input
@@ -515,6 +545,11 @@
 
   p {
     margin: 0;
+  }
+
+  .passi {
+    margin: 8px 0 0;
+    padding-left: 28px;
   }
 
   .andamento {

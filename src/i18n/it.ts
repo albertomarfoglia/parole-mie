@@ -24,6 +24,9 @@ export const testi = {
     giorniSettimana: ['L', 'M', 'M', 'G', 'V', 'S', 'D'],
     nomiGiorni: ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica'],
     settimana: 'Giorni di pratica di questa settimana',
+    /** FB-9: invito gentile all'ora scelta, se l'app è aperta e oggi non ha ancora praticato. */
+    promemoria: 'È ora di allenarsi!',
+    piuTardi: 'Più tardi',
   },
   /** Fine sessione (FB-4, FB-5, mockup 08). */
   fine: {
@@ -156,6 +159,7 @@ export const testi = {
       parole: 'Parole',
       temi: 'Temi',
       sequenze: 'Sequenze',
+      report: 'Report',
       impostazioni: 'Impostazioni',
       backup: 'Backup',
     },
@@ -346,6 +350,19 @@ export const testi = {
         'Finché non ne registri almeno 5, l’app usa anche la voce sintetica «{brava}».',
       nuovoComplimento: 'Nuova frase',
       elimina: 'Elimina',
+      promemoria: 'Promemoria',
+      promemoriaOra: 'Ora del promemoria',
+      promemoriaTogli: 'Togli il promemoria',
+      promemoriaNota:
+        'Se l’app è aperta a quest’ora e oggi non si è ancora allenata, compare un invito con il saluto registrato. Un solo invito al giorno, mai dopo un allenamento.',
+      promemoriaSveglia:
+        'Con l’app chiusa il tablet non può avvisare. Per un promemoria sempre puntuale:',
+      promemoriaPassi: [
+        'apri l’app Orologio di Android e scegli Sveglia;',
+        'aggiungi una sveglia all’ora scelta e attiva i giorni della settimana;',
+        'come nome della sveglia scrivi «Parole Mie» e, se vuoi, scegli una suoneria dolce;',
+        'quando suona, basta aprire Parole Mie dalla schermata Home.',
+      ],
       temaScelta: 'Prima di iniziare, la paziente sceglie un tema oppure «Tutte»',
       temaNota:
         'Di solito le parole le sceglie l’app, ripassando quelle in scadenza. Con questa scelta il nucleo prende prima le parole del tema scelto.',
@@ -374,6 +391,55 @@ export const testi = {
       cambiaPin: 'Cambia PIN',
       pinCambiato: 'PIN cambiato.',
       salvato: 'Salvato',
+    },
+    /** Report per il logopedista (CARE-6, COG-2). */
+    report: {
+      titolo: 'Report per il logopedista',
+      nota: 'Percentuali e tentativi senza successo stanno solo qui: la paziente non li vede mai.',
+      creato: 'Dati al {data}',
+      stampa: 'Stampa',
+      scarica: 'Scarica CSV',
+      vuoto: 'Non ci sono ancora sessioni.',
+      settimane: 'Settimane',
+      parole: 'Parole',
+      cognitivi: 'Esercizi cognitivi',
+      cognitiviNota:
+        'Per gli esercizi cognitivi solo i minuti svolti e il livello raggiunto: non sono un test e non misurano le capacità (COG-2).',
+      nessunCognitivo: 'Nessun esercizio cognitivo svolto finora.',
+      nessunaParola: 'Nessun tentativo sulle parole finora.',
+      colonne: {
+        settimana: 'Settimana dal',
+        minuti: 'Minuti',
+        giorni: 'Giorni di pratica',
+        tentativiNom: 'Dillo tu: tentativi',
+        accuratezzaNom: 'Dillo tu: senza aiuti',
+        aiutoNom: 'Dillo tu: aiuto medio',
+        umore: 'Umore medio (1–3)',
+        parola: 'Parola',
+        tema: 'Tema',
+        gradino: 'Gradino',
+        conquistata: 'Conquistata',
+        esercizio: 'Esercizio',
+        tentativi: 'Tentativi',
+        senzaAiuti: 'Senza aiuti',
+        accuratezza: 'Accuratezza senza aiuti',
+        aiutoMedio: 'Aiuto medio (0–3)',
+        andamento: 'Andamento dell’aiuto',
+        livello: 'Livello',
+      },
+      si: 'sì',
+      no: 'no',
+      andamenti: {
+        cala: 'in calo',
+        sale: 'in aumento',
+        stabile: 'stabile',
+        'pochi-dati': 'pochi dati',
+      },
+      file: {
+        settimane: 'parole-mie-settimane-{data}.csv',
+        parole: 'parole-mie-parole-{data}.csv',
+        cognitivi: 'parole-mie-cognitivi-{data}.csv',
+      },
     },
     backup: {
       titolo: 'Backup',

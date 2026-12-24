@@ -87,6 +87,10 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
   - Scelta del tema (spenta di base): se il caregiver la accende, «Allenati» mostra le schede con foto dei temi che hanno parole, più «Tutte»; il nucleo prende prima le parole del tema scelto, senza superare il livello. Con un solo tema si va dritti alla sessione; più di 6 schede si sfogliano a pagine (HOME-4, decisione H6).
   - Le parole di prova restano nell'ordine del pacchetto negli elenchi e nelle foto dei temi.
   - Impostazioni, «Umore»: attivazione delle faccine, andamento degli ultimi giorni e un avviso gentile se la faccina più triste compare in 3 giorni diversi negli ultimi 7, con l'invito a parlarne con il medico o il logopedista; la paziente non vede niente (FB-8, decisione H8).
+- **M2.6 · Report, promemoria e chiusura della milestone**
+  - Scheda «Report» per il logopedista: settimane (minuti, giorni di pratica, «Dillo tu» senza aiuti, aiuto medio, umore medio), parole per esercizio (gradino, conquista, tentativi, accuratezza senza aiuti, aiuto medio e andamento) ed esercizi cognitivi con soli minuti e livello. Stampa senza barra né pulsanti; ogni tabella si scarica in CSV per un foglio di calcolo italiano (CARE-6, COG-2).
+  - Promemoria all'ora scelta: con l'app aperta e nessuna pratica oggi, sulla home compare «È ora di allenarsi!» con il saluto della famiglia, «Allenati» e «Più tardi»; uno al giorno. Le Impostazioni spiegano come mettere una sveglia ricorrente nell'app Orologio per quando l'app è chiusa (FB-9, decisione H1).
+  - SPEC §13: segnati i criteri verificati dai test automatici; restano la prova in modalità aereo sul tablet, i 90 secondi per una parola, la prova d'uso di una settimana e Lighthouse.
 
 ### Modificato
 - SPEC A11Y-4: contrasto ≥ 4,5:1 per il testo grande e ≥ 3:1 per le icone, con le tonalità derivate del tema (decisione D1).

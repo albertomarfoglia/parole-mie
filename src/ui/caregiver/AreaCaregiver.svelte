@@ -13,6 +13,7 @@
   import TabBackup from './TabBackup.svelte';
   import TabImpostazioni from './TabImpostazioni.svelte';
   import TabParole from './TabParole.svelte';
+  import TabReport from './TabReport.svelte';
   import TabTemi from './TabTemi.svelte';
   import './caregiver.css';
 
@@ -22,7 +23,14 @@
 
   let { percorso }: Props = $props();
 
-  const SCHEDE: readonly Scheda[] = ['parole', 'temi', 'sequenze', 'impostazioni', 'backup'];
+  const SCHEDE: readonly Scheda[] = [
+    'parole',
+    'temi',
+    'sequenze',
+    'report',
+    'impostazioni',
+    'backup',
+  ];
   const schedaAttiva = $derived<Scheda>(
     percorso.nome === 'caregiver'
       ? percorso.scheda
@@ -89,6 +97,8 @@
         <TabSequenze />
       {:else if schedaAttiva === 'temi'}
         <TabTemi />
+      {:else if schedaAttiva === 'report'}
+        <TabReport />
       {:else if schedaAttiva === 'impostazioni'}
         <TabImpostazioni />
       {:else if schedaAttiva === 'backup'}

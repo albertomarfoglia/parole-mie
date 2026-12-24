@@ -13,6 +13,7 @@ describe('percorsi', () => {
     ['#/cammino', { nome: 'cammino' }],
     ['#/caregiver', { nome: 'caregiver', scheda: 'parole' }],
     ['#/caregiver/temi', { nome: 'caregiver', scheda: 'temi' }],
+    ['#/caregiver/report', { nome: 'caregiver', scheda: 'report' }],
     ['#/caregiver/sconosciuta', { nome: 'caregiver', scheda: 'parole' }],
     ['#/caregiver/parole/nuova', { nome: 'nuova-parola' }],
     ['#/caregiver/parole/abc-123', { nome: 'modifica-parola', id: 'abc-123' }],

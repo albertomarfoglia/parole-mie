@@ -3,7 +3,7 @@
  * Il routing a hash funziona su GitHub Pages e offline senza configurazioni del server.
  */
 
-export type Scheda = 'parole' | 'temi' | 'sequenze' | 'impostazioni' | 'backup';
+export type Scheda = 'parole' | 'temi' | 'sequenze' | 'report' | 'impostazioni' | 'backup';
 
 export type Percorso =
   | { nome: 'home' }
@@ -18,7 +18,14 @@ export type Percorso =
   | { nome: 'nuova-sequenza' }
   | { nome: 'modifica-sequenza'; id: string };
 
-const SCHEDE: readonly Scheda[] = ['parole', 'temi', 'sequenze', 'impostazioni', 'backup'];
+const SCHEDE: readonly Scheda[] = [
+  'parole',
+  'temi',
+  'sequenze',
+  'report',
+  'impostazioni',
+  'backup',
+];
 
 export function leggiPercorso(hash: string): Percorso {
   const parti = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);

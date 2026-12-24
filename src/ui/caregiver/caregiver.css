@@ -108,3 +108,18 @@
   color: var(--colore-primario-inchiostro);
   font-weight: 700;
 }
+
+/* Stampa del report (CARE-6): solo il contenuto, senza barra né pulsanti. */
+@media print {
+  .area-caregiver .barra,
+  .area-caregiver .non-stampare,
+  body > canvas {
+    display: none !important;
+  }
+
+  .area-caregiver,
+  .area-caregiver .contenuto {
+    background: #fff;
+    padding: 0;
+  }
+}

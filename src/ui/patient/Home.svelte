@@ -27,6 +27,9 @@
   import PuntiniSettimana from '../components/PuntiniSettimana.svelte';
   import { percorsoAllenati, type Percorso } from '../percorso';
   import { vai } from '../router.svelte';
+  import { promemoriaDovuto } from '../../domain/promemoria';
+  import { giornoLocale } from '../../domain/tempo';
+  import Promemoria from './Promemoria.svelte';
   import { salutoDaFare } from './saluto';
 
   const t = testi.home;
@@ -34,6 +37,11 @@
   let minutiOggi = $state(0);
   let settimana = $state<GiornoPratica[]>([]);
   let inPartenza = $state(false);
+  let invito = $state(false);
+  /** FB-9: giorno dell'ultimo invito, per non ripeterlo. Non è un dato da salvare nel backup. */
+  const CHIAVE_PROMEMORIA = 'parole-mie:promemoria';
+  const CONTROLLO_PROMEMORIA_MS = 30_000;
+  let timerPromemoria: ReturnType<typeof setInterval> | undefined;
 
   const traguardo = $derived(impostazioni?.dailyGoalMin ?? 15);
   const saluto = $derived(
@@ -61,8 +69,23 @@
       const now = Date.now();
       minutiOggi = inMinuti(msOggi(sessioni, now));
       settimana = settimanaDiPratica(sessioni, now);
-      if (s.greetingAudioId && salutoDaFare()) ascoltaSaluto();
+      const msPrima = msOggi(sessioni, now);
+      const controlla = (): void => {
+        const adesso = Date.now();
+        const mostratoIl = localStorage.getItem(CHIAVE_PROMEMORIA) ?? undefined;
+        if (
+          !promemoriaDovuto({ orario: s.reminderTime, now: adesso, msOggi: msPrima, mostratoIl })
+        ) {
+          return;
+        }
+        localStorage.setItem(CHIAVE_PROMEMORIA, giornoLocale(adesso));
+        invito = true;
+      };
+      controlla();
+      if (!invito && s.greetingAudioId && salutoDaFare()) ascoltaSaluto();
+      if (s.reminderTime) timerPromemoria = setInterval(controlla, CONTROLLO_PROMEMORIA_MS);
     })();
+    return () => clearInterval(timerPromemoria);
   });
 </script>
 
@@ -127,6 +150,16 @@
       </div>
     </div>
   </div>
+  {#if invito}
+    <Promemoria
+      audioId={impostazioni?.greetingAudioId}
+      onallenati={() => {
+        invito = false;
+        apri(percorsoAllenati(impostazioni));
+      }}
+      onchiudi={() => (invito = false)}
+    />
+  {/if}
 </main>
 
 <style>

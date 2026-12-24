@@ -90,7 +90,7 @@ Priorità: **M** = obbligatorio per la prima versione usabile, **S** = dopo, **C
 - **CARE-3 (M)** Modifica, disattiva, elimina parole; gestione dei temi. Al primo accesso ci sono quattro temi modificabili (Famiglia, Casa, Cibo e bevande, Fuori casa); un tema si elimina solo se è vuoto.
 - **CARE-4 (M)** Backup ed esportazione di tutto in un file .zip; importazione su altro dispositivo. L'importazione sostituisce tutti i dati, dopo una conferma. Promemoria se l'ultimo backup ha più di 7 giorni o non è mai stato fatto.
 - **CARE-5 (M)** Impostazioni: nome della paziente e forma dei complimenti («Brava!» o «Bravo!»), saluto registrato, traguardo giornaliero, durata sessione, esercizi attivi, modalità di aiuto, suoni, ASR, frasi di complimento registrate.
-- **CARE-6 (S)** Report per il logopedista (CSV + pagina stampabile): parole, accuratezza senza aiuti per esercizio, aiuto medio e suo andamento, minuti per settimana.
+- **CARE-6 (S)** Report per il logopedista (CSV + pagina stampabile): parole, accuratezza senza aiuti per esercizio, aiuto medio e suo andamento, minuti per settimana. Fatto in M2: scheda «Report» con tre tabelle (settimane, con giorni di pratica e umore medio; parole per esercizio, con gradino e andamento dell'aiuto confrontando le ultime 2 settimane con le 2 prima; esercizi cognitivi con soli minuti e livello, COG-2). Ogni tabella si scarica in CSV (separatore «;», virgola decimale, UTF-8 con BOM); la stampa nasconde barra e pulsanti.
 - **CARE-7 (S)** Pacchetto dimostrativo di parole comuni con immagini libere, per provare l'app senza dati personali. Fatto in M1: 80 parole con icone OpenMoji (CC BY-SA 4.0), sillabe e audio Piper, in `src/demo/`.
 
 ## 5. Catalogo degli esercizi
@@ -219,7 +219,7 @@ Ogni sessione deve lasciare la sensazione di avercela fatta. Le regole uniscono 
 - **FB-6 (S)** Serie di giorni clemente: conta raggiungere 4 giorni su 7, un giorno saltato non azzera nulla.
 - **FB-7 (S)** Piccole sorprese occasionali scelte dal caregiver: una foto di famiglia nuova, una canzone preferita alla fine della settimana. Una sorpresa compare alla fine della sessione con cui la paziente raggiunge per la prima volta i 4 giorni della settimana; una alla volta, nell'ordine scelto dal caregiver (decisione H7).
 - **FB-8 (S)** Termometro dell'umore facoltativo a fine sessione (tre faccine). Il caregiver vede l'andamento; se resta basso per più giorni, l'app suggerisce di parlarne con il medico o il logopedista. Non è uno strumento diagnostico. Le faccine sono verde, grigia e blu, mai rosse. «Basso per più giorni» vuol dire la faccina più triste in 3 giorni diversi negli ultimi 7; l'avviso compare solo nell'area caregiver (decisione H8).
-- **FB-9 (S)** Un solo promemoria al giorno, all'ora scelta, con la voce di un familiare; nessun promemoria se ha già praticato. Una PWA offline non può mandare notifiche affidabili ad app chiusa senza un server, quindi (decisione H1): se l'app è aperta all'ora scelta e la paziente non ha ancora praticato, compare un invito gentile con la voce registrata; per l'app chiusa l'area caregiver spiega come impostare una sveglia ricorrente nell'app Orologio di Android.
+- **FB-9 (S)** Un solo promemoria al giorno, all'ora scelta, con la voce di un familiare; nessun promemoria se ha già praticato. Una PWA offline non può mandare notifiche affidabili ad app chiusa senza un server, quindi (decisione H1): se l'app è aperta all'ora scelta e la paziente non ha ancora praticato, compare un invito gentile con la voce registrata; per l'app chiusa l'area caregiver spiega come impostare una sveglia ricorrente nell'app Orologio di Android. L'invito compare sulla home, dall'ora scelta fino a fine giornata, e fa sentire il saluto registrato della famiglia (`greetingAudioId`); «Allenati» e «Più tardi». Un orario vuoto vuol dire nessun promemoria.
 
 **Vietato:** punteggi negativi, vite, timer, classifiche, colore rosso, suoni di errore, conteggio degli errori mostrato alla paziente, notifiche insistenti, progressi persi per un giorno saltato.
 
@@ -368,7 +368,7 @@ interface Settings {
   enabledExercises: ExerciseCode[]; phase: 1 | 2 | 3 | 4;
   praiseAudioIds: string[]; soundsOn: boolean;
   asrEnabled: boolean; asrThreshold: number;
-  reminderTime?: string; // "17:30"
+  reminderTime?: string; // "17:30"; vuoto = nessun promemoria (FB-9)
   cogApproved: boolean;   // esercizi cognitivi approvati dal logopedista (COG-5)
   moodEnabled: boolean;   // termometro dell'umore a fine sessione (FB-8)
   themeChoice: boolean;   // scelta del tema prima della sessione (HOME-4)
@@ -402,12 +402,12 @@ La milestone 1 è il minimo che serve alla paziente per iniziare. Tutto il resto
 - [ ] Il caregiver aggiunge una parola completa (foto, sillabe, 2 audio) in meno di 90 secondi.
 - [ ] La paziente completa una sessione senza aiuto esterno dopo una prova guidata (osservazione diretta).
 - [ ] Nessuna schermata paziente richiede di leggere più di 2 parole per proseguire.
-- [ ] Tutti i bersagli tattili misurano ≥ 72 px (test Playwright sulle dimensioni).
-- [ ] Nessun elemento rosso e nessun suono di errore nelle schermate paziente (test automatico sui colori del tema).
+- [x] Tutti i bersagli tattili misurano ≥ 72 px (test Playwright sulle dimensioni). Automatico: `controllaBersagli` in ogni schermata paziente dei test end-to-end, in orizzontale e in verticale.
+- [x] Nessun elemento rosso e nessun suono di errore nelle schermate paziente (test automatico sui colori del tema). Automatico: `theme.test.ts` e `controllaNessunRosso` nei test end-to-end.
 - [ ] Lighthouse: PWA installabile, Accessibility ≥ 95, nessuna richiesta di rete a runtime.
-- [ ] Export seguito da import su un browser pulito ripristina parole, media e progressi identici.
-- [ ] Unit test per: scheduler Leitner, livelli adattivi (EX-3), calcolo minuti attivi, "parola conquistata", gradino sulla scala, generatore di sessione, sillabazione italiana (≥ 50 casi tra cui gl, gn, sc, doppie, dittonghi, iati).
-- [ ] Test end-to-end: flusso caregiver (aggiungi parola) e flusso paziente (sessione completa con aiuti e fine sessione).
+- [x] Export seguito da import su un browser pulito ripristina parole, media e progressi identici. Automatico: `src/data/backup.test.ts`, su una base dati vuota.
+- [x] Unit test per: scheduler Leitner, livelli adattivi (EX-3), calcolo minuti attivi, "parola conquistata", gradino sulla scala, generatore di sessione, sillabazione italiana (≥ 50 casi tra cui gl, gn, sc, doppie, dittonghi, iati). Automatico: i test in `src/domain/` (sillabazione: 127 casi).
+- [x] Test end-to-end: flusso caregiver (aggiungi parola) e flusso paziente (sessione completa con aiuti e fine sessione). Automatico: `tests/e2e/caregiver.spec.ts`, `esercizi.spec.ts`, `fine-sessione.spec.ts`.
 - [ ] Prova d'uso di una settimana con la paziente; annotare dove si blocca e rivedere con il logopedista.
 
 ## 14. Fuori ambito, rischi e avvertenze
