@@ -47,6 +47,13 @@ Priorità: **M** = obbligatorio per la prima versione usabile, **S** = dopo, **C
 - **HOME-2 (M)** Saluto con nome e una frase audio registrata dal caregiver (es. "Ciao mamma, iniziamo?"). La frase suona da sola quando la home riappare dopo un tocco (per esempio alla fine di una sessione); all'apertura dell'app, quando il browser non permette ancora l'audio, c'è il pulsante con l'altoparlante.
 - **HOME-3 (M)** Indicatore visivo del traguardo giornaliero (es. 15 minuti) come anello che si riempie, più i giorni di pratica della settimana (da lunedì). Un giorno conta come giorno di pratica con almeno 5 minuti attivi; con meno il pallino resta vuoto, ma nulla si perde.
 - **HOME-4 (S)** Scelta del tema (Famiglia, Casa, Cibo, …) tramite schede con foto. È spenta di base perché le parole le sceglie la ripetizione spaziata; se il caregiver la accende, «Allenati» fa scegliere un tema oppure «Tutte», e il nucleo prende prima le parole in scadenza di quel tema (decisione H6). Il livello conta più del tema: prima le parole del tema adatte al livello di «Dillo tu», poi le altre adatte, poi le parole del tema più lunghe. Con meno di due temi che hanno parole la scelta si salta.
+- **HOME-5 (S)** Scelta dell'esercizio (decisione K1). È spenta di base: la sessione mista resta quella consigliata, perché solo «Dillo tu» fa conquistare le parole. Se il caregiver la accende, «Allenati» apre «Che cosa facciamo?» con la scheda «Tutto» (la sessione di §7.2), in evidenza e sempre prima, e cinque gruppi: **Parole** (Ascolta e scegli, Dillo tu, Azioni), **Leggere e scrivere** (Leggi e abbina, Scrivi, Componi), **Frasi** (Chi fa cosa, Ritmo e melodia), **Dialoghi** (Leggiamo insieme) e **Memoria** (i quattro esercizi cognitivi, in viola). Ogni scheda ha un'icona e 1–2 parole e compare solo se ha esercizi accesi e contenuti pronti; con nessun gruppo disponibile si va dritti alla sessione. Con la scelta del tema accesa, il tema si chiede dopo, solo per «Tutto», «Parole» e «Leggere e scrivere».
+
+Decisioni di M5 (approvate il 2026-12-24):
+
+- **K1 · Le sessioni dei gruppi.** Durano come la sessione mista e finiscono con la chiusura di sempre, un successo facile (FB-5): una parola conquistata, altrimenti «Ascolta e scegli» su una parola già riconosciuta, altrimenti «Dillo tu» in «Facile» sulla parola più corta. **Parole**: riscaldamento con «Ascolta e scegli», nucleo con «Dillo tu» e «Azioni», senza secondo canale, cognitivi né dialogo. **Leggere e scrivere**: tante parole quante quelle del nucleo, nell'ordine della ripetizione spaziata, a turno tra «Leggi e abbina», «Scrivi» (al massimo 4) e «Componi». **Frasi**: fino a 6 frasi di «Chi fa cosa» e, se acceso, fino a 2 «Ritmo e melodia». **Dialoghi**: 2 dialoghi diversi. **Memoria**: un blocco per ogni esercizio cognitivo acceso e possibile, come nel riscaldamento; con uno solo, due blocchi. La scelta della paziente non cambia le regole di conquista e ripasso.
+- **K2 · La guida.** Dentro l'app e non in un documento a parte, così è sempre a portata di mano e offline. Le immagini sono schermate del pacchetto di prova in WebP (meno di 1 MB in tutto), fatte con Playwright e convertite dal browser, senza dipendenze nuove; nessun dato personale. I testi stanno in `src/i18n/it.ts`.
+- **K3 · Il segno delle azioni (EX-5).** Icona «persona che cammina» bianca su un tondo arancio `#B86E12` (contrasto ≥ 3:1, A11Y-4), 56 px, nell'angolo in alto a destra della foto, con un bordo bianco per staccarsi da qualsiasi foto. Non è un pulsante e non si tocca. Le foto delle persone e degli oggetti restano senza segno.
 
 ### 4.2 Esercizio di denominazione (NAME) — è l'esercizio EX-NOM
 
@@ -102,6 +109,7 @@ Decisioni di M4 per il riconoscimento (confermate il 2026-12-24):
 - **CARE-6 (S)** Report per il logopedista (CSV + pagina stampabile): parole, accuratezza senza aiuti per esercizio, aiuto medio e suo andamento, minuti per settimana. Fatto in M2: scheda «Report» con tre tabelle (settimane, con giorni di pratica e umore medio; parole per esercizio, con gradino e andamento dell'aiuto confrontando le ultime 2 settimane con le 2 prima; esercizi cognitivi con soli minuti e livello, COG-2). Ogni tabella si scarica in CSV (separatore «;», virgola decimale, UTF-8 con BOM); la stampa nasconde barra e pulsanti. In M3: tabella «Dialoghi» a parte, perché le battute non sono legate a una parola; nelle settimane «Azioni» conta con «Dillo tu».
 - **CARE-7 (S)** Pacchetto dimostrativo di parole comuni con immagini libere, per provare l'app senza dati personali. Fatto in M1: 80 parole con icone OpenMoji (CC BY-SA 4.0), sillabe e audio Piper, in `src/demo/`. In M3 si sono aggiunti 8 verbi con icona OpenMoji e audio Piper ma senza video, 6 frasi e 2 dialoghi; nonna, nonno, mamma e papà sono di tipo «Persona» (decisione I9). Poi allargato a 158 parole (8 persone e 17 azioni), 14 sequenze, 43 frasi con le foto sbagliate e 16 dialoghi.
 - **CARE-8 (S)** Schede del caregiver per i contenuti di M3: «Frasi» (EX-FRA), «Dialoghi» (EX-DIA) e «Agenda» (COG-4), accanto a «Sequenze». La barra delle schede va a capo se non c'entra (decisione I10).
+- **CARE-9 (S)** Scheda «Guida» nell'area caregiver (decisione K2): capitoli brevi, ognuno con una schermata dell'app del pacchetto di prova e 3–4 punti, su come è fatta l'app, primi passi, la sessione, gli aiuti, conquista e album, fasi ed esercizi, contenuti, impostazioni, report e backup, domande frequenti. Funziona offline, si stampa o si salva in PDF dal pulsante «Stampa». Le schermate si rifanno con `npm run guida:foto`.
 
 ## 5. Catalogo degli esercizi
 
@@ -137,6 +145,7 @@ Rimane fuori, per ora, la **Semantic Feature Analysis**: funziona meglio nelle a
 - **EX-2 (M)** Ogni esercizio ha 3 livelli di difficoltà e un algoritmo comune che sale o scende di livello in base al successo recente (EX-3). EX-ASC: 1 = 2 foto, 2 = 4 foto, 3 = 4 foto con distrattori simili (stessa sillaba iniziale, poi stesso tema); «parola in una frase» e «rumore di fondo» del catalogo restano per dopo. EX-NOM: il livello decide la lunghezza delle parole (1 = fino a 2 sillabe, 2 = fino a 3, 3 = tutte).
 - **EX-3 (M)** Obiettivo di successo per esercizio intorno al 75%: sopra l'85% su 10 tentativi si sale di livello, sotto il 60% si scende. Soglie iniziali, da tarare con il logopedista. Successo = detta, o scelta giusta, senza aiuti. Si guardano gli ultimi 10 tentativi al livello attuale; dopo un cambio di livello il conteggio riparte. Il livello si ricalcola dai tentativi, non si salva.
 - **EX-4 (S)** Il caregiver attiva o disattiva ciascun esercizio; quelli di livello C partono sempre disattivati.
+- **EX-5 (S)** Le foto delle parole di tipo «Azione» (`kind: 'verb'`) hanno un segno fisso nell'angolo, un'icona di movimento su un tondo arancio, così non si confondono con gli oggetti (decisione K3). Compare in tutti gli esercizi della paziente che mostrano la foto di una parola e nell'album; nessuna parola da leggere.
 
 ## 6. Stimolazione cognitiva (COG)
 
@@ -423,6 +432,7 @@ interface Settings {
   cogApproved: boolean;   // esercizi cognitivi approvati dal logopedista (COG-5)
   moodEnabled: boolean;   // termometro dell'umore a fine sessione (FB-8)
   themeChoice: boolean;   // scelta del tema prima della sessione (HOME-4)
+  exerciseChoice: boolean; // scelta del gruppo di esercizi prima della sessione (HOME-5)
   surprises: Surprise[];  // sorprese del caregiver, in ordine (FB-7)
 }
 
@@ -444,6 +454,7 @@ Cinque milestone in sequenza; si passa alla successiva solo dopo la verifica.
 | **M2 · Più canali e gioco** | Leggi e abbina, Scrivi, Componi, Ricorda la sequenza, Metti in ordine, album, cammino, umore, report | EX-LEG, EX-SCR, EX-SIL, COG-SEQ, COG-ORD, COG-1–3, COG-5–6, PATH-3, FB-6–9, PROG-3–4, CARE-6–7, HOME-4, NAME-7 | La paziente si allena almeno 4 giorni su 7 di sua iniziativa |
 | **M3 · Verbi, frasi e dialoghi** | Azioni da video di famiglia, Chi fa cosa, dialoghi personali, Ascolta e fermati, Era questa?, agenda | EX-AZI, EX-FRA, EX-DIA, SCR-1–2, COG-ASF, COG-NBK, COG-4, CARE-8 | Il logopedista approva gli script scelti |
 | **M4 · Riconoscimento vocale (facoltativo)** | Vosk offline in Web Worker, grammatica ristretta, taratura con il caregiver; ritmo e melodia se indicato | ASR-1–4, PERF-4, EX-RIT, SYL-3 | — |
+| **M5 · Scelta e guida** | Scelta del gruppo di esercizi per la paziente, segno sulle foto delle azioni, guida illustrata per il caregiver | HOME-5, CARE-9, EX-5 | La paziente sceglie da sola un gruppo e la sessione finisce con un successo; il caregiver trova le risposte nella guida |
 
 La milestone 1 è il minimo che serve alla paziente per iniziare. Tutto il resto si decide dopo averla vista usare l'app per una settimana.
 
