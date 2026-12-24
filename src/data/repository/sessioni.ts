@@ -28,6 +28,15 @@ export async function chiudiSessione(
   await db.sessions.update(id, fine);
 }
 
+/** Termometro dell'umore a fine sessione (FB-8): si può cambiare finché la schermata è aperta. */
+export async function salvaUmore(
+  db: ParoleMieDB,
+  id: string,
+  mood: NonNullable<Session['mood']>,
+): Promise<void> {
+  await db.sessions.update(id, { mood });
+}
+
 /** Sessioni iniziate da `da` in poi (ms), dalla più vecchia. */
 export async function sessioniDal(db: ParoleMieDB, da: number): Promise<Session[]> {
   return db.sessions.where('startedAt').aboveOrEqual(da).toArray();

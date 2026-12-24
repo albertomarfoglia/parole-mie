@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { sillaba, sillabeCoerenti } from '../domain/sillabe';
 import { testi } from '../i18n/it';
-import { audioDi, svgDi } from './file';
+import { audioDi, audioDiPasso, svgDi } from './file';
 import { PAROLE_DEMO } from './parole';
+import { chiaveAudioPasso, SEQUENZE_DEMO } from './sequenze';
 
 describe('pacchetto dimostrativo', () => {
   it('80 parole, soprattutto di casa e di cibo, con chiavi diverse', () => {
@@ -24,4 +25,17 @@ describe('pacchetto dimostrativo', () => {
     expect((await audioDi(p, 'parola')).size).toBeGreaterThan(1000);
     expect((await audioDi(p, 'sillaba')).size).toBeGreaterThan(1000);
   });
+
+  it.each(SEQUENZE_DEMO.map((q) => [q.titolo, q]))(
+    'sequenza «%s»: 3–5 passi brevi, con immagine e audio (COG-ORD)',
+    async (_, q) => {
+      expect(q.passi.length).toBeGreaterThanOrEqual(3);
+      expect(q.passi.length).toBeLessThanOrEqual(5);
+      for (const [i, p] of q.passi.entries()) {
+        expect(p.etichetta.split(/\s+/).length).toBeLessThanOrEqual(2);
+        expect(await svgDi(p)).not.toMatch(/https?:\/\/(?!www\.w3\.org)/);
+        expect((await audioDiPasso(chiaveAudioPasso(q.chiave, i))).size).toBeGreaterThan(1000);
+      }
+    },
+  );
 });

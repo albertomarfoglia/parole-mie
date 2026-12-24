@@ -16,7 +16,7 @@ export async function eliminaMedia(db: ParoleMieDB, id: string): Promise<void> {
   await db.media.delete(id);
 }
 
-/** Media ancora usati da parole, temi, sequenze o impostazioni. */
+/** Media ancora usati da parole, temi, sequenze o impostazioni (saluto, complimenti, sorprese). */
 export async function mediaInUso(db: ParoleMieDB): Promise<Set<string>> {
   const [parole, temi, sequenze, impostazioni] = await Promise.all([
     db.words.toArray(),
@@ -28,7 +28,12 @@ export async function mediaInUso(db: ParoleMieDB): Promise<Set<string>> {
     ...parole.flatMap((w) => [w.imageId, w.audioWordId, w.audioFirstSyllableId, w.videoId]),
     ...temi.map((t) => t.imageId),
     ...sequenze.flatMap((s) => s.steps.flatMap((p) => [p.imageId, p.audioId])),
-    ...impostazioni.flatMap((s) => [s.greetingAudioId, ...s.praiseAudioIds]),
+    ...impostazioni.flatMap((s) => [
+      s.greetingAudioId,
+      ...s.praiseAudioIds,
+      // Un record salvato prima di M2 non ha ancora le sorprese (FB-7).
+      ...((s as Partial<typeof s>).surprises ?? []).map((x) => x.mediaId),
+    ]),
   ];
   return new Set(ids.filter((id): id is string => id !== undefined && id !== ''));
 }

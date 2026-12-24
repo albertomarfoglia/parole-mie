@@ -46,7 +46,7 @@ Priorità: **M** = obbligatorio per la prima versione usabile, **S** = dopo, **C
 - **HOME-1 (M)** Schermata con 2–4 grandi pulsanti a icona: "Allenati", "I miei progressi", "Il mio cammino". Nessun menu nascosto. «Il mio cammino» arriva con PATH-3.
 - **HOME-2 (M)** Saluto con nome e una frase audio registrata dal caregiver (es. "Ciao mamma, iniziamo?"). La frase suona da sola quando la home riappare dopo un tocco (per esempio alla fine di una sessione); all'apertura dell'app, quando il browser non permette ancora l'audio, c'è il pulsante con l'altoparlante.
 - **HOME-3 (M)** Indicatore visivo del traguardo giornaliero (es. 15 minuti) come anello che si riempie, più i giorni di pratica della settimana (da lunedì). Un giorno conta come giorno di pratica con almeno 5 minuti attivi; con meno il pallino resta vuoto, ma nulla si perde.
-- **HOME-4 (S)** Scelta del tema (Famiglia, Casa, Cibo, …) tramite schede con foto.
+- **HOME-4 (S)** Scelta del tema (Famiglia, Casa, Cibo, …) tramite schede con foto. È spenta di base perché le parole le sceglie la ripetizione spaziata; se il caregiver la accende, «Allenati» fa scegliere un tema oppure «Tutte», e il nucleo prende prima le parole in scadenza di quel tema (decisione H6). Il livello conta più del tema: prima le parole del tema adatte al livello di «Dillo tu», poi le altre adatte, poi le parole del tema più lunghe. Con meno di due temi che hanno parole la scelta si salta.
 
 ### 4.2 Esercizio di denominazione (NAME) — è l'esercizio EX-NOM
 
@@ -56,12 +56,12 @@ Priorità: **M** = obbligatorio per la prima versione usabile, **S** = dopo, **C
 - **NAME-4 (M)** Registrare per ogni tentativo: parola, esercizio, numero di aiuti usati, esito, durata.
 - **NAME-5 (M)** Sessione di 10 parole o tempo libero; pausa possibile in ogni momento. Se le parole in scadenza sono meno di quelle per sessione, si completa con quelle che scadono prima: «Allenati» ha sempre qualcosa da proporre.
 - **NAME-6 (M)** Selezione delle parole con ripetizione spaziata semplice (Leitner a 5 scatole): le parole difficili tornano più spesso. Muove le scatole solo EX-NOM: detta senza aiuto → sale di una scatola; con l'aiuto 1 o 2 → resta; con l'aiuto 3 o «Ancora» → torna alla scatola 1. Attese: scatola 1 alla sessione successiva, poi 1, 3, 7 e 14 giorni (dall'inizio del giorno stabilito). La paziente non vede le scatole.
-- **NAME-7 (S)** Difficoltà adattiva: se 3 parole di fila richiedono l'aiuto 3, il sistema propone parole più facili o passa alla modalità "Facile" (FB-2).
+- **NAME-7 (S)** Difficoltà adattiva: se 3 parole di fila richiedono l'aiuto 3, il sistema propone parole più facili o passa alla modalità "Facile" (FB-2). In pratica: dopo 3 tentativi di fila di EX-NOM con l'aiuto massimo, le parole rimaste nel nucleo vengono riordinate dalla più corta alla più lunga.
 
 ### 4.3 Sillabe come supporto (SYL)
 
 - **SYL-1 (M)** Ogni parola ha la scomposizione in sillabe (proposta con regole di sillabazione italiana, modificabile dal caregiver).
-- **SYL-2 (S)** Esercizio "Componi" (EX-SIL): la paziente tocca le sillabe nell'ordine giusto, ascoltandole.
+- **SYL-2 (S)** Esercizio "Componi" (EX-SIL): la paziente tocca le sillabe nell'ordine giusto, ascoltandole. Compare nel secondo canale per le parole che nella stessa sessione hanno avuto «Ancora» in EX-NOM (decisione H4).
 - **SYL-3 (C)** Ripetizione di sillabe e frasi a ritmo (EX-RIT), da attivare solo su indicazione del logopedista.
 
 ### 4.4 Frasi e dialoghi (SCR) — è l'esercizio EX-DIA
@@ -81,7 +81,7 @@ Priorità: **M** = obbligatorio per la prima versione usabile, **S** = dopo, **C
 - **PROG-1 (M)** Minuti di pratica di oggi e della settimana; ore totali verso l'obiettivo di 50 h.
 - **PROG-2 (M)** Parole "conquistate": dette senza aiuto in 3 giorni diversi del calendario locale. Contano solo i successi in EX-NOM (la parola detta, non solo riconosciuta), con qualsiasi fonte dell'esito.
 - **PROG-3 (S)** Serie di giorni clemente (vedi FB-6).
-- **PROG-4 (S)** Album: ogni parola conquistata diventa una figurina colorata.
+- **PROG-4 (S)** Album: ogni parola conquistata diventa una figurina colorata. Le parole non ancora conquistate si vedono in grigio, come figurine da trovare; l'album si sfoglia a pagine di 8 con «Avanti» e «Indietro», senza scorrimento (decisione H5).
 
 ### 4.7 Area caregiver (CARE)
 
@@ -90,8 +90,8 @@ Priorità: **M** = obbligatorio per la prima versione usabile, **S** = dopo, **C
 - **CARE-3 (M)** Modifica, disattiva, elimina parole; gestione dei temi. Al primo accesso ci sono quattro temi modificabili (Famiglia, Casa, Cibo e bevande, Fuori casa); un tema si elimina solo se è vuoto.
 - **CARE-4 (M)** Backup ed esportazione di tutto in un file .zip; importazione su altro dispositivo. L'importazione sostituisce tutti i dati, dopo una conferma. Promemoria se l'ultimo backup ha più di 7 giorni o non è mai stato fatto.
 - **CARE-5 (M)** Impostazioni: nome della paziente e forma dei complimenti («Brava!» o «Bravo!»), saluto registrato, traguardo giornaliero, durata sessione, esercizi attivi, modalità di aiuto, suoni, ASR, frasi di complimento registrate.
-- **CARE-6 (S)** Report per il logopedista (CSV + pagina stampabile): parole, accuratezza senza aiuti per esercizio, aiuto medio e suo andamento, minuti per settimana.
-- **CARE-7 (S)** Pacchetto dimostrativo di 30 parole comuni con immagini libere, per provare l'app senza dati personali.
+- **CARE-6 (S)** Report per il logopedista (CSV + pagina stampabile): parole, accuratezza senza aiuti per esercizio, aiuto medio e suo andamento, minuti per settimana. Fatto in M2: scheda «Report» con tre tabelle (settimane, con giorni di pratica e umore medio; parole per esercizio, con gradino e andamento dell'aiuto confrontando le ultime 2 settimane con le 2 prima; esercizi cognitivi con soli minuti e livello, COG-2). Ogni tabella si scarica in CSV (separatore «;», virgola decimale, UTF-8 con BOM); la stampa nasconde barra e pulsanti.
+- **CARE-7 (S)** Pacchetto dimostrativo di parole comuni con immagini libere, per provare l'app senza dati personali. Fatto in M1: 80 parole con icone OpenMoji (CC BY-SA 4.0), sillabe e audio Piper, in `src/demo/`.
 
 ## 5. Catalogo degli esercizi
 
@@ -101,9 +101,9 @@ Nove esercizi di linguaggio, ciascuno legato a una terapia pubblicata e tutti al
 | --- | --- | --- | --- | --- | --- |
 | EX-ASC | Ascolta e scegli | Comprensione di parole parlate | Listen-In (Fleming et al., JNNP 2021, RCT crossover, 35 pazienti cronici) | A | L'app pronuncia una parola, lei tocca la foto giusta. Livelli: 2 foto, 4 foto, distrattori che suonano simili o di significato vicino, parola dentro una frase, parola con rumore di fondo |
 | EX-NOM | Dillo tu | Recupero delle parole (denominazione) | Big CACTUS (Palmer et al., Lancet Neurol 2019, RCT 278 pazienti); iTalkBetter (Upton et al., eClinicalMedicine 2024) | A | Foto, tentativo a voce, aiuti graduati (sezione 4.2) |
-| EX-LEG | Leggi e abbina | Lettura di parole | iReadMore (Woodhead et al., Brain 2018, RCT crossover, 21 pazienti) | A | Parola scritta grande: lei tocca la foto giusta tra 2–4, poi la ascolta e la legge ad alta voce |
+| EX-LEG | Leggi e abbina | Lettura di parole | iReadMore (Woodhead et al., Brain 2018, RCT crossover, 21 pazienti) | A | Parola scritta grande: lei tocca la foto giusta tra 2–4, poi la ascolta e la legge ad alta voce. L'esito è la scelta della foto; la lettura è un invito, senza «Detta!» (decisione H10) |
 | EX-DIA | Dialoghi | Frasi funzionali della vita quotidiana | Script training (Cherney et al.; RCT fattoriale con 85 pazienti, JSLHR 2026) | A | Brevi dialoghi personali: ascolto, lettura insieme, ripetizione con aiuti che si riducono (sezione 4.4) |
-| EX-SCR | Scrivi | Ortografia, e per effetto anche la denominazione a voce | Copy and Recall Treatment, CART e versione su tastiera T-CART (Beeson et al., JSLHR 2003 e 2013) | B | Copia la parola 3 volte con lettere grandi, poi la scrive a memoria e la ripete ad alta voce. Tastiera a lettere grandi, uso con una mano |
+| EX-SCR | Scrivi | Ortografia, e per effetto anche la denominazione a voce | Copy and Recall Treatment, CART e versione su tastiera T-CART (Beeson et al., JSLHR 2003 e 2013) | B | Copia la parola 3 volte con lettere grandi, poi la scrive a memoria e la ripete ad alta voce. Tastiera a lettere grandi, uso con una mano. Una lettera sbagliata non viene scritta e quella giusta si illumina; conta come aiuto solo nella scrittura a memoria (decisione H3). Per questo non c'è il tasto per cancellare del mockup 07 |
 | EX-AZI | Azioni | Verbi | Osservazione di azioni (Marangolo et al., 2010 e 2012; Bonifazi et al., 2013) | B | Breve video di un'azione girato in famiglia (bere, pettinarsi, aprire), poi prova a dire il verbo con aiuti |
 | EX-FRA | Chi fa cosa | Parole dentro una frase | Verb Network Strengthening Treatment, VNeST (Edmonds et al., 2009 e 2014) | B | Dato un verbo («cucinare»), sceglie tra foto chi lo fa e su cosa, poi dice la frase intera |
 | EX-SIL | Componi | Struttura della parola, come supporto | Pratica clinica con sillabe e anagrammi; prove dirette scarse | C | Tocca le sillabe nell'ordine giusto ascoltandole. È un aiuto ponte, non una terapia a sé |
@@ -147,7 +147,7 @@ Memoria e attenzione contano per il recupero del linguaggio. Questi esercizi per
 
 - **COG-1 (S)** Ogni esercizio COG dura 3–4 minuti, usa le stesse regole di difficoltà adattiva (EX-3) e di gratificazione (FB-1–FB-5).
 - **COG-2 (S)** Nessun punteggio cognitivo mostrato come misura delle capacità: al caregiver solo minuti svolti e livello raggiunto, con la nota che non è un test.
-- **COG-3 (S)** Le sequenze per COG-ORD si creano nell'area caregiver: foto in ordine + audio di ogni passo.
+- **COG-3 (S)** Le sequenze per COG-ORD si creano nell'area caregiver: foto in ordine + audio di ogni passo. Scheda «Sequenze»: da 3 a 5 passi, ognuno con una o due parole; la foto si ritaglia al centro, quadrata; i passi si spostano con «su» e «giù».
 - **COG-4 (C)** Agenda illustrata con promemoria (COG-AGE), integrata con FB-9 per non moltiplicare le notifiche.
 - **COG-5 (S)** Gli esercizi COG si attivano solo dopo il parere del logopedista o del neuropsicologo.
 - **COG-6 (S)** Colore dedicato al modulo cognitivo (viola) per distinguerlo a colpo d'occhio dagli esercizi di linguaggio.
@@ -171,9 +171,9 @@ L'ordine va dal riconoscere al produrre, coerente con l'indicazione ESO di adatt
 
 ### 7.2 Lo schema di una sessione (15–20 minuti)
 
-1. **Riscaldamento (2 min):** EX-ASC su parole già conquistate, oppure un esercizio COG a giorni alterni, per partire con un successo.
+1. **Riscaldamento (2 min):** EX-ASC su parole già conquistate, oppure un esercizio COG a giorni alterni, per partire con un successo. Se gli esercizi cognitivi sono attivi (COG-5), nei giorni alterni il riscaldamento è COG-SEQ o COG-ORD per circa 3 minuti, alternandoli (decisione H9).
 2. **Nucleo (10 min):** EX-NOM sulle parole in scadenza secondo la ripetizione spaziata.
-3. **Secondo canale (5 min):** EX-LEG o EX-SCR sulle stesse parole del nucleo.
+3. **Secondo canale (5 min):** EX-LEG o EX-SCR sulle stesse parole del nucleo, fino a 4 parole e al massimo 2 di EX-SCR. Le parole che nel nucleo hanno avuto «Ancora» fanno invece EX-SIL (decisione H4).
 4. **Chiusura (1 min):** una parola facile, riepilogo positivo, festa. La parola facile è, in ordine: EX-NOM su una parola conquistata non usata nel nucleo; altrimenti EX-ASC su una parola già riconosciuta; altrimenti EX-NOM in «Facile» sulla parola detta con meno aiuti nella sessione. Se anche lì la risposta è «Ancora», la fine resta positiva e non si aggiungono parole.
 
 Con 2 sessioni al giorno per 4–5 giorni si arriva a circa 3 ore a settimana, la soglia suggerita da ESO 2025, e a 50 ore in circa 4 mesi.
@@ -191,7 +191,7 @@ Una fase sbloccata non chiude le precedenti: le parole già conquistate tornano 
 
 - **PATH-1 (M)** Stato di ogni parola sulla scala, visibile al caregiver. I gradini 1, 2, 3, 5 e 6 si superano con un esito positivo del loro esercizio (ASC, LEG, NOM anche con aiuti, SCR, FRA o DIA) in 2 giorni diversi; il gradino 4 coincide con «parola conquistata». I gradini il cui esercizio non è attivo si saltano. Il gradino attuale è quello dopo il più alto superato: chi dice la parola la sa anche riconoscere, anche se non ha mai fatto EX-ASC su di essa.
 - **PATH-2 (M)** Generatore di sessione che segue lo schema 7.2. Dopo «Allenati» una schermata «Iniziamo!» di circa 1,5 secondi, senza numeri né conto alla rovescia, precede la prima parola.
-- **PATH-3 (S)** Sblocco delle fasi con conferma del caregiver e schermata «Il mio cammino» per la paziente.
+- **PATH-3 (S)** Sblocco delle fasi con conferma del caregiver e schermata «Il mio cammino» per la paziente. «Il mio cammino» è il terzo pulsante della home: come «I miei progressi» ha 3 parole, per il possessivo (F2). Il caregiver può aprire la fase anche prima della soglia, con una conferma; una fase si può aprire solo quando i suoi esercizi hanno le schermate.
 
 ## 8. Gratificazione e feedback
 
@@ -217,9 +217,9 @@ Ogni sessione deve lasciare la sensazione di avercela fatta. Le regole uniscono 
 - **FB-4 (M)** I progressi si raccontano come sforzo e conquiste: minuti, parole conquistate, «ti servono meno aiuti della settimana scorsa». Quest'ultima frase compare solo se la media degli aiuti per tentativo di EX-NOM di questa settimana è più bassa di quella della settimana prima, con almeno 5 tentativi in ciascuna. Nessuna percentuale di errore mostrata alla paziente: gli errori stanno solo nel report del caregiver.
 - **FB-5 (M)** Fine sessione sempre con una parola facile e un riepilogo positivo: «Oggi 18 minuti, 3 parole dette da sola, 1 figurina nuova». I minuti sono quelli di tutta la giornata, sessione compresa; se il traguardo del giorno viene raggiunto proprio in questa sessione c'è la festa grande (FB-3).
 - **FB-6 (S)** Serie di giorni clemente: conta raggiungere 4 giorni su 7, un giorno saltato non azzera nulla.
-- **FB-7 (S)** Piccole sorprese occasionali scelte dal caregiver: una foto di famiglia nuova, una canzone preferita alla fine della settimana.
-- **FB-8 (S)** Termometro dell'umore facoltativo a fine sessione (tre faccine). Il caregiver vede l'andamento; se resta basso per più giorni, l'app suggerisce di parlarne con il medico o il logopedista. Non è uno strumento diagnostico.
-- **FB-9 (S)** Un solo promemoria al giorno, all'ora scelta, con la voce di un familiare; nessun promemoria se ha già praticato.
+- **FB-7 (S)** Piccole sorprese occasionali scelte dal caregiver: una foto di famiglia nuova, una canzone preferita alla fine della settimana. Una sorpresa compare alla fine della sessione con cui la paziente raggiunge per la prima volta i 4 giorni della settimana; una alla volta, nell'ordine scelto dal caregiver (decisione H7).
+- **FB-8 (S)** Termometro dell'umore facoltativo a fine sessione (tre faccine). Il caregiver vede l'andamento; se resta basso per più giorni, l'app suggerisce di parlarne con il medico o il logopedista. Non è uno strumento diagnostico. Le faccine sono verde, grigia e blu, mai rosse. «Basso per più giorni» vuol dire la faccina più triste in 3 giorni diversi negli ultimi 7; l'avviso compare solo nell'area caregiver (decisione H8).
+- **FB-9 (S)** Un solo promemoria al giorno, all'ora scelta, con la voce di un familiare; nessun promemoria se ha già praticato. Una PWA offline non può mandare notifiche affidabili ad app chiusa senza un server, quindi (decisione H1): se l'app è aperta all'ora scelta e la paziente non ha ancora praticato, compare un invito gentile con la voce registrata; per l'app chiusa l'area caregiver spiega come impostare una sveglia ricorrente nell'app Orologio di Android. L'invito compare sulla home, dall'ora scelta fino a fine giornata, e fa sentire il saluto registrato della famiglia (`greetingAudioId`); «Allenati» e «Più tardi». Un orario vuoto vuol dire nessun promemoria.
 
 **Vietato:** punteggi negativi, vite, timer, classifiche, colore rosso, suoni di errore, conteggio degli errori mostrato alla paziente, notifiche insistenti, progressi persi per un giorno saltato.
 
@@ -228,7 +228,7 @@ Ogni sessione deve lasciare la sensazione di avercela fatta. Le regole uniscono 
 ### 9.1 Accessibilità per l'afasia (A11Y)
 
 - **A11Y-1** Ogni azione è rappresentata da icona + audio + al massimo 1–2 parole di testo; il testo non è mai l'unico canale. Unica eccezione: «I miei progressi» (3 parole), perché il possessivo dà senso di controllo (P6). Per scelta dopo le prime prove, **nessun pulsante dice la sua etichetta** (la voce rallentava i passaggi): l'audio di un'azione è il suo risultato (la parola in «Ascolta», gli aiuti, il feedback dopo «Detta!» e «Ancora»). La voce sintetica resta solo per alcune frasi di feedback («Che bella sessione!», «Traguardo di oggi raggiunto», «Ci riproviamo insieme», «Brava!»/«Bravo!»): file audio generati in fase di sviluppo con una sintesi vocale open-source (Piper, voce `it_IT-paola-medium` lenta) e inclusi nell'app; sul tablet non c'è sintesi vocale.
-- **A11Y-2** Bersagli tattili ≥ 72 px (uso con la sola mano sinistra in caso di emiparesi destra); spaziatura ≥ 24 px.
+- **A11Y-2** Bersagli tattili ≥ 72 px (uso con la sola mano sinistra in caso di emiparesi destra); spaziatura ≥ 24 px. Unica eccezione la tastiera di EX-SCR: tasti ≥ 72 px con spazio di 12 px, QWERTY con È in orizzontale e in ordine alfabetico a 7 lettere per riga in verticale (decisione H2).
 - **A11Y-3** Testo ≥ 28 px per le etichette, ≥ 48 px per la parola target; font Atkinson Hyperlegible (licenza OFL).
 - **A11Y-4** Contrasto WCAG AAA per testo grande: ≥ 4,5:1 per tutto il testo (le etichette sono ≥ 28 px, quindi "testo grande"), ≥ 3:1 per le icone principali. Sull'arancio solo testo scuro; per il testo bianco su blu si usa una tonalità più scura (`#356BAD`); per le icone arancio su bianco `#B86E12`. Verificato da un test automatico sui colori del tema.
 - **A11Y-5** Una sola azione principale per schermata; nessun gesto complesso (swipe, doppio tocco, pressione prolungata, trascinamento). L'azione principale è l'unica a colore pieno; le altre hanno solo il bordo (es. in EX-NOM «Detta!» è piena, «Aiuto» e «Ancora» no).
@@ -368,11 +368,18 @@ interface Settings {
   enabledExercises: ExerciseCode[]; phase: 1 | 2 | 3 | 4;
   praiseAudioIds: string[]; soundsOn: boolean;
   asrEnabled: boolean; asrThreshold: number;
-  reminderTime?: string; // "17:30"
+  reminderTime?: string; // "17:30"; vuoto = nessun promemoria (FB-9)
+  cogApproved: boolean;   // esercizi cognitivi approvati dal logopedista (COG-5)
+  moodEnabled: boolean;   // termometro dell'umore a fine sessione (FB-8)
+  themeChoice: boolean;   // scelta del tema prima della sessione (HOME-4)
+  surprises: Surprise[];  // sorprese del caregiver, in ordine (FB-7)
 }
+
+interface Surprise { id: string; mediaId: string; kind: 'image' | 'audio'; shownAt?: number; }
 ```
 
 - Il tempo di pratica (`activeMs`) esclude le pause oltre 60 s senza interazione: un intervallo più lungo non conta per niente, e non conta il tempo passato in «Pausa». Una sessione conta nel giorno in cui è iniziata.
+- I campi di `Settings` aggiunti in M2 non richiedono una migrazione: le impostazioni sono un solo record, completato con i valori predefiniti alla lettura.
 - Lo schema è versionato con le migrazioni di Dexie; il backup include `schemaVersion`.
 
 ## 12. Piano di sviluppo
@@ -395,12 +402,12 @@ La milestone 1 è il minimo che serve alla paziente per iniziare. Tutto il resto
 - [ ] Il caregiver aggiunge una parola completa (foto, sillabe, 2 audio) in meno di 90 secondi.
 - [ ] La paziente completa una sessione senza aiuto esterno dopo una prova guidata (osservazione diretta).
 - [ ] Nessuna schermata paziente richiede di leggere più di 2 parole per proseguire.
-- [ ] Tutti i bersagli tattili misurano ≥ 72 px (test Playwright sulle dimensioni).
-- [ ] Nessun elemento rosso e nessun suono di errore nelle schermate paziente (test automatico sui colori del tema).
+- [x] Tutti i bersagli tattili misurano ≥ 72 px (test Playwright sulle dimensioni). Automatico: `controllaBersagli` in ogni schermata paziente dei test end-to-end, in orizzontale e in verticale.
+- [x] Nessun elemento rosso e nessun suono di errore nelle schermate paziente (test automatico sui colori del tema). Automatico: `theme.test.ts` e `controllaNessunRosso` nei test end-to-end.
 - [ ] Lighthouse: PWA installabile, Accessibility ≥ 95, nessuna richiesta di rete a runtime.
-- [ ] Export seguito da import su un browser pulito ripristina parole, media e progressi identici.
-- [ ] Unit test per: scheduler Leitner, livelli adattivi (EX-3), calcolo minuti attivi, "parola conquistata", gradino sulla scala, generatore di sessione, sillabazione italiana (≥ 50 casi tra cui gl, gn, sc, doppie, dittonghi, iati).
-- [ ] Test end-to-end: flusso caregiver (aggiungi parola) e flusso paziente (sessione completa con aiuti e fine sessione).
+- [x] Export seguito da import su un browser pulito ripristina parole, media e progressi identici. Automatico: `src/data/backup.test.ts`, su una base dati vuota.
+- [x] Unit test per: scheduler Leitner, livelli adattivi (EX-3), calcolo minuti attivi, "parola conquistata", gradino sulla scala, generatore di sessione, sillabazione italiana (≥ 50 casi tra cui gl, gn, sc, doppie, dittonghi, iati). Automatico: i test in `src/domain/` (sillabazione: 127 casi).
+- [x] Test end-to-end: flusso caregiver (aggiungi parola) e flusso paziente (sessione completa con aiuti e fine sessione). Automatico: `tests/e2e/caregiver.spec.ts`, `esercizi.spec.ts`, `fine-sessione.spec.ts`.
 - [ ] Prova d'uso di una settimana con la paziente; annotare dove si blocca e rivedere con il logopedista.
 
 ## 14. Fuori ambito, rischi e avvertenze

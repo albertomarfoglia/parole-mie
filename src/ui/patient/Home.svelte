@@ -1,11 +1,12 @@
 <!--
   Home della paziente (HOME-1…3, mockup 01): saluto con nome e voce di casa, anello del
-  traguardo di oggi, giorni di pratica della settimana, «Allenati» e «I miei progressi».
-  «Il mio cammino» arriva con PATH-3 (M2).
+  traguardo di oggi, giorni di pratica della settimana, «Allenati», «I miei progressi» e
+  «Il mio cammino» (PATH-3).
 -->
 <script lang="ts">
   import Lock from '@lucide/svelte/icons/lock';
   import Play from '@lucide/svelte/icons/play';
+  import Route from '@lucide/svelte/icons/route';
   import Star from '@lucide/svelte/icons/star';
   import Volume2 from '@lucide/svelte/icons/volume-2';
   import { onMount } from 'svelte';
@@ -24,8 +25,11 @@
   import BigButton from '../components/BigButton.svelte';
   import ProgressRing from '../components/ProgressRing.svelte';
   import PuntiniSettimana from '../components/PuntiniSettimana.svelte';
-  import type { Percorso } from '../percorso';
+  import { percorsoAllenati, type Percorso } from '../percorso';
   import { vai } from '../router.svelte';
+  import { promemoriaDovuto } from '../../domain/promemoria';
+  import { giornoLocale } from '../../domain/tempo';
+  import Promemoria from './Promemoria.svelte';
   import { salutoDaFare } from './saluto';
 
   const t = testi.home;
@@ -33,6 +37,11 @@
   let minutiOggi = $state(0);
   let settimana = $state<GiornoPratica[]>([]);
   let inPartenza = $state(false);
+  let invito = $state(false);
+  /** FB-9: giorno dell'ultimo invito, per non ripeterlo. Non è un dato da salvare nel backup. */
+  const CHIAVE_PROMEMORIA = 'parole-mie:promemoria';
+  const CONTROLLO_PROMEMORIA_MS = 30_000;
+  let timerPromemoria: ReturnType<typeof setInterval> | undefined;
 
   const traguardo = $derived(impostazioni?.dailyGoalMin ?? 15);
   const saluto = $derived(
@@ -60,8 +69,23 @@
       const now = Date.now();
       minutiOggi = inMinuti(msOggi(sessioni, now));
       settimana = settimanaDiPratica(sessioni, now);
-      if (s.greetingAudioId && salutoDaFare()) ascoltaSaluto();
+      const msPrima = msOggi(sessioni, now);
+      const controlla = (): void => {
+        const adesso = Date.now();
+        const mostratoIl = localStorage.getItem(CHIAVE_PROMEMORIA) ?? undefined;
+        if (
+          !promemoriaDovuto({ orario: s.reminderTime, now: adesso, msOggi: msPrima, mostratoIl })
+        ) {
+          return;
+        }
+        localStorage.setItem(CHIAVE_PROMEMORIA, giornoLocale(adesso));
+        invito = true;
+      };
+      controlla();
+      if (!invito && s.greetingAudioId && salutoDaFare()) ascoltaSaluto();
+      if (s.reminderTime) timerPromemoria = setInterval(controlla, CONTROLLO_PROMEMORIA_MS);
     })();
+    return () => clearInterval(timerPromemoria);
   });
 </script>
 
@@ -103,7 +127,11 @@
     </section>
 
     <div class="azioni">
-      <BigButton etichetta={t.allenati} icona={Play} onclick={() => apri({ nome: 'sessione' })} />
+      <BigButton
+        etichetta={t.allenati}
+        icona={Play}
+        onclick={() => apri(percorsoAllenati(impostazioni))}
+      />
       <div class="progressi">
         <BigButton
           etichetta={t.progressi}
@@ -112,8 +140,26 @@
           onclick={() => apri({ nome: 'progressi' })}
         />
       </div>
+      <div class="cammino">
+        <BigButton
+          etichetta={t.cammino}
+          icona={Route}
+          variante="secondario"
+          onclick={() => apri({ nome: 'cammino' })}
+        />
+      </div>
     </div>
   </div>
+  {#if invito}
+    <Promemoria
+      audioId={impostazioni?.greetingAudioId}
+      onallenati={() => {
+        invito = false;
+        apri(percorsoAllenati(impostazioni));
+      }}
+      onchiudi={() => (invito = false)}
+    />
+  {/if}
 </main>
 
 <style>
@@ -188,8 +234,8 @@
 
   .azioni {
     display: grid;
-    grid-template-rows: 3fr 2fr;
-    gap: 32px;
+    grid-template-rows: 2fr 1fr 1fr;
+    gap: 28px;
   }
 
   .azioni :global(.big-button) {
@@ -203,6 +249,10 @@
 
   .progressi :global(.icona) {
     color: var(--colore-aiuto-icona);
+  }
+
+  .cammino :global(.icona) {
+    color: var(--colore-primario);
   }
 
   /* A11Y-7: orizzontale prioritario, verticale supportato. */

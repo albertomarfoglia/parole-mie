@@ -15,6 +15,8 @@ export const testi = {
     allenati: 'Allenati',
     /** Mockup 01: unica eccezione alle 1–2 parole di A11Y-1 (decisione F2, il possessivo conta). */
     progressi: 'I miei progressi',
+    /** Come «I miei progressi», 3 parole: il possessivo conta (decisione F2, PATH-3). */
+    cammino: 'Il mio cammino',
     areaCaregiver: 'Area caregiver',
     /** Solo per gli screen reader: i pallini della settimana. */
     giornoPraticato: '{giorno}: praticato',
@@ -22,6 +24,9 @@ export const testi = {
     giorniSettimana: ['L', 'M', 'M', 'G', 'V', 'S', 'D'],
     nomiGiorni: ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica'],
     settimana: 'Giorni di pratica di questa settimana',
+    /** FB-9: invito gentile all'ora scelta, se l'app è aperta e oggi non ha ancora praticato. */
+    promemoria: 'È ora di allenarsi!',
+    piuTardi: 'Più tardi',
   },
   /** Fine sessione (FB-4, FB-5, mockup 08). */
   fine: {
@@ -31,10 +36,26 @@ export const testi = {
     minuto: 'minuto di pratica',
     dette: { f: 'parole dette da sola', m: 'parole dette da solo' },
     detta: { f: 'parola detta da sola', m: 'parola detta da solo' },
-    conquistata: 'parola conquistata!',
-    conquistate: 'parole conquistate!',
+    /** FB-5, PROG-4: ogni parola conquistata è una figurina nuova nell'album. */
+    figurina: 'figurina nuova!',
+    figurine: 'figurine nuove!',
+    /** FB-8: termometro dell'umore, tre faccine (verde, grigia, blu). */
+    comeTiSenti: 'Come ti senti?',
+    umori: { 3: 'Bene', 2: 'Così così', 1: 'Giù' },
+    /** FB-7: sorpresa del caregiver. */
+    sorpresa: 'Una sorpresa per te!',
+    ascoltaSorpresa: 'Ascolta',
     menoAiuti: 'Ti servono meno aiuti della settimana scorsa',
     fine: 'Fine',
+  },
+  /** Scelta del tema prima della sessione (HOME-4, decisione H6). */
+  tema: {
+    titolo: 'Che cosa alleniamo?',
+    tutte: 'Tutte',
+    indietro: 'Indietro',
+    avanti: 'Avanti',
+    paginaPrima: 'Temi di prima',
+    paginaDopo: 'Altri temi',
   },
   /** I miei progressi, versione base (PROG-1, PROG-2, mockup 04). */
   progressi: {
@@ -47,6 +68,33 @@ export const testi = {
     giorniSettimana: 'giorni su 7',
     conquistate: 'parole conquistate',
     conquistata: 'parola conquistata',
+    /** FB-6: 4 giorni di pratica su 7 nella settimana. */
+    obiettivo: 'Obiettivo raggiunto',
+    album: 'Il mio album',
+    avanti: 'Avanti',
+    /** Solo per gli screen reader: i pulsanti delle pagine dell'album. */
+    paginaPrima: 'Pagina prima dell’album',
+    paginaDopo: 'Pagina dopo dell’album',
+  },
+  /** Il mio cammino (PATH-3, mockup 09): le fasi del programma come tappe. */
+  cammino: {
+    titolo: 'Il mio cammino',
+    indietro: 'Indietro',
+    allenati: 'Allenati',
+    seiQui: 'Sei qui',
+    fatta: 'Tappa fatta',
+    fasi: {
+      1: { nome: 'Le prime parole', esercizi: 'Ascolta · Dillo tu' },
+      2: { nome: 'Più canali', esercizi: 'Leggi · Scrivi · Componi' },
+      3: { nome: 'Verbi e frasi', esercizi: 'Azioni · Chi fa cosa' },
+      4: { nome: 'Dialoghi', esercizi: 'Frasi di tutti i giorni' },
+    },
+    paroleSu: '{n} parole su {totale}',
+    ancora: 'Ancora {n} parole per la prossima tappa',
+    ancoraUna: 'Ancora 1 parola per la prossima tappa',
+    pronta: 'Prossima tappa raggiunta! Il caregiver la apre per te.',
+    conLogopedista: 'La prossima tappa si apre con il logopedista',
+    ultima: 'Sei all’ultima tappa',
   },
   traguardo: {
     /** Sotto il numero dei minuti fatti oggi, es. "di 15 min". */
@@ -69,6 +117,25 @@ export const testi = {
     ancora: 'Ancora',
     ascolta: 'Ascolta',
     avanti: 'Avanti',
+    /** Invito dopo la scelta in «Leggi e abbina» (EX-LEG): non è un pulsante. */
+    leggila: 'Leggila!',
+    /** Solo per gli screen reader (EX-SIL). */
+    parolaDaComporre: 'Parola da comporre',
+    sillaba: 'Sillaba {s}',
+    /** «Scrivi» (EX-SCR): invito a dire la parola appena scritta; non è un pulsante. */
+    ripetila: 'Ripetila!',
+    /** Solo per gli screen reader (EX-SCR). */
+    copie: 'Copia {n} di {totale}',
+    parolaScritta: 'Parola scritta',
+    tastiera: 'Tastiera',
+    /** «Ricorda la sequenza» (COG-SEQ). */
+    guarda: 'Guarda',
+    toccaTu: 'Tocca tu!',
+    rivedi: 'Rivedi',
+    /** Solo per gli screen reader (COG-SEQ, COG-ORD). */
+    toccate: '{n} foto toccate su {totale}',
+    sequenzaInOrdine: 'Sequenza in ordine',
+    passoDi: 'Passo {n} di {totale}',
     /** Schermata breve e silenziosa prima della prima parola, senza numeri né conto alla rovescia. */
     iniziamo: 'Iniziamo!',
     si: 'Sì!',
@@ -91,6 +158,8 @@ export const testi = {
     schede: {
       parole: 'Parole',
       temi: 'Temi',
+      sequenze: 'Sequenze',
+      report: 'Report',
       impostazioni: 'Impostazioni',
       backup: 'Backup',
     },
@@ -190,6 +259,39 @@ export const testi = {
       mancaParola: 'Scrivi la parola.',
       mancaTema: 'Scegli un tema.',
     },
+    sequenze: {
+      titolo: 'Sequenze',
+      spiega:
+        'Attività quotidiane in 3–5 passi per l’esercizio «Metti in ordine»: una foto per passo, nell’ordine giusto, con una o due parole e la tua voce.',
+      nonApprovati:
+        'Gli esercizi cognitivi sono spenti: si attivano in Impostazioni dopo il parere del logopedista o del neuropsicologo.',
+      nuova: 'Nuova sequenza',
+      nessuna: 'Nessuna sequenza. Crea la prima, o carica le parole di prova.',
+      passi: '{n} passi',
+      nuovaTitolo: 'Nuova sequenza',
+      modificaTitolo: 'Modifica sequenza',
+      nome: 'Nome dell’attività',
+      passo: 'Passo {n}',
+      etichetta: 'Una o due parole',
+      foto: 'Scegli la foto',
+      cambiaFoto: 'Cambia foto',
+      fotoNota: 'La foto si ritaglia al centro, quadrata.',
+      fotoErrore: 'Non riesco ad aprire questa foto. Prova con un’altra.',
+      voce: 'La tua voce',
+      su: 'Sposta su',
+      giu: 'Sposta giù',
+      togli: 'Togli il passo',
+      aggiungi: 'Aggiungi un passo',
+      salva: 'Salva sequenza',
+      annulla: 'Annulla',
+      elimina: 'Elimina sequenza',
+      confermaElimina: 'Eliminare «{nome}»? Le foto e gli audio verranno cancellati.',
+      mancaNome: 'Scrivi il nome dell’attività.',
+      passiPochi: 'Servono da 3 a 5 passi.',
+      mancaFotoPasso: 'Il passo {n} non ha la foto.',
+      mancaEtichettaPasso: 'Il passo {n} non ha le parole.',
+      etichettaLunga: 'Il passo {n} ha più di due parole.',
+    },
     audio: {
       registra: 'Registra',
       ferma: 'Ferma',
@@ -202,6 +304,15 @@ export const testi = {
     },
     impostazioni: {
       titolo: 'Impostazioni',
+      fase: 'Fase del programma',
+      faseAttuale: 'Fase {n} · {nome}',
+      faseSoglia:
+        '{n} parole conquistate: la fase {fase} si propone a {soglia}. Puoi aprirla anche prima, se lo decide il logopedista.',
+      faseConLogopedista: 'La prossima fase si apre con il via libera del logopedista.',
+      faseNonAncora: 'Le fasi successive arriveranno con i prossimi aggiornamenti dell’app.',
+      apriFase: 'Apri la fase {n} · {nome}',
+      faseConferma:
+        'Le parole conquistate non sono ancora abbastanza. Aprire comunque la fase {n}, come deciso dal logopedista?',
       paziente: 'La paziente',
       nome: 'Nome',
       genere: 'Le diciamo',
@@ -212,7 +323,19 @@ export const testi = {
       traguardo: 'Traguardo giornaliero, in minuti',
       parolePerSessione: 'Parole per sessione',
       esercizi: 'Esercizi attivi',
-      nomiEsercizi: { ASC: 'Ascolta e scegli', NOM: 'Dillo tu' },
+      nomiEsercizi: {
+        ASC: 'Ascolta e scegli',
+        NOM: 'Dillo tu',
+        LEG: 'Leggi e abbina',
+        SIL: 'Componi',
+        SCR: 'Scrivi',
+        'COG-SEQ': 'Ricorda la sequenza',
+        'COG-ORD': 'Metti in ordine',
+      },
+      cognitivi: 'Esercizi cognitivi',
+      cogApprovati: 'Il logopedista o il neuropsicologo ha dato il suo parere favorevole',
+      cogNota:
+        'Gli esercizi cognitivi si attivano solo dopo il parere di un professionista (COG-5). Non sono un test: nel report compaiono solo i minuti e il livello.',
       modoAiuto: 'Aiuti',
       modi: {
         prova: 'Prova tu: prima il tentativo, poi gli aiuti',
@@ -227,10 +350,96 @@ export const testi = {
         'Finché non ne registri almeno 5, l’app usa anche la voce sintetica «{brava}».',
       nuovoComplimento: 'Nuova frase',
       elimina: 'Elimina',
+      promemoria: 'Promemoria',
+      promemoriaOra: 'Ora del promemoria',
+      promemoriaTogli: 'Togli il promemoria',
+      promemoriaNota:
+        'Se l’app è aperta a quest’ora e oggi non si è ancora allenata, compare un invito con il saluto registrato. Un solo invito al giorno, mai dopo un allenamento.',
+      promemoriaSveglia:
+        'Con l’app chiusa il tablet non può avvisare. Per un promemoria sempre puntuale:',
+      promemoriaPassi: [
+        'apri l’app Orologio di Android e scegli Sveglia;',
+        'aggiungi una sveglia all’ora scelta e attiva i giorni della settimana;',
+        'come nome della sveglia scrivi «Parole Mie» e, se vuoi, scegli una suoneria dolce;',
+        'quando suona, basta aprire Parole Mie dalla schermata Home.',
+      ],
+      temaScelta: 'Prima di iniziare, la paziente sceglie un tema oppure «Tutte»',
+      temaNota:
+        'Di solito le parole le sceglie l’app, ripassando quelle in scadenza. Con questa scelta il nucleo prende prima le parole del tema scelto.',
+      umore: 'Umore',
+      umoreAttivo: 'Chiedi «Come ti senti?» a fine sessione, con tre faccine',
+      umoreNota: 'Serve solo a notare come va. Non è uno strumento diagnostico.',
+      umoreBasso:
+        'Negli ultimi 7 giorni ha scelto la faccina più triste in 3 giorni diversi. Può essere utile parlarne con il medico o il logopedista.',
+      umoreAndamento: 'Gli ultimi giorni con una faccina',
+      umoreNessuno: 'Nessuna faccina scelta finora.',
+      sorprese: 'Sorprese',
+      sorpreseNota:
+        'Una foto di famiglia, una canzone o un messaggio registrato. Ne arriva una a fine sessione, quando raggiunge per la prima volta i 4 giorni di pratica della settimana, nell’ordine qui sotto.',
+      sorpreseNessuna: 'Non ci sono ancora sorprese.',
+      aggiungiFoto: 'Aggiungi una foto',
+      aggiungiAudio: 'Aggiungi un file audio',
+      registraSorpresa: 'Messaggio',
+      sorpresaFoto: 'Foto',
+      sorpresaAudio: 'Audio',
+      sorpresaInAttesa: 'Deve ancora arrivare',
+      sorpresaArrivata: 'Arrivata il {data}',
+      spostaSu: 'Sposta su ({n})',
+      spostaGiu: 'Sposta giù ({n})',
+      sorpresaErrore: 'Questo file non si riesce ad aprire.',
       sicurezza: 'PIN',
       cambiaPin: 'Cambia PIN',
       pinCambiato: 'PIN cambiato.',
       salvato: 'Salvato',
+    },
+    /** Report per il logopedista (CARE-6, COG-2). */
+    report: {
+      titolo: 'Report per il logopedista',
+      nota: 'Percentuali e tentativi senza successo stanno solo qui: la paziente non li vede mai.',
+      creato: 'Dati al {data}',
+      stampa: 'Stampa',
+      scarica: 'Scarica CSV',
+      vuoto: 'Non ci sono ancora sessioni.',
+      settimane: 'Settimane',
+      parole: 'Parole',
+      cognitivi: 'Esercizi cognitivi',
+      cognitiviNota:
+        'Per gli esercizi cognitivi solo i minuti svolti e il livello raggiunto: non sono un test e non misurano le capacità (COG-2).',
+      nessunCognitivo: 'Nessun esercizio cognitivo svolto finora.',
+      nessunaParola: 'Nessun tentativo sulle parole finora.',
+      colonne: {
+        settimana: 'Settimana dal',
+        minuti: 'Minuti',
+        giorni: 'Giorni di pratica',
+        tentativiNom: 'Dillo tu: tentativi',
+        accuratezzaNom: 'Dillo tu: senza aiuti',
+        aiutoNom: 'Dillo tu: aiuto medio',
+        umore: 'Umore medio (1–3)',
+        parola: 'Parola',
+        tema: 'Tema',
+        gradino: 'Gradino',
+        conquistata: 'Conquistata',
+        esercizio: 'Esercizio',
+        tentativi: 'Tentativi',
+        senzaAiuti: 'Senza aiuti',
+        accuratezza: 'Accuratezza senza aiuti',
+        aiutoMedio: 'Aiuto medio (0–3)',
+        andamento: 'Andamento dell’aiuto',
+        livello: 'Livello',
+      },
+      si: 'sì',
+      no: 'no',
+      andamenti: {
+        cala: 'in calo',
+        sale: 'in aumento',
+        stabile: 'stabile',
+        'pochi-dati': 'pochi dati',
+      },
+      file: {
+        settimane: 'parole-mie-settimane-{data}.csv',
+        parole: 'parole-mie-parole-{data}.csv',
+        cognitivi: 'parole-mie-cognitivi-{data}.csv',
+      },
     },
     backup: {
       titolo: 'Backup',

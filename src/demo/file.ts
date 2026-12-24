@@ -24,10 +24,17 @@ function daDataUrl(dataUrl: string, mime: string): Blob {
   return new Blob([byte], { type: mime });
 }
 
-export async function svgDi(p: ParolaDemo): Promise<string> {
+export async function svgDi(p: Pick<ParolaDemo, 'openmoji'>): Promise<string> {
   const carica = svg[`./immagini/${p.openmoji}.svg`];
   if (!carica) throw new Error(`Immagine mancante: ${p.openmoji}`);
   return carica();
+}
+
+/** Audio di un passo di una sequenza di prova (`chiaveAudioPasso`). */
+export async function audioDiPasso(chiave: string): Promise<Blob> {
+  const carica = audio[`./audio/${chiave}.opus`];
+  if (!carica) throw new Error(`Audio mancante: ${chiave}`);
+  return daDataUrl(await carica(), 'audio/ogg; codecs=opus');
 }
 
 export async function audioDi(p: ParolaDemo, quale: 'parola' | 'sillaba'): Promise<Blob> {

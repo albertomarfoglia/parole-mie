@@ -84,6 +84,10 @@ describe('schema Dexie (§11)', () => {
         soundsOn: true,
         asrEnabled: false,
         asrThreshold: 0.8,
+        cogApproved: false,
+        moodEnabled: true,
+        themeChoice: false,
+        surprises: [],
       },
       SETTINGS_KEY,
     );

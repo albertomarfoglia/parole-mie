@@ -51,6 +51,46 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
   - Verifica §13 in locale: Lighthouse sulla home con Accessibility 100, Best Practices 100, Performance 95 e nessuna richiesta esterna.
 - **Parole di prova** (pacchetto dimostrativo): 16 parole d'uso quotidiano, 4 per tema, con immagini OpenMoji 16.0.0 (CC BY-SA 4.0) e audio della parola e della sillaba iniziale generati con Piper; «Carica parole di prova» e «Togli parole di prova» nella scheda Parole. I file sono nel bundle, in un pezzo caricato solo a richiesta, e le immagini diventano WebP 1024 px (PRIV-3, PERF-1, PERF-3). Lo script `scripts/genera-audio.py` (`npm run audio:genera`) sostituisce `genera-audio-etichette.py`.
 - Verifica di M0: installazione e apertura in modalità aereo riuscite sul tablet Android.
+- **M2.1 · Dominio di M2**
+  - Fasi del programma con soglie di 20 e 40 parole conquistate e sblocco confermato dal caregiver; esercizi cognitivi solo se approvati (PATH-3, COG-5).
+  - Serie clemente di 4 giorni su 7, segnale di umore basso per il caregiver (3 giorni su 7 con la faccina più triste) e album delle figurine a pagine di 8 (FB-6, PROG-3, FB-8, PROG-4, decisioni H5, H8).
+  - Logica senza errori di «Scrivi» (copia 3 volte e poi a memoria, tastiera QWERTY o alfabetica), «Componi», «Ricorda la sequenza» e «Metti in ordine»: una scelta sbagliata non viene accettata e conta come aiuto (EX-SCR, EX-SIL, SYL-2, COG-SEQ, COG-ORD, decisioni H2, H3).
+  - Generatore di sessione con secondo canale (LEG e SCR, SIL per le parole con «Ancora»), riscaldamento cognitivo a giorni alterni e parole più corte dopo 3 aiuti massimi di fila (PATH-2, NAME-7, COG-1, decisioni H4, H9).
+  - Report per il logopedista: righe per parola, per settimana e per esercizio cognitivo, andamento degli aiuti, esportazione CSV (CARE-6, COG-2).
+  - Nuove impostazioni `cogApproved`, `moodEnabled`, `themeChoice` e `surprises`, senza migrazione della base dati; i media delle sorprese non vengono eliminati (FB-7, HOME-4).
+  - SPEC aggiornata con le decisioni H1–H10.
+- **M2.2 · Leggi e abbina e Componi**
+  - «Leggi e abbina»: la parola scritta grande (da 72 a 48 px secondo la lunghezza, sempre su una riga) e 2–4 foto; la parola si sente solo dopo la scelta, con l'invito «Leggila!» e senza autovalutazione; l'esito è la scelta (EX-LEG, decisione H10).
+  - «Componi»: foto, caselle vuote e tessere delle sillabe in disordine; una tessera sbagliata non si muove e quella giusta si illumina in arancio, e conta come aiuto; a parola composta si sente la parola intera. Si sente anche la sillaba iniziale, l'unica registrata (EX-SIL, SYL-2, decisione H3).
+  - Nella sessione arrivano nel secondo canale, dopo «Dillo tu»; nell'area caregiver si attivano tra gli esercizi (§7.2, H4).
+  - Test dei componenti e test end-to-end del secondo canale, in orizzontale e in verticale, con bersagli ≥ 72 px e nessun rosso.
+- **M2.3 · Scrivi**
+  - «Scrivi»: 3 copie con il modello visibile e tre pallini per le copie, poi a memoria con la sola foto, poi l'invito «Ripetila!» e la parola che si sente (EX-SCR, mockup 07).
+  - Tastiera a lettere grandi: QWERTY con È in orizzontale, alfabetica a 7 lettere per riga in verticale; le altre accentate solo se servono alla parola; tasti da 80 px con 12 px di spazio (decisione H2).
+  - Senza errori: una lettera sbagliata non viene scritta e il tasto giusto si illumina in arancio; conta come aiuto solo a memoria. Niente tasto per cancellare (H3).
+  - Nel secondo canale si alterna con «Leggi e abbina», al massimo 2 per sessione; si attiva tra gli esercizi dell'area caregiver.
+  - Il controllo end-to-end dei bersagli accetta 12 px solo tra i tasti della tastiera.
+- **M2.4 · Esercizi cognitivi e sequenze**
+  - Sequenze di «Metti in ordine» salvate nella base dati, con foto e audio dei passi che si eliminano quando non servono più; due sequenze di prova, «Fare il caffè» e «Lavarsi i denti», con icone OpenMoji e audio Piper, caricate e tolte insieme alle parole di prova (COG-3).
+  - «Ricorda la sequenza»: 2, 3 o 4 foto si illuminano una dopo l'altra («Guarda»), poi la paziente le tocca nello stesso ordine («Tocca tu!»), con i cerchi numerati e «Rivedi» senza penalità; una foto sbagliata non conta e quella giusta si illumina in arancio (COG-SEQ, H3).
+  - «Metti in ordine»: il primo passo è già al suo posto; si tocca ogni volta la foto che viene dopo, tra 2, 3 o tutte secondo il livello; ogni passo si fa sentire e alla fine l'app racconta tutta la sequenza (COG-ORD, H3).
+  - Colore viola del modulo cognitivo, anche nei pallini di avanzamento (COG-6).
+  - Nel riscaldamento a giorni alterni, alternando i due esercizi (COG-1, H9).
+  - Impostazioni: gli esercizi cognitivi si possono attivare solo dopo aver segnato il parere favorevole del logopedista o del neuropsicologo; togliendolo si spengono, con la nota che non sono un test (COG-5, COG-2).
+  - Area caregiver, nuova scheda «Sequenze»: elenco con le anteprime dei passi; editor con nome dell'attività e 3–5 passi, ognuno con foto (ritagliata al centro, quadrata), una o due parole e la voce del caregiver; i passi si spostano con «su» e «giù» e si possono togliere o aggiungere (COG-3).
+- **M2.5 · Album, cammino, umore, sorprese e temi**
+  - «I miei progressi» con l'album delle figurine: le parole conquistate a colori (verde-acqua, arancio, blu, in ordine di conquista), le altre in grigio da trovare; pagine di 8 con «Avanti» e «Indietro», senza scorrimento. I giorni della settimana contano verso l'obiettivo clemente di 4 su 7, con «Obiettivo raggiunto». La pagina sta in una schermata (PROG-3, PROG-4, FB-6, decisione H5).
+  - «Il mio cammino», terzo pulsante della home: le quattro fasi come tappe, con la spunta su quelle fatte, «Sei qui» e le parole conquistate verso la prossima, e la frase «Ancora N parole per la prossima tappa»; da qui si può anche iniziare ad allenarsi (PATH-3, mockup 09).
+  - Impostazioni, «Fase del programma»: il caregiver apre la fase successiva; prima della soglia di parole conquistate chiede conferma («come deciso dal logopedista»). Aprendo la fase 2 si accendono «Leggi e abbina», «Scrivi» e «Componi», e i cognitivi se approvati. Le fasi 3 e 4 si apriranno quando avranno le loro schermate (PATH-3, COG-5).
+  - Fine sessione come nel mockup 08: ogni parola conquistata è «1 figurina nuova!», con la sua figurina (FB-5, PROG-4). Se il caregiver l'ha lasciato attivo, «Come ti senti?» con tre faccine verde, grigia e blu, mai rosse; la scelta si salva sulla sessione e si può cambiare (FB-8). Tutto sta in una schermata, in orizzontale e in verticale.
+  - Sorprese: nelle Impostazioni il caregiver aggiunge foto (intere, ridotte a 1600 px), file audio o messaggi registrati, e ne decide l'ordine. La prima ancora da mostrare arriva alla fine della sessione che porta per la prima volta la settimana a 4 giorni di pratica, con la festa grande, e si segna come arrivata (FB-7, decisione H7).
+  - Scelta del tema (spenta di base): se il caregiver la accende, «Allenati» mostra le schede con foto dei temi che hanno parole, più «Tutte»; il nucleo prende prima le parole del tema scelto, senza superare il livello. Con un solo tema si va dritti alla sessione; più di 6 schede si sfogliano a pagine (HOME-4, decisione H6).
+  - Le parole di prova restano nell'ordine del pacchetto negli elenchi e nelle foto dei temi.
+  - Impostazioni, «Umore»: attivazione delle faccine, andamento degli ultimi giorni e un avviso gentile se la faccina più triste compare in 3 giorni diversi negli ultimi 7, con l'invito a parlarne con il medico o il logopedista; la paziente non vede niente (FB-8, decisione H8).
+- **M2.6 · Report, promemoria e chiusura della milestone**
+  - Scheda «Report» per il logopedista: settimane (minuti, giorni di pratica, «Dillo tu» senza aiuti, aiuto medio, umore medio), parole per esercizio (gradino, conquista, tentativi, accuratezza senza aiuti, aiuto medio e andamento) ed esercizi cognitivi con soli minuti e livello. Stampa senza barra né pulsanti; ogni tabella si scarica in CSV per un foglio di calcolo italiano (CARE-6, COG-2).
+  - Promemoria all'ora scelta: con l'app aperta e nessuna pratica oggi, sulla home compare «È ora di allenarsi!» con il saluto della famiglia, «Allenati» e «Più tardi»; uno al giorno. Le Impostazioni spiegano come mettere una sveglia ricorrente nell'app Orologio per quando l'app è chiusa (FB-9, decisione H1).
+  - SPEC §13: segnati i criteri verificati dai test automatici; restano la prova in modalità aereo sul tablet, i 90 secondi per una parola, la prova d'uso di una settimana e Lighthouse.
 
 ### Modificato
 - SPEC A11Y-4: contrasto ≥ 4,5:1 per il testo grande e ≥ 3:1 per le icone, con le tonalità derivate del tema (decisione D1).
@@ -63,6 +103,7 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
 - Parole di prova portate da 16 a 80: 28 oggetti di casa, 28 cibi, 12 di famiglia e 12 fuori casa, con nuove icone OpenMoji e audio generati con Piper. Ogni immagine e ogni audio è ora un piccolo file a sé, caricato solo a richiesta, così nessun file si avvicina al limite di 2 MB della cache offline (PRIV-3, PERF-1, PERF-2).
 
 ### Corretto
+- Impostazioni del caregiver: due caselle toccate in fretta non si sovrascrivono più (i salvataggi vanno in fila).
 - «Ascolta» durante la risposta giusta non viene più coperto dal complimento o da «Ci riproviamo insieme»: la sequenza audio automatica si ferma quando la paziente riascolta (FB-1, FB-3).
 - In «Ascolta e scegli» un doppio tocco su «Avanti» non fa più saltare una parola.
 - Le foto non vengono più ingrandite e tagliate quando il riquadro è più alto che largo: si vedono sempre intere. In verticale le due foto di «Ascolta e scegli» stanno una sopra l'altra, e la sessione resta nello schermo senza scorrere (A11Y-2, EX-ASC).

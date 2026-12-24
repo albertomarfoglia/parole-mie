@@ -6,7 +6,12 @@
   import { fmt, testi } from '../../i18n/it';
   import type { Theme, Word, WordProgress } from '../../domain/types';
   import { getDb } from '../../data/db';
-  import { caricaParoleDemo, ciSonoParoleDemo, togliParoleDemo } from '../../data/repository/demo';
+  import {
+    caricaParoleDemo,
+    caricaSequenzeDemo,
+    ciSonoParoleDemo,
+    togliParoleDemo,
+  } from '../../data/repository/demo';
   import { impostaAttiva, tutteLeParole } from '../../data/repository/parole';
   import { elencoTemi } from '../../data/repository/temi';
   import ImmagineMedia from '../components/ImmagineMedia.svelte';
@@ -51,8 +56,9 @@
     occupato = true;
     messaggio = { testo: t.demo.caricando, tipo: 'nota' };
     try {
-      const { fileDemoNelBrowser } = await import('../../demo/carica');
+      const { fileDemoNelBrowser, fileSequenzaNelBrowser } = await import('../../demo/carica');
       const n = await caricaParoleDemo(db, testi.caregiver.temi.iniziali, fileDemoNelBrowser);
+      await caricaSequenzeDemo(db, fileSequenzaNelBrowser);
       messaggio = { testo: fmt(t.demo.caricate, { n }), tipo: 'nota' };
     } catch {
       messaggio = { testo: t.demo.errore, tipo: 'avviso' };

@@ -1,6 +1,8 @@
 <!--
-  Sessione di allenamento (PATH-2, §7.2): riscaldamento con «Ascolta e scegli», nucleo di
-  «Dillo tu» sulle parole in scadenza, chiusura con una parola facile (FB-5, decisione F1),
+  Sessione di allenamento (PATH-2, §7.2): riscaldamento con «Ascolta e scegli» o, a giorni
+  alterni, con un esercizio cognitivo (H9), nucleo di
+  «Dillo tu» sulle parole in scadenza, secondo canale con «Leggi e abbina», «Scrivi» o «Componi»
+  (decisione H4), chiusura con una parola facile (FB-5, decisione F1),
   poi la fine sessione (FB-4). Registra sessione, tempo attivo (§11) e tentativi (NAME-4).
 -->
 <script lang="ts">
@@ -9,36 +11,60 @@
   import Play from '@lucide/svelte/icons/play';
   import { onMount } from 'svelte';
   import { getDb } from '../../data/db';
-  import { leggiImpostazioni } from '../../data/repository/impostazioni';
+  import { leggiImpostazioni, salvaImpostazioni } from '../../data/repository/impostazioni';
   import { paroleAttive } from '../../data/repository/parole';
   import {
     aggiornaTempoAttivo,
     chiudiSessione,
     iniziaSessione,
+    salvaUmore,
+    sessioniDal,
     tutteLeSessioni,
   } from '../../data/repository/sessioni';
   import { livelloEsercizio, registraTentativo } from '../../data/repository/tentativi';
   import type { EsitoDilloTu } from '../../domain/esercizi/dilloTu';
+  import type { EsitoEsercizio } from '../../domain/esercizi/esito';
   import { livelloFeedback, passaAFacile, type LivelloFeedback } from '../../domain/feedback';
   import type { Livello } from '../../domain/livelli';
   import { riepilogoSessione, type Riepilogo } from '../../domain/riepilogo';
   import {
+    eLegatoAParola,
     generaSessione,
     passiPrevisti,
+    piuFacili,
     risolviChiusura,
+    risolviSecondoCanale,
+    troppiAiutiDiFila,
+    type DatiSessione,
     type PassoSessione,
     type PianoSessione,
   } from '../../domain/sessione';
+  import { segnaMostrata, sorpresaDiFineSessione } from '../../domain/sorprese';
+  import { inizioSettimana } from '../../domain/tempo';
+  import type { Umore } from '../../domain/umore';
   import {
     accumulaTempo,
     msOggi,
     STATO_TEMPO_INIZIALE,
     type TipoEvento,
   } from '../../domain/tempoAttivo';
-  import type { Attempt, HintMode, Settings, Word, WordProgress } from '../../domain/types';
+  import type {
+    Attempt,
+    ExerciseCode,
+    HintMode,
+    Sequence,
+    Settings,
+    Surprise,
+    Word,
+    WordProgress,
+  } from '../../domain/types';
   import AscoltaEScegli from '../../exercises/asc/AscoltaEScegli.svelte';
   import DilloTu from '../../exercises/nom/DilloTu.svelte';
   import RispostaGiusta from '../../exercises/nom/RispostaGiusta.svelte';
+  import Scrivi from '../../exercises/scr/Scrivi.svelte';
+  import Componi from '../../exercises/sil/Componi.svelte';
+  import MettiInOrdine from '../../exercises/cog/MettiInOrdine.svelte';
+  import RicordaSequenza from '../../exercises/cog/RicordaSequenza.svelte';
   import { testi } from '../../i18n/it';
   import BigButton from '../components/BigButton.svelte';
   import PuntiniAvanzamento from '../components/PuntiniAvanzamento.svelte';
@@ -47,8 +73,25 @@
   import Pausa from './Pausa.svelte';
   import { salutaDiNuovo } from './saluto';
 
+  interface Props {
+    /** Tema scelto prima di iniziare (HOME-4); assente = «Tutte». */
+    tema?: string | undefined;
+  }
+
+  let { tema = undefined }: Props = $props();
   const t = testi.esercizi;
   const db = getDb();
+  /** Esercizi che hanno già la loro schermata; quelli delle fasi 3 e 4 si saltano. */
+  const CON_SCHERMATA: ReadonlySet<ExerciseCode> = new Set([
+    'ASC',
+    'NOM',
+    'LEG',
+    'SCR',
+    'SIL',
+    'COG-SEQ',
+    'COG-ORD',
+  ]);
+  const conSchermata = (p: PassoSessione<Word>): boolean => CON_SCHERMATA.has(p.esercizio);
   /**
    * Breve attesa silenziosa dopo «Allenati», prima che la prima parola parta da sola: il tempo
    * di guardare lo schermo. Senza numeri né conto alla rovescia (niente timer, §8).
@@ -62,11 +105,16 @@
   let totale = $state(0);
   let indice = $state(0);
   let modalita = $state<HintMode>('prova');
-  let livelli: Record<'ASC' | 'NOM', Livello> = { ASC: 1, NOM: 1 };
-  let piano: PianoSessione<Word> = { passi: [], chiusura: undefined };
+  let livelli = $state.raw<Partial<Record<ExerciseCode, Livello>>>({});
+  let piano: PianoSessione<Word> = { passi: [], secondoCanale: 0, chiusura: undefined };
+  let dati: DatiSessione<Word> | undefined;
+  let secondoRisolto = false;
+  let chiusuraRisolta = false;
   // Non serve all'interfaccia: solo al generatore e alla chiusura, quindi niente SvelteMap.
   // eslint-disable-next-line svelte/prefer-svelte-reactivity
   let progressi = new Map<string, WordProgress>();
+  // Si legge una volta all'inizio e non cambia: niente SvelteMap.
+  let sequenze = $state.raw(new Map<string, Sequence>());
   let sessionId: string | undefined;
   let tentativi: Attempt[] = [];
   const conquiste: string[] = [];
@@ -78,11 +126,15 @@
     { esito: EsitoDilloTu; livello: LivelloFeedback; giorni: number } | undefined
   >(undefined);
   let riepilogo = $state<Riepilogo | undefined>(undefined);
+  let sorpresa = $state<Surprise | undefined>(undefined);
   let inPausa = $state(false);
   let caricata = $state(false);
   let pronta = $state(false);
   let attesaInizio: ReturnType<typeof setTimeout> | undefined;
   const passo = $derived(passi[indice]);
+  const sequenzaAttuale = $derived(
+    passo?.esercizio === 'COG-ORD' ? sequenze.get(passo.sequenza) : undefined,
+  );
   /** La chiusura in «Facile» vale solo per il suo passo (F1). */
   const modalitaPasso = $derived<HintMode>(
     passo?.esercizio === 'NOM' && passo.modalita ? passo.modalita : modalita,
@@ -101,7 +153,8 @@
     const s = await leggiImpostazioni(db);
     impostazioni = s;
     modalita = s.defaultHintMode;
-    livelli = { ASC: await livelloEsercizio(db, 'ASC'), NOM: await livelloEsercizio(db, 'NOM') };
+    livelli = {};
+    for (const e of s.enabledExercises) livelli[e] = await livelloEsercizio(db, e);
     const parole = (await paroleAttive(db)).filter((w) => w.imageId);
     const lista = await db.wordProgress.bulkGet(parole.map((w) => w.id));
     progressi = new Map(lista.flatMap((p) => (p ? [[p.wordId, p] as const] : [])));
@@ -111,8 +164,9 @@
       ),
     );
     msOggiPrima = msOggi(await tutteLeSessioni(db), now);
+    sequenze = new Map((await db.sequences.toArray()).map((q) => [q.id, q]));
 
-    piano = generaSessione({
+    dati = {
       parole,
       progressi,
       livelli,
@@ -120,9 +174,13 @@
       parolePerSessione: s.sessionSize,
       riconosciute,
       now,
-    });
-    passi = piano.passi;
-    totale = passiPrevisti(piano);
+      fotoCognitive: parole.map((w) => w.imageId),
+      sequenze: [...sequenze.values()].map((q) => ({ id: q.id, passi: q.steps.length })),
+      ...(tema === undefined ? {} : { tema }),
+    };
+    piano = generaSessione(dati);
+    passi = piano.passi.filter(conSchermata);
+    totale = passiPrevisti(piano) - (piano.passi.length - passi.length);
     if (totale > 0) {
       const esercizi = [...new Set([...passi.map((p) => p.esercizio), piano.chiusura?.esercizio])];
       sessionId = (
@@ -145,11 +203,12 @@
     esito: Pick<Attempt, 'result' | 'hintsUsed'>,
   ): Promise<{ nuovaConquista: boolean; giorni: number }> {
     if (!sessionId) return { nuovaConquista: false, giorni: 0 };
+    const parola = eLegatoAParola(p) ? p.parola : undefined;
     const r = await registraTentativo(db, {
-      wordId: p.parola.id,
+      ...(parola ? { wordId: parola.id } : {}),
       sessionId,
       exercise: p.esercizio,
-      level: livelli[p.esercizio],
+      level: livelli[p.esercizio] ?? 1,
       hintMode: p.esercizio === 'NOM' ? modalitaPasso : modalita,
       at: Date.now(),
       hintsUsed: esito.hintsUsed,
@@ -159,7 +218,7 @@
     });
     tentativi.push(r.tentativo);
     if (r.progresso) progressi.set(r.progresso.wordId, r.progresso);
-    if (r.nuovaConquista && !conquiste.includes(p.parola.text)) conquiste.push(p.parola.text);
+    if (parola && r.nuovaConquista && !conquiste.includes(parola.text)) conquiste.push(parola.text);
     await salvaTempo();
     return { nuovaConquista: r.nuovaConquista, giorni: r.progresso?.daysSaidUnaided.length ?? 0 };
   }
@@ -171,18 +230,32 @@
     risposta = { esito, livello: livelloFeedback(esito, nuovaConquista), giorni };
     // FB-2, decisione E6: sotto il 60% la sessione continua in «Facile».
     if (modalita === 'prova' && passaAFacile(tentativi)) modalita = 'facile';
+    // NAME-7: 3 parole di fila con l'aiuto 3: «Facile» e poi le parole più corte.
+    if (modalita === 'prova' && troppiAiutiDiFila(tentativi)) {
+      modalita = 'facile';
+      passi = piuFacili(passi, indice + 1);
+    }
   }
 
-  function esitoAsc(giusta: boolean): void {
+  /** «Ascolta e scegli» e «Leggi e abbina»: l'esito è la scelta (H10). */
+  function esitoScelta(giusta: boolean): void {
     const p = passo;
-    if (p?.esercizio !== 'ASC') return;
+    if (p?.esercizio !== 'ASC' && p?.esercizio !== 'LEG') return;
     void registra(p, { result: giusta ? 'said' : 'again', hintsUsed: 0 });
+  }
+
+  /** «Componi», «Scrivi» e i cognitivi: gli aiuti sono le scelte illuminate (H3). */
+  function esitoConAiuti(esito: EsitoEsercizio): void {
+    const p = passo;
+    if (!p || p.esercizio === 'ASC' || p.esercizio === 'LEG' || p.esercizio === 'NOM') return;
+    void registra(p, esito);
   }
 
   async function concludi(): Promise<void> {
     const now = Date.now();
     if (sessionId) {
       await chiudiSessione(db, sessionId, { endedAt: now, activeMs: tempo.activeMs });
+      sorpresa = await sorpresaDaMostrare(sessionId, now);
     }
     const recenti = (
       await db.attempts
@@ -201,17 +274,47 @@
     });
   }
 
+  /** FB-7, H7: la sorpresa arriva con il quarto giorno della settimana e si segna subito. */
+  async function sorpresaDaMostrare(id: string, now: number): Promise<Surprise | undefined> {
+    try {
+      const attuali = await leggiImpostazioni(db);
+      const settimana = await sessioniDal(db, inizioSettimana(now));
+      const scelta = sorpresaDiFineSessione(attuali.surprises, settimana, id, now);
+      if (scelta) {
+        await salvaImpostazioni(db, {
+          surprises: segnaMostrata(attuali.surprises, scelta.id, now),
+        });
+      }
+      return scelta;
+    } catch {
+      // Una sorpresa mancata non deve mai fermare la fine della sessione.
+      return undefined;
+    }
+  }
+
+  function umoreScelto(u: Umore): void {
+    if (sessionId) void salvaUmore(db, sessionId, u);
+  }
+
   /** Mentre si passa alla parola dopo i tocchi si ignorano: un doppio tocco non salta parole. */
   let inPassaggio = $state(false);
 
   async function avanti(): Promise<void> {
     if (inPassaggio) return;
     inPassaggio = true;
-    if (indice + 1 >= passi.length && passi.length < totale) {
-      // Fine del nucleo: la chiusura si sceglie adesso, sugli esiti di questa sessione (F1).
-      const chiusura = risolviChiusura(piano, tentativi, progressi);
+    if (indice + 1 >= passi.length && !secondoRisolto && dati) {
+      // Fine del nucleo: il secondo canale si sceglie sugli esiti di questa sessione (H4).
+      secondoRisolto = true;
+      const secondo = risolviSecondoCanale(piano, dati, tentativi).filter(conSchermata);
+      passi = [...passi, ...secondo];
+      totale -= piano.secondoCanale - secondo.length;
+    }
+    if (indice + 1 >= passi.length && !chiusuraRisolta && piano.chiusura) {
+      // Ultimo passo: la chiusura si sceglie adesso, sugli esiti di questa sessione (F1).
+      chiusuraRisolta = true;
+      const chiusura = risolviChiusura(piano, tentativi, progressi, passi.at(-1));
       if (chiusura) passi = [...passi, chiusura];
-      else totale = passi.length;
+      else totale--;
     }
     risposta = undefined;
     indice++;
@@ -259,7 +362,14 @@
   {#if !caricata || !impostazioni}
     <!-- caricamento: niente da mostrare -->
   {:else if riepilogo}
-    <FineSessione {riepilogo} contesto={impostazioni} onfine={tornaACasa} />
+    <FineSessione
+      {riepilogo}
+      contesto={impostazioni}
+      onfine={tornaACasa}
+      chiediUmore={impostazioni.moodEnabled}
+      onumore={umoreScelto}
+      {sorpresa}
+    />
   {:else if totale === 0}
     <div class="vuota">
       <p class="messaggio">{t.nessunaParola}</p>
@@ -276,21 +386,56 @@
       <PuntiniAvanzamento
         {totale}
         attuale={indice}
-        colore={passo.esercizio === 'ASC' ? 'ascolto' : 'primario'}
+        colore={passo.esercizio === 'ASC'
+          ? 'ascolto'
+          : passo.esercizio.startsWith('COG')
+            ? 'cognitivo'
+            : 'primario'}
       />
       <span class="spazio"></span>
     </header>
 
     {#key indice}
-      {#if passo.esercizio === 'ASC'}
+      {#if passo.esercizio === 'ASC' || passo.esercizio === 'LEG'}
         <AscoltaEScegli
           target={passo.parola}
           scelte={passo.scelte}
           contesto={impostazioni}
-          onesito={esitoAsc}
+          modo={passo.esercizio === 'LEG' ? 'leggi' : 'ascolta'}
+          onesito={esitoScelta}
           onavanti={avanti}
         />
-      {:else if risposta}
+      {:else if passo.esercizio === 'SIL'}
+        <Componi
+          parola={passo.parola}
+          contesto={impostazioni}
+          onesito={esitoConAiuti}
+          onavanti={avanti}
+        />
+      {:else if passo.esercizio === 'COG-SEQ'}
+        <RicordaSequenza
+          foto={passo.foto}
+          livello={livelli['COG-SEQ'] ?? 1}
+          contesto={impostazioni}
+          onesito={esitoConAiuti}
+          onavanti={avanti}
+        />
+      {:else if passo.esercizio === 'COG-ORD' && sequenzaAttuale}
+        <MettiInOrdine
+          sequenza={sequenzaAttuale}
+          livello={livelli['COG-ORD'] ?? 1}
+          contesto={impostazioni}
+          onesito={esitoConAiuti}
+          onavanti={avanti}
+        />
+      {:else if passo.esercizio === 'SCR'}
+        <Scrivi
+          parola={passo.parola}
+          contesto={impostazioni}
+          onesito={esitoConAiuti}
+          onavanti={avanti}
+        />
+      {:else if passo.esercizio === 'NOM' && risposta}
         <RispostaGiusta
           parola={passo.parola}
           esito={risposta.esito}
@@ -299,7 +444,7 @@
           contesto={impostazioni}
           onavanti={avanti}
         />
-      {:else}
+      {:else if passo.esercizio === 'NOM'}
         <DilloTu
           parola={passo.parola}
           modalita={modalitaPasso}

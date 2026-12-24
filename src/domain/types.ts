@@ -115,11 +115,29 @@ export interface Settings {
   phase: 1 | 2 | 3 | 4;
   praiseAudioIds: string[];
   soundsOn: boolean;
-  /** Etichette parlate dei pulsanti della paziente (A11Y-1, decisione E3). */
+  /** Riconoscimento vocale (M4), spento di default. */
   asrEnabled: boolean;
   asrThreshold: number;
   /** es. "17:30" */
   reminderTime?: string;
   /** Ultima esportazione del backup (ms), per il promemoria settimanale (§14). */
   lastBackupAt?: number;
+  /** Il caregiver ha confermato il parere del logopedista o del neuropsicologo (COG-5). */
+  cogApproved: boolean;
+  /** Termometro dell'umore a fine sessione (FB-8); la paziente può sempre saltarlo. */
+  moodEnabled: boolean;
+  /** «Allenati» fa prima scegliere un tema (HOME-4, decisione H6). */
+  themeChoice: boolean;
+  /** Sorprese scelte dal caregiver, mostrate una alla volta nell'ordine (FB-7, H7). */
+  surprises: Surprise[];
+}
+
+/** Una foto o una canzone che arriva quando la paziente raggiunge i 4 giorni della settimana. */
+export interface Surprise {
+  id: string;
+  /** -> Media, immagine o audio. */
+  mediaId: string;
+  kind: 'image' | 'audio';
+  /** Quando è stata mostrata (ms); assente se deve ancora arrivare. */
+  shownAt?: number;
 }
