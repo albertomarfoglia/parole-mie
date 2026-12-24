@@ -250,7 +250,7 @@ export const testi = {
       demo: {
         titolo: 'Parole di prova',
         spiega:
-          '88 parole d’uso quotidiano, soprattutto oggetti di casa e cibi, tra cui 8 azioni, con immagini e voce sintetica, per provare l’app. Con le parole arrivano anche alcune sequenze, frasi di «Chi fa cosa» e dialoghi di prova. Le foto e le voci di casa funzionano meglio: quando hai le parole vere, togli queste.',
+          '158 parole d’uso quotidiano, soprattutto oggetti di casa e cibi, tra cui 8 persone e 17 azioni, con immagini e voce sintetica, per provare l’app. Con le parole arrivano anche 8 sequenze di «Metti in ordine», 24 frasi di «Chi fa cosa» e 9 dialoghi di prova. Le foto e le voci di casa funzionano meglio: quando hai le parole vere, togli queste.',
         carica: 'Carica parole di prova',
         togli: 'Togli parole di prova',
         caricando: 'Sto preparando le parole…',

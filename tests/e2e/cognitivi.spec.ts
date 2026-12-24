@@ -39,8 +39,8 @@ async function preparaCognitivi(
   await page.clock.setFixedTime(new Date(`${giorno}T10:00:00`));
   await primoAccesso(page);
   await page.getByRole('button', { name: 'Carica parole di prova' }).click();
-  // 88 immagini da convertire: con altri test in parallelo può volerci più di un minuto.
-  await expect(page.getByRole('status')).toHaveText('Parole di prova caricate: 88.', {
+  // 158 immagini da convertire: con altri test in parallelo può volerci più di un minuto.
+  await expect(page.getByRole('status')).toHaveText('Parole di prova caricate: 158.', {
     timeout: 120_000,
   });
   await page.getByRole('button', { name: 'Impostazioni' }).click();

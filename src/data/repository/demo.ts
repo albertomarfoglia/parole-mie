@@ -26,6 +26,26 @@ export type FileSequenzaDemo = { immagine: Blob; audio: Blob }[];
 
 export type CaricaFileSequenza = (sequenza: SequenzaDemo) => Promise<FileSequenzaDemo>;
 
+/** File preparati insieme: pochi alla volta, perché ogni foto occupa una tela da 1024 px. */
+export const FILE_INSIEME = 4;
+
+/** Come `Promise.all(elenco.map(prepara))`, ma con al massimo `FILE_INSIEME` in corso. */
+export async function aQuattroAllaVolta<T, R>(
+  elenco: readonly T[],
+  prepara: (x: T) => Promise<R>,
+): Promise<R[]> {
+  const risultati: R[] = new Array<R>(elenco.length);
+  let prossimo = 0;
+  const lavora = async (): Promise<void> => {
+    while (prossimo < elenco.length) {
+      const i = prossimo++;
+      risultati[i] = await prepara(elenco[i] as T);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(FILE_INSIEME, elenco.length) }, lavora));
+  return risultati;
+}
+
 export function idSequenzaDemo(chiave: string): string {
   return `${PREFISSO_DEMO}seq-${chiave}`;
 }
@@ -42,7 +62,7 @@ export async function caricaSequenzeDemo(
     (await db.sequences.where('id').startsWith(PREFISSO_DEMO).primaryKeys()) as string[],
   );
   const mancanti = SEQUENZE_DEMO.filter((s) => !presenti.has(idSequenzaDemo(s.chiave)));
-  const file = await Promise.all(mancanti.map(caricaFile));
+  const file = await aQuattroAllaVolta(mancanti, caricaFile);
   const media: Media[] = [];
   const sequenze: Sequence[] = mancanti.map((s, i) => {
     const id = idSequenzaDemo(s.chiave);
@@ -113,7 +133,7 @@ export async function caricaFrasiDemo(
         parole.has(idParolaDemo(c)),
       ),
   );
-  const audio = await Promise.all(mancanti.map(caricaAudio));
+  const audio = await aQuattroAllaVolta(mancanti, caricaAudio);
   const media: Media[] = [];
   const frasi: Sentence[] = mancanti.map((f, i) => {
     const id = idFraseDemo(f.chiave);
@@ -146,7 +166,7 @@ export async function caricaDialoghiDemo(
     (await db.dialogues.where('id').startsWith(PREFISSO_DEMO).primaryKeys()) as string[],
   );
   const mancanti = DIALOGHI_DEMO.filter((d) => !presenti.has(idDialogoDemo(d.chiave)));
-  const file = await Promise.all(mancanti.map(caricaFile));
+  const file = await aQuattroAllaVolta(mancanti, caricaFile);
   const media: Media[] = [];
   const dialoghi: Dialogue[] = mancanti.map((d, i) => {
     const id = idDialogoDemo(d.chiave);
@@ -198,7 +218,7 @@ export async function caricaParoleDemo(
   );
   const mancanti = PAROLE_DEMO.filter((p) => !presenti.has(idParolaDemo(p.chiave)));
   // I file si preparano fuori dalla transazione: IndexedDB non aspetta altre promesse.
-  const file = await Promise.all(mancanti.map(caricaFile));
+  const file = await aQuattroAllaVolta(mancanti, caricaFile);
 
   await db.transaction(
     'rw',

@@ -7,17 +7,24 @@ import { PAROLE_DEMO } from './parole';
 import { chiaveAudioPasso, SEQUENZE_DEMO } from './sequenze';
 
 describe('pacchetto dimostrativo', () => {
-  it('88 parole, soprattutto di casa e di cibo, con chiavi diverse', () => {
-    expect(PAROLE_DEMO).toHaveLength(88);
-    expect(new Set(PAROLE_DEMO.map((p) => p.chiave)).size).toBe(88);
-    expect(PAROLE_DEMO.filter((p) => p.tipo === 'verb')).toHaveLength(8);
+  it('158 parole, soprattutto di casa e di cibo, con chiavi diverse', () => {
+    expect(PAROLE_DEMO).toHaveLength(158);
+    expect(new Set(PAROLE_DEMO.map((p) => p.chiave)).size).toBe(158);
+    expect(PAROLE_DEMO.filter((p) => p.tipo === 'verb')).toHaveLength(17);
+    expect(PAROLE_DEMO.filter((p) => p.tipo === 'name')).toHaveLength(8);
     const perTema = testi.caregiver.temi.iniziali.map(
       (_, tema) => PAROLE_DEMO.filter((p) => p.tema === tema).length,
     );
-    expect(perTema).toEqual([12, 32, 31, 13]);
+    expect(perTema).toEqual([16, 59, 49, 34]);
   });
 
   const tipoDi = (chiave: string) => PAROLE_DEMO.find((p) => p.chiave === chiave)?.tipo ?? 'noun';
+
+  it('24 frasi, 9 dialoghi e 8 sequenze, con chiavi diverse', () => {
+    expect(new Set(FRASI_DEMO.map((f) => f.chiave)).size).toBe(24);
+    expect(new Set(DIALOGHI_DEMO.map((d) => d.chiave)).size).toBe(9);
+    expect(new Set(SEQUENZE_DEMO.map((q) => q.chiave)).size).toBe(8);
+  });
 
   it.each(FRASI_DEMO.map((f) => [f.testo, f]))(
     'frase «%s»: persona, azione e oggetto del pacchetto, con audio (EX-FRA)',

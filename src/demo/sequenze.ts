@@ -41,6 +41,66 @@ export const SEQUENZE_DEMO: readonly SequenzaDemo[] = [
       { etichetta: 'Sorridi!', openmoji: '1F601' },
     ],
   },
+  {
+    chiave: 'vestirsi',
+    titolo: 'Vestirsi',
+    passi: [
+      { etichetta: 'La maglietta', openmoji: '1F455' },
+      { etichetta: 'I pantaloni', openmoji: '1F456' },
+      { etichetta: 'I calzini', openmoji: '1F9E6' },
+      { etichetta: 'Le scarpe', openmoji: '1F45E' },
+    ],
+  },
+  {
+    chiave: 'tavola',
+    titolo: 'Apparecchiare la tavola',
+    passi: [
+      { etichetta: 'Il piatto', openmoji: '1F37D' },
+      { etichetta: 'Le posate', openmoji: '1F374' },
+      { etichetta: 'Il bicchiere', openmoji: '1F95B' },
+      { etichetta: 'Il pane', openmoji: '1F35E' },
+    ],
+  },
+  {
+    chiave: 'doccia',
+    titolo: 'Fare la doccia',
+    passi: [
+      { etichetta: 'L’acqua', openmoji: '1F6BF' },
+      { etichetta: 'Il sapone', openmoji: '1F9FC' },
+      { etichetta: 'Sciacquare', openmoji: '1F4A7' },
+      { etichetta: 'Vestirsi', openmoji: '1F455' },
+    ],
+  },
+  {
+    chiave: 'uscire',
+    titolo: 'Uscire di casa',
+    passi: [
+      { etichetta: 'La giacca', openmoji: '1F9E5' },
+      { etichetta: 'Le chiavi', openmoji: '1F511' },
+      { etichetta: 'La porta', openmoji: '1F6AA' },
+      { etichetta: 'Fuori', openmoji: '1F333' },
+    ],
+  },
+  {
+    chiave: 'te',
+    titolo: 'Preparare il tè',
+    passi: [
+      { etichetta: 'L’acqua', openmoji: '1F4A7' },
+      { etichetta: 'Sul fuoco', openmoji: '1F525' },
+      { etichetta: 'Il tè', openmoji: '1F375' },
+      { etichetta: 'Mescola', openmoji: '1F944' },
+    ],
+  },
+  {
+    chiave: 'pasta',
+    titolo: 'Cucinare la pasta',
+    passi: [
+      { etichetta: 'La pentola', openmoji: '1F372' },
+      { etichetta: 'Il fuoco', openmoji: '1F525' },
+      { etichetta: 'La pasta', openmoji: '1F35D' },
+      { etichetta: 'Il formaggio', openmoji: '1F9C0' },
+    ],
+  },
 ];
 
 /** Nome del file audio di un passo, senza estensione. */
