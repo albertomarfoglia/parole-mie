@@ -80,6 +80,8 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
   - Area caregiver, nuova scheda «Sequenze»: elenco con le anteprime dei passi; editor con nome dell'attività e 3–5 passi, ognuno con foto (ritagliata al centro, quadrata), una o due parole e la voce del caregiver; i passi si spostano con «su» e «giù» e si possono togliere o aggiungere (COG-3).
 - **M2.5 · Album, cammino, umore, sorprese e temi**
   - «I miei progressi» con l'album delle figurine: le parole conquistate a colori (verde-acqua, arancio, blu, in ordine di conquista), le altre in grigio da trovare; pagine di 8 con «Avanti» e «Indietro», senza scorrimento. I giorni della settimana contano verso l'obiettivo clemente di 4 su 7, con «Obiettivo raggiunto». La pagina sta in una schermata (PROG-3, PROG-4, FB-6, decisione H5).
+  - «Il mio cammino», terzo pulsante della home: le quattro fasi come tappe, con la spunta su quelle fatte, «Sei qui» e le parole conquistate verso la prossima, e la frase «Ancora N parole per la prossima tappa»; da qui si può anche iniziare ad allenarsi (PATH-3, mockup 09).
+  - Impostazioni, «Fase del programma»: il caregiver apre la fase successiva; prima della soglia di parole conquistate chiede conferma («come deciso dal logopedista»). Aprendo la fase 2 si accendono «Leggi e abbina», «Scrivi» e «Componi», e i cognitivi se approvati. Le fasi 3 e 4 si apriranno quando avranno le loro schermate (PATH-3, COG-5).
 
 ### Modificato
 - SPEC A11Y-4: contrasto ≥ 4,5:1 per il testo grande e ≥ 3:1 per le icone, con le tonalità derivate del tema (decisione D1).

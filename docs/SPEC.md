@@ -191,7 +191,7 @@ Una fase sbloccata non chiude le precedenti: le parole già conquistate tornano 
 
 - **PATH-1 (M)** Stato di ogni parola sulla scala, visibile al caregiver. I gradini 1, 2, 3, 5 e 6 si superano con un esito positivo del loro esercizio (ASC, LEG, NOM anche con aiuti, SCR, FRA o DIA) in 2 giorni diversi; il gradino 4 coincide con «parola conquistata». I gradini il cui esercizio non è attivo si saltano. Il gradino attuale è quello dopo il più alto superato: chi dice la parola la sa anche riconoscere, anche se non ha mai fatto EX-ASC su di essa.
 - **PATH-2 (M)** Generatore di sessione che segue lo schema 7.2. Dopo «Allenati» una schermata «Iniziamo!» di circa 1,5 secondi, senza numeri né conto alla rovescia, precede la prima parola.
-- **PATH-3 (S)** Sblocco delle fasi con conferma del caregiver e schermata «Il mio cammino» per la paziente.
+- **PATH-3 (S)** Sblocco delle fasi con conferma del caregiver e schermata «Il mio cammino» per la paziente. «Il mio cammino» è il terzo pulsante della home: come «I miei progressi» ha 3 parole, per il possessivo (F2). Il caregiver può aprire la fase anche prima della soglia, con una conferma; una fase si può aprire solo quando i suoi esercizi hanno le schermate.
 
 ## 8. Gratificazione e feedback
 

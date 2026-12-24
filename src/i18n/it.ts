@@ -15,6 +15,8 @@ export const testi = {
     allenati: 'Allenati',
     /** Mockup 01: unica eccezione alle 1–2 parole di A11Y-1 (decisione F2, il possessivo conta). */
     progressi: 'I miei progressi',
+    /** Come «I miei progressi», 3 parole: il possessivo conta (decisione F2, PATH-3). */
+    cammino: 'Il mio cammino',
     areaCaregiver: 'Area caregiver',
     /** Solo per gli screen reader: i pallini della settimana. */
     giornoPraticato: '{giorno}: praticato',
@@ -54,6 +56,26 @@ export const testi = {
     /** Solo per gli screen reader: i pulsanti delle pagine dell'album. */
     paginaPrima: 'Pagina prima dell’album',
     paginaDopo: 'Pagina dopo dell’album',
+  },
+  /** Il mio cammino (PATH-3, mockup 09): le fasi del programma come tappe. */
+  cammino: {
+    titolo: 'Il mio cammino',
+    indietro: 'Indietro',
+    allenati: 'Allenati',
+    seiQui: 'Sei qui',
+    fatta: 'Tappa fatta',
+    fasi: {
+      1: { nome: 'Le prime parole', esercizi: 'Ascolta · Dillo tu' },
+      2: { nome: 'Più canali', esercizi: 'Leggi · Scrivi · Componi' },
+      3: { nome: 'Verbi e frasi', esercizi: 'Azioni · Chi fa cosa' },
+      4: { nome: 'Dialoghi', esercizi: 'Frasi di tutti i giorni' },
+    },
+    paroleSu: '{n} parole su {totale}',
+    ancora: 'Ancora {n} parole per la prossima tappa',
+    ancoraUna: 'Ancora 1 parola per la prossima tappa',
+    pronta: 'Prossima tappa raggiunta! Il caregiver la apre per te.',
+    conLogopedista: 'La prossima tappa si apre con il logopedista',
+    ultima: 'Sei all’ultima tappa',
   },
   traguardo: {
     /** Sotto il numero dei minuti fatti oggi, es. "di 15 min". */
@@ -262,6 +284,15 @@ export const testi = {
     },
     impostazioni: {
       titolo: 'Impostazioni',
+      fase: 'Fase del programma',
+      faseAttuale: 'Fase {n} · {nome}',
+      faseSoglia:
+        '{n} parole conquistate: la fase {fase} si propone a {soglia}. Puoi aprirla anche prima, se lo decide il logopedista.',
+      faseConLogopedista: 'La prossima fase si apre con il via libera del logopedista.',
+      faseNonAncora: 'Le fasi successive arriveranno con i prossimi aggiornamenti dell’app.',
+      apriFase: 'Apri la fase {n} · {nome}',
+      faseConferma:
+        'Le parole conquistate non sono ancora abbastanza. Aprire comunque la fase {n}, come deciso dal logopedista?',
       paziente: 'La paziente',
       nome: 'Nome',
       genere: 'Le diciamo',

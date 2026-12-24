@@ -2,7 +2,14 @@
 <script lang="ts">
   import Play from '@lucide/svelte/icons/play';
   import { fmt, perGenere, testi } from '../../i18n/it';
-  import { eCognitivo } from '../../domain/fasi';
+  import { eConquistata } from '../../domain/conquista';
+  import {
+    approvaCognitivi,
+    eCognitivo,
+    prossimaTappa,
+    sbloccaFase,
+    type ProssimaTappa,
+  } from '../../domain/fasi';
   import type { ExerciseCode, Settings } from '../../domain/types';
   import { getDb } from '../../data/db';
   import { leggiImpostazioni, salvaImpostazioni } from '../../data/repository/impostazioni';
@@ -13,7 +20,9 @@
 
   const t = testi.caregiver.impostazioni;
   const db = getDb();
-  /** Esercizi disponibili in questa versione (fase 1). */
+  /** Ultima fase con le schermate pronte: le fasi 3 e 4 arrivano con M3 e M4. */
+  const FASE_MASSIMA = 2;
+  /** Esercizi di linguaggio disponibili in questa versione (fasi 1 e 2). */
   const ESERCIZI = ['ASC', 'NOM', 'LEG', 'SCR', 'SIL'] as const satisfies readonly ExerciseCode[];
   const COGNITIVI = ['COG-SEQ', 'COG-ORD'] as const satisfies readonly ExerciseCode[];
   const MASSIMO_COMPLIMENTI = 10;
@@ -26,10 +35,18 @@
   let sceltaPin = $state(false);
   let pinCambiato = $state(false);
   let timerSalvato: ReturnType<typeof setTimeout> | undefined;
+  let conquistate = $state(0);
+  const tappa = $derived<ProssimaTappa | undefined>(
+    s ? prossimaTappa(s.phase, conquistate) : undefined,
+  );
 
   async function carica(): Promise<void> {
     const imp = await leggiImpostazioni(db);
     s = imp;
+    const esistenti = new Set((await db.words.toArray()).map((w) => w.id));
+    conquistate = (await db.wordProgress.toArray()).filter(
+      (p) => esistenti.has(p.wordId) && eConquistata(p.daysSaidUnaided),
+    ).length;
     saluto = imp.greetingAudioId ? (await leggiMedia(db, imp.greetingAudioId))?.blob : undefined;
     const media = await Promise.all(imp.praiseAudioIds.map((id) => leggiMedia(db, id)));
     complimenti = media.flatMap((m) => (m ? [{ id: m.id, blob: m.blob }] : []));
@@ -92,10 +109,22 @@
 
   /** COG-5: senza il parere del professionista gli esercizi cognitivi si spengono. */
   function cambiaApprovazione(approvati: boolean): void {
-    aggiorna((attuali) => ({
-      cogApproved: approvati,
-      enabledExercises: attuali.enabledExercises.filter((e) => approvati || !eCognitivo(e)),
-    }));
+    aggiorna((attuali) =>
+      approvati
+        ? approvaCognitivi(attuali)
+        : {
+            cogApproved: false,
+            enabledExercises: attuali.enabledExercises.filter((e) => !eCognitivo(e)),
+          },
+    );
+  }
+
+  /** PATH-3: la fase si apre solo con la conferma del caregiver, anche prima della soglia. */
+  function apriFase(): void {
+    const prossima = tappa;
+    if (!prossima) return;
+    if (!prossima.pronta && !confirm(fmt(t.faseConferma, { n: prossima.fase }))) return;
+    aggiorna((attuali) => sbloccaFase(attuali, prossima.fase));
   }
 
   const numero = (v: string, min: number, max: number): number =>
@@ -108,6 +137,27 @@
       <h1>{t.titolo}</h1>
       {#if salvato}<span class="conferma" role="status">{t.salvato}</span>{/if}
     </div>
+
+    <fieldset class="scheda" data-testid="fase">
+      <legend>{t.fase}</legend>
+      <p>
+        <strong>
+          {fmt(t.faseAttuale, { n: s.phase, nome: testi.cammino.fasi[s.phase].nome })}
+        </strong>
+      </p>
+      {#if tappa && tappa.fase <= FASE_MASSIMA}
+        <p class="nota">
+          {tappa.soglia === undefined
+            ? t.faseConLogopedista
+            : fmt(t.faseSoglia, { n: conquistate, soglia: tappa.soglia, fase: tappa.fase })}
+        </p>
+        <button type="button" class="pulsante primario" onclick={apriFase}>
+          {fmt(t.apriFase, { n: tappa.fase, nome: testi.cammino.fasi[tappa.fase].nome })}
+        </button>
+      {:else if tappa}
+        <p class="nota">{t.faseNonAncora}</p>
+      {/if}
+    </fieldset>
 
     <fieldset class="scheda">
       <legend>{t.paziente}</legend>

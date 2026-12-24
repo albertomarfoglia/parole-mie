@@ -9,6 +9,7 @@ export type Percorso =
   | { nome: 'home' }
   | { nome: 'sessione' }
   | { nome: 'progressi' }
+  | { nome: 'cammino' }
   | { nome: 'caregiver'; scheda: Scheda }
   | { nome: 'nuova-parola' }
   | { nome: 'modifica-parola'; id: string }
@@ -21,6 +22,7 @@ export function leggiPercorso(hash: string): Percorso {
   const parti = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
   if (parti[0] === 'sessione') return { nome: 'sessione' };
   if (parti[0] === 'progressi') return { nome: 'progressi' };
+  if (parti[0] === 'cammino') return { nome: 'cammino' };
   if (parti[0] !== 'caregiver') return { nome: 'home' };
   const [, scheda, terzo] = parti;
   if (scheda === 'parole' && terzo === 'nuova') return { nome: 'nuova-parola' };
@@ -38,6 +40,8 @@ export function hashDi(p: Percorso): string {
       return '#/sessione';
     case 'progressi':
       return '#/progressi';
+    case 'cammino':
+      return '#/cammino';
     case 'caregiver':
       return `#/caregiver/${p.scheda}`;
     case 'nuova-parola':
@@ -52,5 +56,5 @@ export function hashDi(p: Percorso): string {
 }
 
 export function eAreaCaregiver(p: Percorso): boolean {
-  return p.nome !== 'home' && p.nome !== 'sessione' && p.nome !== 'progressi';
+  return !['home', 'sessione', 'progressi', 'cammino'].includes(p.nome);
 }

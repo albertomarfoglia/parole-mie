@@ -1,11 +1,12 @@
 <!--
   Home della paziente (HOME-1…3, mockup 01): saluto con nome e voce di casa, anello del
-  traguardo di oggi, giorni di pratica della settimana, «Allenati» e «I miei progressi».
-  «Il mio cammino» arriva con PATH-3 (M2).
+  traguardo di oggi, giorni di pratica della settimana, «Allenati», «I miei progressi» e
+  «Il mio cammino» (PATH-3).
 -->
 <script lang="ts">
   import Lock from '@lucide/svelte/icons/lock';
   import Play from '@lucide/svelte/icons/play';
+  import Route from '@lucide/svelte/icons/route';
   import Star from '@lucide/svelte/icons/star';
   import Volume2 from '@lucide/svelte/icons/volume-2';
   import { onMount } from 'svelte';
@@ -112,6 +113,14 @@
           onclick={() => apri({ nome: 'progressi' })}
         />
       </div>
+      <div class="cammino">
+        <BigButton
+          etichetta={t.cammino}
+          icona={Route}
+          variante="secondario"
+          onclick={() => apri({ nome: 'cammino' })}
+        />
+      </div>
     </div>
   </div>
 </main>
@@ -188,8 +197,8 @@
 
   .azioni {
     display: grid;
-    grid-template-rows: 3fr 2fr;
-    gap: 32px;
+    grid-template-rows: 2fr 1fr 1fr;
+    gap: 28px;
   }
 
   .azioni :global(.big-button) {
@@ -203,6 +212,10 @@
 
   .progressi :global(.icona) {
     color: var(--colore-aiuto-icona);
+  }
+
+  .cammino :global(.icona) {
+    color: var(--colore-primario);
   }
 
   /* A11Y-7: orizzontale prioritario, verticale supportato. */
