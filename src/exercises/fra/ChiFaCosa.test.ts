@@ -28,8 +28,10 @@ const parole = [
   parola('cucinare', 'verb'),
   parola('mamma', 'name'),
   parola('papà', 'name'),
+  parola('cane', 'noun'),
   parola('pasta', 'noun'),
   parola('pane', 'noun'),
+  parola('sole', 'noun'),
 ];
 const frase: Sentence = {
   id: 'f',
@@ -38,6 +40,8 @@ const frase: Sentence = {
   objectId: 'pasta',
   text: 'La mamma cucina la pasta',
   audioId: 'a-frase',
+  agentFoilIds: ['cane'],
+  objectFoilIds: ['sole'],
 };
 const contesto = { soundsOn: true, praiseAudioIds: [], patientGender: 'f' as const };
 
@@ -72,7 +76,9 @@ describe('Chi fa cosa (EX-FRA, decisione I3)', () => {
 
   it('una foto sbagliata non viene accettata: la giusta si illumina e conta come aiuto', async () => {
     const { onesito, foto } = monta();
-    await fireEvent.click(foto('papà'));
+    // Il papà non compare: le foto sbagliate sono quelle scelte dal caregiver.
+    expect(() => foto('papà')).toThrow();
+    await fireEvent.click(foto('cane'));
     expect(foto('mamma')).toHaveClass('suggerita');
     expect(screen.getAllByText('?')).toHaveLength(2);
     await fireEvent.click(foto('mamma'));

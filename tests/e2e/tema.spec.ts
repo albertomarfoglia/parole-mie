@@ -15,7 +15,7 @@ test('con la scelta accesa, «Cibo e bevande» porta parole di quel tema (HOME-4
 }) => {
   await primoAccesso(page);
   await page.getByRole('button', { name: 'Carica parole di prova' }).click();
-  await expect(page.getByRole('status')).toHaveText('Parole di prova caricate: 88.', {
+  await expect(page.getByRole('status')).toHaveText('Parole di prova caricate: 158.', {
     timeout: 120_000,
   });
 

@@ -1,7 +1,7 @@
 /**
  * «Chi fa cosa» (EX-FRA, CARE-8, decisioni I3, I7): il caregiver crea una frase nella scheda
- * «Frasi»; nella sessione, dopo «Dillo tu», la paziente sceglie chi e cosa, senza errori, poi
- * sente e dice la frase intera.
+ * «Frasi», con le foto sbagliate che sceglie lui perché non ci siano dubbi; nella sessione, dopo
+ * «Dillo tu», la paziente sceglie chi e cosa, senza errori, poi sente e dice la frase intera.
  */
 import { expect, test, type Page } from '@playwright/test';
 import {
@@ -31,7 +31,7 @@ test('una frase del caregiver diventa «Chi fa cosa» nella sessione (EX-FRA)', 
   await parola(page, 'papà', 'mela.png', 'name');
   await parola(page, 'mangiare', 'tazza.png', 'verb');
   await parola(page, 'pane', 'pane.png', 'noun');
-  await parola(page, 'mela', 'mela.png', 'noun');
+  await parola(page, 'chiave', 'chiave.png', 'noun');
 
   await page.getByRole('button', { name: 'Frasi' }).click();
   await expect(page.getByText(/Nessuna frase/)).toBeVisible();
@@ -43,6 +43,12 @@ test('una frase del caregiver diventa «Chi fa cosa» nella sessione (EX-FRA)', 
   await page.getByLabel('Su che cosa').selectOption({ label: 'pane' });
   await page.getByLabel(/^La frase/).fill('La mamma mangia il pane');
   await registra(page, 'Ascolta: Frase intera');
+  // Senza foto sbagliate la frase non si salva: le sceglie il caregiver (I3).
+  await page.getByRole('button', { name: 'Salva frase' }).click();
+  await expect(page.getByText('Scegli almeno una foto sbagliata in «Non lo fa».')).toBeVisible();
+  // Si sceglie la chiave: non mangia, e il pane non si mangia con la chiave.
+  await page.getByLabel('Non lo fa 1').selectOption({ label: 'chiave' });
+  await page.getByLabel('Non c’entra 1').selectOption({ label: 'chiave' });
   await page.getByRole('button', { name: 'Salva frase' }).click();
   await expect(page.getByText('La mamma mangia il pane')).toBeVisible();
 
@@ -65,6 +71,8 @@ test('una frase del caregiver diventa «Chi fa cosa» nella sessione (EX-FRA)', 
   await controllaNessunRosso(page, 'Chi fa cosa');
   const foto = page.locator('.scelta[data-parola]');
   await expect(foto).toHaveCount(2);
+  // Tra le foto c'è solo quella sbagliata scelta dal caregiver, mai il papà.
+  await expect(page.locator('.scelta[data-parola]').filter({ hasText: 'papà' })).toHaveCount(0);
   // La giusta si scopre toccando: se la prima è sbagliata, si illumina l'altra.
   await foto.first().click();
   const suggerita = page.locator('.scelta.suggerita');

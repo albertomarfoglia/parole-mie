@@ -123,6 +123,9 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
   - Report: nuova tabella «Dialoghi» (battute ripetute, senza aiuti, aiuto medio, minuti, livello) con il suo CSV; nelle settimane «Azioni» conta con «Dillo tu». «Chi fa cosa» ha già le sue righe sul verbo; «Ascolta e fermati» ed «Era questa?» stanno tra i cognitivi, con minuti e livello (CARE-6, COG-2).
 
 ### Modificato
+- Pacchetto di prova: altre 19 frasi di «Chi fa cosa» (43 in tutto, ognuna con le foto sbagliate), 7 dialoghi (16: il compleanno, dal parrucchiere, al ristorante, la visita, in autobus, il tempo, la spesa) e 6 sequenze (14: lavarsi le mani, andare a dormire, fare colazione, prendere l'autobus, piantare un fiore, fare la pizza), con la voce Piper (CARE-7, EX-FRA, EX-DIA, COG-ORD).
+- Pacchetto di prova allargato: 158 parole (8 persone, tra cui dottore, infermiera, poliziotto e nipote; 17 azioni, tra cui nuotare, cantare, guidare e telefonare), 8 sequenze di «Metti in ordine» (vestirsi, apparecchiare, la doccia, uscire di casa, il tè, la pasta), 24 frasi di «Chi fa cosa» con le foto sbagliate già scelte e 9 dialoghi (dal medico, in farmacia, a tavola, al mercato, al mattino, la passeggiata, la sera), con icone OpenMoji e voce Piper. I file si preparano 4 alla volta, per non occupare troppa memoria sul tablet (CARE-7, PERF-2, decisione I9). Il README diceva 3 sequenze di prova: erano 2.
+- «Chi fa cosa»: le foto sbagliate le sceglie il caregiver nell'editor della frase, da 1 a 2 per parte («Non lo fa», «Non c'entra»), così la scelta non è mai ambigua (la nonna e la mamma lavano tutte e due la maglietta, il cane no). Prima erano altre persone e altri oggetti presi a caso. Le frasi senza foto sbagliate non vanno negli esercizi e nella scheda «Frasi» hanno l'avviso «Scegli le foto sbagliate»; le frasi di prova le hanno già (EX-FRA, decisione I3).
 - SPEC A11Y-4: contrasto ≥ 4,5:1 per il testo grande e ≥ 3:1 per le icone, con le tonalità derivate del tema (decisione D1).
 - SPEC §11: le tabelle Dexie sono otto, non sette; i booleani si filtrano in memoria (D5, D6).
 - SPEC: decisioni F1–F6 di M1.4 in HOME-1, HOME-2, NAME-5, §7.2 (chiusura), FB-4, FB-5 e A11Y-1 (eccezione «I miei progressi»).
@@ -133,6 +136,7 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
 - Parole di prova portate da 16 a 80: 28 oggetti di casa, 28 cibi, 12 di famiglia e 12 fuori casa, con nuove icone OpenMoji e audio generati con Piper. Ogni immagine e ogni audio è ora un piccolo file a sé, caricato solo a richiesta, così nessun file si avvicina al limite di 2 MB della cache offline (PRIV-3, PERF-1, PERF-2).
 
 ### Corretto
+- «Leggiamo insieme»: sui tablet con lo schermo più basso la prima e l'ultima battuta non vengono più tagliate. In orizzontale «Ascolta» e «Avanti» stanno nella colonna della scena, i fumetti sono più compatti e, se le battute non c'entrano comunque, l'elenco segue da solo quella che si sente, senza scorrere a mano (EX-DIA, A11Y-3).
 - Impostazioni del caregiver: due caselle toccate in fretta non si sovrascrivono più (i salvataggi vanno in fila).
 - «Ascolta» durante la risposta giusta non viene più coperto dal complimento o da «Ci riproviamo insieme»: la sequenza audio automatica si ferma quando la paziente riascolta (FB-1, FB-3).
 - In «Ascolta e scegli» un doppio tocco su «Avanti» non fa più saltare una parola.

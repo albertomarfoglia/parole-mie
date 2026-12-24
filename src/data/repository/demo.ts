@@ -26,6 +26,26 @@ export type FileSequenzaDemo = { immagine: Blob; audio: Blob }[];
 
 export type CaricaFileSequenza = (sequenza: SequenzaDemo) => Promise<FileSequenzaDemo>;
 
+/** File preparati insieme: pochi alla volta, perché ogni foto occupa una tela da 1024 px. */
+export const FILE_INSIEME = 4;
+
+/** Come `Promise.all(elenco.map(prepara))`, ma con al massimo `FILE_INSIEME` in corso. */
+export async function aQuattroAllaVolta<T, R>(
+  elenco: readonly T[],
+  prepara: (x: T) => Promise<R>,
+): Promise<R[]> {
+  const risultati: R[] = new Array<R>(elenco.length);
+  let prossimo = 0;
+  const lavora = async (): Promise<void> => {
+    while (prossimo < elenco.length) {
+      const i = prossimo++;
+      risultati[i] = await prepara(elenco[i] as T);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(FILE_INSIEME, elenco.length) }, lavora));
+  return risultati;
+}
+
 export function idSequenzaDemo(chiave: string): string {
   return `${PREFISSO_DEMO}seq-${chiave}`;
 }
@@ -42,7 +62,7 @@ export async function caricaSequenzeDemo(
     (await db.sequences.where('id').startsWith(PREFISSO_DEMO).primaryKeys()) as string[],
   );
   const mancanti = SEQUENZE_DEMO.filter((s) => !presenti.has(idSequenzaDemo(s.chiave)));
-  const file = await Promise.all(mancanti.map(caricaFile));
+  const file = await aQuattroAllaVolta(mancanti, caricaFile);
   const media: Media[] = [];
   const sequenze: Sequence[] = mancanti.map((s, i) => {
     const id = idSequenzaDemo(s.chiave);
@@ -109,9 +129,11 @@ export async function caricaFrasiDemo(
   const mancanti = FRASI_DEMO.filter(
     (f) =>
       !presenti.has(idFraseDemo(f.chiave)) &&
-      [f.chi, f.azione, f.cosa].every((c) => parole.has(idParolaDemo(c))),
+      [f.chi, f.azione, f.cosa, ...f.nonLoFa, ...f.nonCentra].every((c) =>
+        parole.has(idParolaDemo(c)),
+      ),
   );
-  const audio = await Promise.all(mancanti.map(caricaAudio));
+  const audio = await aQuattroAllaVolta(mancanti, caricaAudio);
   const media: Media[] = [];
   const frasi: Sentence[] = mancanti.map((f, i) => {
     const id = idFraseDemo(f.chiave);
@@ -124,6 +146,8 @@ export async function caricaFrasiDemo(
       objectId: idParolaDemo(f.cosa),
       text: f.testo,
       audioId: `${id}-audio`,
+      agentFoilIds: f.nonLoFa.map(idParolaDemo),
+      objectFoilIds: f.nonCentra.map(idParolaDemo),
     };
   });
   await db.transaction('rw', [db.sentences, db.media], async () => {
@@ -142,7 +166,7 @@ export async function caricaDialoghiDemo(
     (await db.dialogues.where('id').startsWith(PREFISSO_DEMO).primaryKeys()) as string[],
   );
   const mancanti = DIALOGHI_DEMO.filter((d) => !presenti.has(idDialogoDemo(d.chiave)));
-  const file = await Promise.all(mancanti.map(caricaFile));
+  const file = await aQuattroAllaVolta(mancanti, caricaFile);
   const media: Media[] = [];
   const dialoghi: Dialogue[] = mancanti.map((d, i) => {
     const id = idDialogoDemo(d.chiave);
@@ -194,7 +218,7 @@ export async function caricaParoleDemo(
   );
   const mancanti = PAROLE_DEMO.filter((p) => !presenti.has(idParolaDemo(p.chiave)));
   // I file si preparano fuori dalla transazione: IndexedDB non aspetta altre promesse.
-  const file = await Promise.all(mancanti.map(caricaFile));
+  const file = await aQuattroAllaVolta(mancanti, caricaFile);
 
   await db.transaction(
     'rw',
@@ -271,10 +295,23 @@ export async function togliParoleDemo(db: ParoleMieDB): Promise<number> {
     await db.sequences.bulkDelete(sequenze.map((s) => s.id));
     const dialoghi = await db.dialogues.where('id').startsWith(PREFISSO_DEMO).toArray();
     await db.dialogues.bulkDelete(dialoghi.map((d) => d.id));
-    const frasi = (await db.sentences.toArray()).filter((f) =>
-      [f.id, f.verbId, f.agentId, f.objectId].some(eParolaDemo),
-    );
+    const tutte = await db.sentences.toArray();
+    const frasi = tutte.filter((f) => [f.id, f.verbId, f.agentId, f.objectId].some(eParolaDemo));
     await db.sentences.bulkDelete(frasi.map((f) => f.id));
+    // Le frasi del caregiver perdono le foto sbagliate che erano parole di prova (I3).
+    await db.sentences.bulkPut(
+      tutte
+        .filter(
+          (f) =>
+            !frasi.includes(f) &&
+            [...(f.agentFoilIds ?? []), ...(f.objectFoilIds ?? [])].some(eParolaDemo),
+        )
+        .map((f) => ({
+          ...f,
+          agentFoilIds: (f.agentFoilIds ?? []).filter((x) => !eParolaDemo(x)),
+          objectFoilIds: (f.objectFoilIds ?? []).filter((x) => !eParolaDemo(x)),
+        })),
+    );
     const parole = await db.words.where('id').startsWith(PREFISSO_DEMO).toArray();
     const ids = parole.map((w) => w.id);
     const mediaIds = parole.flatMap((w) =>

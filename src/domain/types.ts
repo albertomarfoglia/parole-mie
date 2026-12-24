@@ -77,6 +77,13 @@ export interface Sentence {
   text: string;
   /** -> Media, la frase intera */
   audioId?: string;
+  /**
+   * -> Word: foto sbagliate per il «chi», scelte dal caregiver perché non ci siano dubbi
+   * (il cane non lava la maglietta). Da 1 a 2; senza, la frase non va negli esercizi (I3).
+   */
+  agentFoilIds?: string[];
+  /** -> Word: foto sbagliate per il «cosa» (il sole non si lava), da 1 a 2 (I3). */
+  objectFoilIds?: string[];
 }
 
 /** Una battuta di un dialogo: dell'«altro» o della paziente («lei»), che la ripete. */

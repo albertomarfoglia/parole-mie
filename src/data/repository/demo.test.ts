@@ -6,6 +6,7 @@ import { SEQUENZE_DEMO, type SequenzaDemo } from '../../demo/sequenze';
 import { testi } from '../../i18n/it';
 import { ParoleMieDB } from '../db';
 import {
+  aQuattroAllaVolta,
   caricaDialoghiDemo,
   caricaFrasiDemo,
   caricaParoleDemo,
@@ -173,6 +174,7 @@ describe('frasi e dialoghi di prova (EX-FRA, EX-DIA, decisione I9)', () => {
       agentId: 'demo-nonna',
       objectId: 'demo-acqua',
       text: 'La nonna beve l’acqua',
+      agentFoilIds: ['demo-sedia', 'demo-sole'],
     });
     expect(await db.media.get(f?.audioId ?? '')).toBeDefined();
   });
@@ -201,5 +203,21 @@ describe('frasi e dialoghi di prova (EX-FRA, EX-DIA, decisione I9)', () => {
     expect(await db.sentences.count()).toBe(0);
     expect(await db.dialogues.count()).toBe(0);
     expect(await db.media.count()).toBe(0);
+  });
+});
+
+describe('preparazione dei file di prova', () => {
+  it('al massimo 4 alla volta, nell’ordine giusto', async () => {
+    let inCorso = 0;
+    let massimo = 0;
+    const r = await aQuattroAllaVolta([1, 2, 3, 4, 5, 6, 7, 8, 9], async (n) => {
+      inCorso++;
+      massimo = Math.max(massimo, inCorso);
+      await new Promise((ok) => setTimeout(ok, 10 - n));
+      inCorso--;
+      return n * 2;
+    });
+    expect(r).toEqual([2, 4, 6, 8, 10, 12, 14, 16, 18]);
+    expect(massimo).toBe(4);
   });
 });

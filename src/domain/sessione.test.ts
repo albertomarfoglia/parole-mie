@@ -372,6 +372,7 @@ describe('fasi 3 e 4: Azioni, Chi fa cosa, dialoghi, nuovi cognitivi (decisione 
   const verbi = [verbo('mangiare'), verbo('bere', false)];
   const tutte = [...verbi, ...persone, ...cose];
   const fase3: DatiSessione<ParolaSessione>['eserciziAttivi'] = ['ASC', 'NOM', 'AZI', 'FRA'];
+  const sbagliate = { agentFoilIds: ['miele'], objectFoilIds: ['tè'] };
 
   it('nel nucleo i verbi con un video fanno «Azioni», gli altri «Dillo tu»', () => {
     const piano = generaSessione(dati(verbi, { eserciziAttivi: fase3 }));
@@ -384,9 +385,11 @@ describe('fasi 3 e 4: Azioni, Chi fa cosa, dialoghi, nuovi cognitivi (decisione 
 
   it('«Chi fa cosa» sui verbi del nucleo con una frase possibile, al massimo 2', () => {
     const frasi = [
-      { id: 'f1', verbId: 'mangiare', agentId: 'mamma', objectId: 'pane' },
-      { id: 'f2', verbId: 'bere', agentId: 'nonno', objectId: 'latte' },
-      { id: 'f3', verbId: 'bere', agentId: 'nonno', objectId: 'inesistente' },
+      { id: 'f1', verbId: 'mangiare', agentId: 'mamma', objectId: 'pane', ...sbagliate },
+      { id: 'f2', verbId: 'bere', agentId: 'nonno', objectId: 'latte', ...sbagliate },
+      { id: 'f3', verbId: 'bere', agentId: 'nonno', objectId: 'inesistente', ...sbagliate },
+      // Senza foto sbagliate scelte dal caregiver la frase non va negli esercizi (I3).
+      { id: 'f4', verbId: 'mangiare', agentId: 'papà', objectId: 'mela' },
     ];
     const d = dati(tutte, { eserciziAttivi: fase3, frasi, parolePerSessione: 4 }, [
       prog('mangiare'),
@@ -405,7 +408,9 @@ describe('fasi 3 e 4: Azioni, Chi fa cosa, dialoghi, nuovi cognitivi (decisione 
   it('i verbi con una frase entrano nel secondo canale anche se sono in fondo al nucleo', () => {
     const lungo = { ...verbo('mangiare'), syllables: ['man', 'gia', 're'] };
     const parole = [lungo, ...persone, ...cose];
-    const frasi = [{ id: 'f1', verbId: 'mangiare', agentId: 'mamma', objectId: 'pane' }];
+    const frasi = [
+      { id: 'f1', verbId: 'mangiare', agentId: 'mamma', objectId: 'pane', ...sbagliate },
+    ];
     const d = dati(parole, { eserciziAttivi: [...fase3, 'LEG'], frasi, parolePerSessione: 13 });
     const piano = generaSessione(d);
     const nucleo = piano.passi.filter((p) => p.fase === 'nucleo').map(idDi);

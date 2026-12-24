@@ -91,7 +91,7 @@ Priorità: **M** = obbligatorio per la prima versione usabile, **S** = dopo, **C
 - **CARE-4 (M)** Backup ed esportazione di tutto in un file .zip; importazione su altro dispositivo. L'importazione sostituisce tutti i dati, dopo una conferma. Promemoria se l'ultimo backup ha più di 7 giorni o non è mai stato fatto.
 - **CARE-5 (M)** Impostazioni: nome della paziente e forma dei complimenti («Brava!» o «Bravo!»), saluto registrato, traguardo giornaliero, durata sessione, esercizi attivi, modalità di aiuto, suoni, ASR, frasi di complimento registrate.
 - **CARE-6 (S)** Report per il logopedista (CSV + pagina stampabile): parole, accuratezza senza aiuti per esercizio, aiuto medio e suo andamento, minuti per settimana. Fatto in M2: scheda «Report» con tre tabelle (settimane, con giorni di pratica e umore medio; parole per esercizio, con gradino e andamento dell'aiuto confrontando le ultime 2 settimane con le 2 prima; esercizi cognitivi con soli minuti e livello, COG-2). Ogni tabella si scarica in CSV (separatore «;», virgola decimale, UTF-8 con BOM); la stampa nasconde barra e pulsanti. In M3: tabella «Dialoghi» a parte, perché le battute non sono legate a una parola; nelle settimane «Azioni» conta con «Dillo tu».
-- **CARE-7 (S)** Pacchetto dimostrativo di parole comuni con immagini libere, per provare l'app senza dati personali. Fatto in M1: 80 parole con icone OpenMoji (CC BY-SA 4.0), sillabe e audio Piper, in `src/demo/`. In M3 si sono aggiunti 8 verbi con icona OpenMoji e audio Piper ma senza video, 6 frasi e 2 dialoghi; nonna, nonno, mamma e papà sono di tipo «Persona» (decisione I9): 88 parole in tutto.
+- **CARE-7 (S)** Pacchetto dimostrativo di parole comuni con immagini libere, per provare l'app senza dati personali. Fatto in M1: 80 parole con icone OpenMoji (CC BY-SA 4.0), sillabe e audio Piper, in `src/demo/`. In M3 si sono aggiunti 8 verbi con icona OpenMoji e audio Piper ma senza video, 6 frasi e 2 dialoghi; nonna, nonno, mamma e papà sono di tipo «Persona» (decisione I9). Poi allargato a 158 parole (8 persone e 17 azioni), 14 sequenze, 43 frasi con le foto sbagliate e 16 dialoghi.
 - **CARE-8 (S)** Schede del caregiver per i contenuti di M3: «Frasi» (EX-FRA), «Dialoghi» (EX-DIA) e «Agenda» (COG-4), accanto a «Sequenze». La barra delle schede va a capo se non c'entra (decisione I10).
 
 ## 5. Catalogo degli esercizi
@@ -114,7 +114,7 @@ Decisioni di M3 per questi esercizi:
 
 - **I1 · Forma del verbo.** EX-AZI accetta il testo scritto dal caregiver; l'editor consiglia l'infinito («bere»). Le frasi di EX-FRA sono coniugate («La mamma cucina la pasta»).
 - **I2 · Video di EX-AZI.** Al massimo 8 secondi, ricompresso a 640 px (circa 1 MB), registrato dall'editor della parola di tipo «Azione» o scelto dalla galleria. Per la paziente il video è muto e si ripete due volte; poi gli aiuti sono quelli di EX-NOM. Un verbo senza video usa la sua foto, come EX-NOM.
-- **I3 · Chi fa cosa.** Ogni frase ha un verbo, un «chi» (parola di tipo «Persona») e un «cosa» (oggetto), scelti tra le parole del caregiver, con l'audio della frase intera. La paziente vede il verbo al centro, sceglie chi e cosa tra 2–3 foto (una scelta sbagliata non viene accettata e quella giusta si illumina, H3), poi ascolta e dice la frase: «Detta!» o «Ancora». Il tentativo conta sul verbo.
+- **I3 · Chi fa cosa.** Ogni frase ha un verbo, un «chi» (parola di tipo «Persona») e un «cosa» (oggetto), scelti tra le parole del caregiver, con l'audio della frase intera. La paziente vede il verbo al centro, sceglie chi e cosa tra 2–3 foto (una scelta sbagliata non viene accettata e quella giusta si illumina, H3), poi ascolta e dice la frase: «Detta!» o «Ancora». Il tentativo conta sul verbo. Le foto sbagliate le sceglie il caregiver per ogni frase, da 1 a 2 per parte («Non lo fa» per il chi, «Non c'entra» per il cosa), tra tutte le parole con foto: devono essere senza dubbi, perché un'altra persona di famiglia potrebbe fare la stessa azione (la nonna e la mamma lavano tutte e due la maglietta, il cane no). Al livello 1 si usa 1 foto sbagliata, dal livello 2 fino a 2. Una frase senza foto sbagliate non va negli esercizi e nella scheda «Frasi» ha l'avviso «Scegli le foto sbagliate»; eliminando una parola che era una foto sbagliata, la frase resta senza quella foto.
 
 Rimane fuori, per ora, la **Semantic Feature Analysis**: funziona meglio nelle afasie fluenti lievi o moderate e si estende poco alle parole non allenate (Efstratiadou et al., JSLHR 2018). Ne entra solo un pezzo, come aiuto «a cosa serve?» dentro EX-NOM.
 
@@ -353,6 +353,8 @@ interface Sentence {     // per EX-FRA (decisione I3)
   objectId: string;      // -> Word (che cosa)
   text: string;          // "La mamma cucina la pasta"
   audioId?: string;      // -> Media, la frase intera
+  agentFoilIds?: string[];  // -> Word, foto sbagliate per il chi (1–2, I3)
+  objectFoilIds?: string[]; // -> Word, foto sbagliate per il cosa (1–2, I3)
 }
 
 interface Dialogue {     // per EX-DIA (SCR-1, decisione I4)
