@@ -69,6 +69,8 @@ test('con la scelta accesa, la paziente sceglie «Frasi» o «Memoria» (HOME-5)
   await expect(page.getByRole('list', { name: FRASE_DA_COMPORRE })).toBeVisible({
     timeout: 15_000,
   });
+  // EX-5: l'azione al centro ha il segno, le persone e gli oggetti no.
+  await expect(page.getByTestId('segno-azione')).toHaveCount(1);
 
   // «Memoria»: la sessione comincia con «Ricorda la sequenza», in viola.
   await page.goto('./#/');

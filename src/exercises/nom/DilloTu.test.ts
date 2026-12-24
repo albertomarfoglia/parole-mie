@@ -35,6 +35,15 @@ const caffe: Word = {
 beforeEach(() => vi.clearAllMocks());
 
 describe('DilloTu (EX-NOM)', () => {
+  it('la foto di un’azione ha il segno, quella di un oggetto no (EX-5)', () => {
+    const props = { modalita: 'prova', aiutiAttivi: true, suoni: true, onesito: vi.fn() } as const;
+    const oggetto = render(DilloTu, { ...props, parola: caffe });
+    expect(screen.queryByTestId('segno-azione')).toBeNull();
+    oggetto.unmount();
+    render(DilloTu, { ...props, parola: { ...caffe, text: 'bere', kind: 'verb' } });
+    expect(screen.getByRole('img', { name: 'Azione' })).toBeInTheDocument();
+  });
+
   it('in «Prova tu» parte dalla sola foto, senza suggerire la parola', () => {
     render(DilloTu, {
       parola: caffe,

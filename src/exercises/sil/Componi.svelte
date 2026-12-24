@@ -5,6 +5,7 @@
   Le parole hanno l'audio della sola sillaba iniziale: le altre tessere si posano in silenzio.
 -->
 <script lang="ts">
+  import SegnoAzione from '../../ui/components/SegnoAzione.svelte';
   import ArrowRight from '@lucide/svelte/icons/arrow-right';
   import Volume2 from '@lucide/svelte/icons/volume-2';
   import { onMount } from 'svelte';
@@ -77,6 +78,7 @@
   <div class="lato">
     <div class="foto">
       <ImmagineMedia sorgente={parola.imageId} alt="" />
+      {#if parola.kind === 'verb'}<SegnoAzione />{/if}
     </div>
     <button type="button" class="ascolto" onclick={ascolta}>
       <span class="cerchio" aria-hidden="true"><Volume2 size={56} strokeWidth={2.5} /></span>
@@ -134,6 +136,7 @@
   }
 
   .foto {
+    position: relative;
     flex: 1;
     min-height: 0;
     display: flex;

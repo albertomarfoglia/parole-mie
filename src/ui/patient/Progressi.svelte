@@ -5,6 +5,7 @@
   Solo sforzo e conquiste, mai errori.
 -->
 <script lang="ts">
+  import SegnoAzione from '../components/SegnoAzione.svelte';
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
   import ArrowRight from '@lucide/svelte/icons/arrow-right';
   import Star from '@lucide/svelte/icons/star';
@@ -123,6 +124,7 @@
               data-conquistata={f.conquistata}
             >
               <ImmagineMedia sorgente={f.parola.imageId} alt="" />
+              {#if f.parola.kind === 'verb'}<SegnoAzione piccolo />{/if}
               <span class="nome" lang="it">{f.parola.text.toLocaleUpperCase('it')}</span>
             </li>
           {/each}
@@ -219,6 +221,7 @@
   }
 
   .figurina {
+    position: relative;
     border: 3px solid var(--colore-traccia);
     border-radius: var(--misura-raggio-piccolo);
     padding: 10px;

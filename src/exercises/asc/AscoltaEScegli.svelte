@@ -8,6 +8,7 @@
   a leggerla ad alta voce, senza autovalutazione: l'esito è la scelta (decisione H10).
 -->
 <script lang="ts">
+  import SegnoAzione from '../../ui/components/SegnoAzione.svelte';
   import ArrowRight from '@lucide/svelte/icons/arrow-right';
   import Check from '@lucide/svelte/icons/check';
   import Speech from '@lucide/svelte/icons/speech';
@@ -116,6 +117,7 @@
     onclick={() => (scelta ? ascolta() : tocca(s.id))}
   >
     <ImmagineMedia sorgente={s.imageId} alt="" />
+    {#if s.kind === 'verb'}<SegnoAzione />{/if}
     {#if scelta && s.id === target.id}
       <span class="spunta" aria-hidden="true"><Check size={40} strokeWidth={3.5} /></span>
       {#if !leggi || giusta}

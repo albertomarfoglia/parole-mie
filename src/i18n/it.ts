@@ -189,6 +189,8 @@ export const testi = {
     videoAzione: 'Video dell’azione da nominare',
     /** «Chi fa cosa» (EX-FRA): solo per gli screen reader. */
     fraseDaComporre: 'Frase da comporre',
+    /** EX-5: il segno sulle foto delle azioni, solo per chi usa un lettore di schermo. */
+    azione: 'Azione',
     /** Dialoghi (EX-DIA, SCR-2). */
     leggiInsieme: 'Leggiamo insieme',
     oraTu: 'Ora tu!',

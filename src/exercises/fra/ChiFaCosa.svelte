@@ -5,6 +5,7 @@
   arancio e conta come aiuto. Dopo «Detta!» o «Ancora» la frase giusta si vede e si sente (FB-1).
 -->
 <script lang="ts">
+  import SegnoAzione from '../../ui/components/SegnoAzione.svelte';
   import ArrowRight from '@lucide/svelte/icons/arrow-right';
   import Check from '@lucide/svelte/icons/check';
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
@@ -101,6 +102,7 @@
   <li class={['casella', { attiva, piena: parola !== undefined, centro }]}>
     {#if parola}
       <ImmagineMedia sorgente={parola.imageId} alt="" />
+      {#if parola.kind === 'verb'}<SegnoAzione />{/if}
       <span class="etichetta" lang="it">{parola.text}</span>
     {:else}
       <span class="domanda" aria-hidden="true">?</span>
@@ -182,6 +184,7 @@
   }
 
   .casella {
+    position: relative;
     border: 4px dashed var(--colore-bordo);
     border-radius: var(--misura-raggio);
     background: transparent;
