@@ -89,14 +89,16 @@ Incluse nell'app:
 | Lucide (icone, @lucide/svelte) | 1.96.0 | ISC |
 | fflate (backup .zip) | 0.8.4 | MIT |
 | canvas-confetti (festa) | 1.9.4 | ISC |
+| vosk-browser (riconoscimento vocale facoltativo, con il motore WebAssembly di Vosk e Kaldi) | 0.0.8 | Apache-2.0 |
+| uuid (dipendenza di vosk-browser) | 9.0.0 | MIT |
 | Immagini OpenMoji delle parole di prova (`src/demo/immagini/`) | 16.0.0 | CC BY-SA 4.0 |
 | Etichette parlate e audio delle parole di prova generati con Piper, voce `it_IT-paola-medium` (`public/audio/ui/`, `src/demo/audio/`) | — | dati della voce CC0; modello di base addestrato su Hi-Fi TTS, CC BY 4.0 (vedi sotto) |
 
-Previste nelle milestone successive:
+Scaricato solo se il caregiver attiva il riconoscimento vocale (PERF-4), non nel repository:
 
-| Componente | Licenza |
-| --- | --- |
-| vosk-browser (opzionale) | Apache-2.0 |
+| Componente | Versione | Licenza |
+| --- | --- | --- |
+| Modello italiano piccolo di Vosk, `vosk-model-small-it-0.22` (`public/models/`, preparato da `npm run asr:modello`) | 0.22 | Apache-2.0 |
 
 Strumenti di sviluppo, build e test (non finiscono nell'app, tranne il service worker generato da Workbox, MIT):
 
@@ -129,7 +131,7 @@ Nell'area caregiver, scheda Parole, «Carica parole di prova» aggiunge 158 paro
 
 Immagini delle parole di prova: [OpenMoji](https://openmoji.org/) 16.0.0, «the open-source emoji and icon project», licenza [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). I file SVG in `src/demo/immagini/` sono quelli originali; nell'app diventano WebP quadrati su fondo bianco. Chi li modifica deve ridistribuirli con la stessa licenza.
 
-Voce sintetica delle frasi di feedback: Piper `it_IT-paola-medium` ([rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices/tree/main/it/it_IT/paola/medium)), addestrata su registrazioni di Paola rilasciate CC0 a partire da un modello di base addestrato sul dataset Hi-Fi TTS (Bakhturina et al., 2021, CC BY 4.0). I disegni e il video di prova (`azione.webm`, un cerchio che si muove) in `tests/fixtures/` sono originali del progetto.
+Voce sintetica delle frasi di feedback: Piper `it_IT-paola-medium` ([rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices/tree/main/it/it_IT/paola/medium)), addestrata su registrazioni di Paola rilasciate CC0 a partire da un modello di base addestrato sul dataset Hi-Fi TTS (Bakhturina et al., 2021, CC BY 4.0). I disegni e il video di prova (`azione.webm`, un cerchio che si muove) in `tests/fixtures/` sono originali del progetto; `pane.wav`, la voce del microfono finto nel test del riconoscimento, è generata con la stessa voce Piper.
 
 ## Licenza
 

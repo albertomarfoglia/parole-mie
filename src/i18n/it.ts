@@ -119,6 +119,13 @@ export const testi = {
     altroAiuto: 'Altro aiuto',
     detta: 'Detta!',
     ancora: 'Ancora',
+    /** Segno, non pulsante: il riconoscimento vocale sta ascoltando (ASR-1, decisione J3). */
+    tiAscolto: 'Ti ascolto',
+    /** «Ritmo e melodia» (EX-RIT, decisione J7). */
+    ritmo: {
+      tamburo: 'Tocca',
+      sillabe: 'Sillabe della parola',
+    },
     ascolta: 'Ascolta',
     avanti: 'Avanti',
     /** Invito dopo la scelta in «Leggi e abbina» (EX-LEG): non è un pulsante. */
@@ -470,6 +477,49 @@ export const testi = {
       apriFase: 'Apri la fase {n} · {nome}',
       faseConferma:
         'Le parole conquistate non sono ancora abbastanza. Aprire comunque la fase {n}, come deciso dal logopedista?',
+      asr: {
+        titolo: 'Riconoscimento vocale',
+        nota: 'Facoltativo. Se è acceso, in «Dillo tu» e «Azioni» il tablet ascolta la paziente: quando riconosce la parola vale come «Detta!». Se non è sicuro non dice mai che è sbagliata: restano «Detta!» e «Ancora». Funziona senza internet e niente esce dal tablet.',
+        scarica: 'Scarica il riconoscimento (circa 50 MB)',
+        scaricaNota: 'Serve internet una volta sola. Sul tablet occupa circa 90 MB.',
+        inPreparazione:
+          'Sto scaricando e preparando il riconoscimento: può volerci qualche minuto. Tieni aperta questa pagina.',
+        pronto: 'Il riconoscimento è nel tablet e funziona anche senza internet.',
+        errore: 'Non sono riuscito a scaricarlo. Controlla la connessione e riprova.',
+        togli: 'Togli dal tablet',
+        togliConferma:
+          'Togliere il riconoscimento dal tablet? Per usarlo di nuovo andrà scaricato un’altra volta.',
+        attivo: 'Ascolta la paziente in «Dillo tu» e «Azioni»',
+        microfonoNegato:
+          'Il tablet non ha dato il permesso di usare il microfono. Consentilo nelle impostazioni del browser e riprova.',
+        soglia: 'Sicurezza richiesta',
+        sogliaNota:
+          'Più è alta, più il tablet deve essere sicuro prima di contare la parola. Si parte da 0,80.',
+        taratura: 'Taratura',
+        taraturaNota:
+          'Per 20 parole la paziente prova a dirle e tu confermi se l’ha detta. Alla fine il tablet ti suggerisce la sicurezza più adatta alla sua voce.',
+        taraturaInizia: 'Inizia la taratura',
+      },
+      taratura: {
+        titolo: 'Taratura del riconoscimento',
+        parola: 'Parola {n} di {totale}',
+        caricamento: 'Preparo il riconoscimento…',
+        nonParte:
+          'Il riconoscimento non è partito: controlla il permesso del microfono. Puoi confermare lo stesso, ma l’accordo non sarà utile.',
+        sentito: 'Ho sentito «{testo}», sicurezza {p}%.',
+        sentitoAltro: 'Ho sentito qualcosa, ma non la parola.',
+        niente: 'Non ho ancora sentito niente.',
+        detta: 'L’ha detta',
+        nonDetta: 'Non l’ha detta',
+        ferma: 'Ferma la taratura',
+        fine: 'Taratura finita',
+        accordo:
+          'Con la sicurezza attuale, {soglia}, il tablet era d’accordo con te {p}% delle volte.',
+        suggerita: 'Ti suggerisco {soglia}: d’accordo con te {p}% delle volte.',
+        usa: 'Usa {soglia}',
+        chiudi: 'Chiudi',
+        poche: 'Per la taratura servono almeno 2 parole con la foto.',
+      },
       paziente: 'La paziente',
       nome: 'Nome',
       genere: 'Le diciamo',
@@ -493,7 +543,10 @@ export const testi = {
         'COG-ORD': 'Metti in ordine',
         'COG-ASF': 'Ascolta e fermati',
         'COG-NBK': 'Era questa?',
+        RIT: 'Ritmo e melodia',
       },
+      ritmoNota:
+        'Solo su indicazione del logopedista. Per le parole più difficili le sillabe si cantano piano, a ritmo, toccando un tamburo.',
       cognitivi: 'Esercizi cognitivi',
       cogApprovati: 'Il logopedista o il neuropsicologo ha dato il suo parere favorevole',
       cogNota:

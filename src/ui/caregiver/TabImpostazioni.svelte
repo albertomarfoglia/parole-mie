@@ -21,6 +21,7 @@
   import { eliminaMediaNonUsati, leggiMedia, salvaMedia } from '../../data/repository/media';
   import { riproduci } from '../../audio/riproduttore';
   import RegistraAudio from './RegistraAudio.svelte';
+  import RiconoscimentoVocale from './RiconoscimentoVocale.svelte';
   import SceltaPin from './SceltaPin.svelte';
   import Sorprese from './Sorprese.svelte';
 
@@ -28,7 +29,7 @@
   const db = getDb();
   /**
    * Ultima fase con le schermate pronte (PATH-3): con M3 ci sono tutte. EX-RIT della fase 4
-   * è facoltativo e arriva con M4, se indicato.
+   * è facoltativo: si attiva a parte, solo su indicazione del logopedista (EX-4, decisione J7).
    */
   const FASE_MASSIMA = 4;
   /** Esercizi di linguaggio con la schermata pronta (fasi 1 e 2, e quelli già pronti di M3). */
@@ -291,6 +292,17 @@
             </label>
           {/each}
         </div>
+        {#if s.phase === 4}
+          <label class="scelta">
+            <input
+              type="checkbox"
+              checked={s.enabledExercises.includes('RIT')}
+              onchange={(e) => cambiaEsercizio('RIT', e.currentTarget.checked)}
+            />
+            {t.nomiEsercizi.RIT}
+          </label>
+          <p class="nota">{t.ritmoNota}</p>
+        {/if}
       </div>
       <div>
         <span class="etichetta">{t.cognitivi}</span>
@@ -395,6 +407,8 @@
         <p class="nota">{t.temaNota}</p>
       </div>
     </fieldset>
+
+    <RiconoscimentoVocale impostazioni={s} onsalva={(modifiche) => aggiorna(() => modifiche)} />
 
     <fieldset class="scheda">
       <legend>{t.complimenti}</legend>

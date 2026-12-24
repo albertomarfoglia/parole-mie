@@ -27,6 +27,12 @@ jobs:
       - run: npm run check:privacy
       - run: npm run lint
       - run: npm run test
+      # ASR-1, PERF-4, decisione J1: il modello Vosk va nel sito ma non nel repository né nella precache.
+      - uses: actions/cache@v6
+        with:
+          path: node_modules/.cache/modello-asr
+          key: modello-asr-vosk-model-small-it-0.22
+      - run: npm run asr:modello
       - run: npm run build
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

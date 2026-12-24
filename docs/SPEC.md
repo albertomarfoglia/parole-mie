@@ -76,6 +76,15 @@ Priorità: **M** = obbligatorio per la prima versione usabile, **S** = dopo, **C
 - **ASR-3 (S)** In caso di dubbio l'app non dice "sbagliato": chiede l'autovalutazione. Un falso negativo è peggiore di un falso positivo.
 - **ASR-4 (C)** Modalità "taratura": per 20 parole il caregiver conferma l'esito, l'app calcola l'accordo ASR–umano e suggerisce la soglia.
 
+Decisioni di M4 per il riconoscimento (confermate il 2026-12-24):
+
+- **J1 · Il modello.** `vosk-model-small-it-0.22` (Apache 2.0, 48 MB, circa 90 MB estratto), riconfezionato in `.tar.gz` e pubblicato nella cartella `models/` dello stesso sito, fuori dalla precache. Il repository non lo contiene: la pubblicazione lo scarica dal sito di Vosk e ne controlla l'impronta SHA-256 (`npm run asr:modello`). Il caregiver lo scarica dalle Impostazioni con «Scarica»: è l'unica richiesta di rete dopo l'installazione, verso lo stesso sito e solo su sua scelta (PERF-4, eccezione a PRIV-1). Poi resta nel tablet (IndexedDB) e funziona in modalità aereo; «Togli» lo cancella.
+- **J2 · La libreria.** vosk-browser 0.0.8 (Apache-2.0) ha il motore WebAssembly dentro e lavora in un Web Worker. Si carica solo con l'ASR attivo, ma entra nella precache (circa 6 MB), così funziona offline anche dopo un aggiornamento. Tutto passa dall'interfaccia `Riconoscitore` di `src/asr/`, sostituibile (§14).
+- **J3 · Dove ascolta.** Solo in «Dillo tu» e «Azioni» (EX-NOM, EX-AZI), senza pulsanti nuovi. Con l'ASR acceso e il modello pronto, il microfono ascolta mentre la foto è sullo schermo, e un segno blu «Ti ascolto», che non è un pulsante, lo mostra. Se riconosce la parola vale come «Detta!» (fonte `asr`, con la confidenza). Altrimenti non succede niente: «Detta!» e «Ancora» restano sempre (ASR-3) e l'app non dice mai che è sbagliata. Mentre l'app parla (aiuti, parola modello) il microfono non conta, per non sentire la sua stessa voce.
+- **J4 · Quando la parola è riconosciuta.** Grammatica: la parola attesa, scritta in minuscolo e senza punteggiatura, più `[unk]`. È riconosciuta se le sue parole compaiono di fila in ciò che il riconoscitore ha sentito, anche con parole in più come l'articolo («la mamma» per «mamma»), e se la confidenza più bassa fra quelle parole è almeno la soglia. Soglia di partenza 0,8 (§14), regolabile da 0,5 a 0,95.
+- **J5 · Taratura (ASR-4).** Nelle Impostazioni, «Taratura» propone 20 parole con la foto, in ordine casuale. Per ognuna la paziente prova a dirla, l'app mostra che cosa ha sentito e con quale confidenza, e il caregiver tocca «L'ha detta» o «Non l'ha detta». Alla fine l'app mostra l'accordo con la soglia attuale e suggerisce la soglia con più accordo tra 0,5 e 0,95; a parità sceglie la più alta, perché qui un falso negativo porta solo all'autovalutazione, mentre un falso positivo conterebbe una parola non detta. «Usa questa soglia» la salva. I campioni non si salvano.
+- **J6 · Avvio.** Il modello si carica nel Worker quando parte la sessione, non all'apertura dell'app (PERF-2). Finché non è pronto, «Dillo tu» funziona come sempre.
+
 ### 4.6 Progressi (PROG)
 
 - **PROG-1 (M)** Minuti di pratica di oggi e della settimana; ore totali verso l'obiettivo di 50 h.
@@ -108,13 +117,17 @@ Nove esercizi di linguaggio, ciascuno legato a una terapia pubblicata e tutti al
 | EX-AZI | Azioni | Verbi | Osservazione di azioni (Marangolo et al., 2010 e 2012; Bonifazi et al., 2013) | B | Breve video di un'azione girato in famiglia (bere, pettinarsi, aprire), poi prova a dire il verbo con aiuti |
 | EX-FRA | Chi fa cosa | Parole dentro una frase | Verb Network Strengthening Treatment, VNeST (Edmonds et al., 2009 e 2014) | B | Dato un verbo («cucinare»), sceglie tra foto chi lo fa e su cosa, poi dice la frase intera |
 | EX-SIL | Componi | Struttura della parola, come supporto | Pratica clinica con sillabe e anagrammi; prove dirette scarse | C | Tocca le sillabe nell'ordine giusto ascoltandole. È un aiuto ponte, non una terapia a sé |
-| EX-RIT | Ritmo e melodia | Produzione nelle afasie non fluenti gravi | Melodic Intonation Therapy (Van der Meulen et al., 2016, pilota RCT con pochi pazienti) | C | Frasi brevi cantilenate a ritmo, con un battito visivo da toccare. Solo su indicazione del logopedista |
+| EX-RIT | Ritmo e melodia | Produzione nelle afasie non fluenti gravi | Melodic Intonation Therapy (Van der Meulen et al., 2016, pilota RCT con pochi pazienti) | C | Frasi brevi cantilenate a ritmo, con un battito visivo da toccare. Solo su indicazione del logopedista (decisione J7) |
 
 Decisioni di M3 per questi esercizi:
 
 - **I1 · Forma del verbo.** EX-AZI accetta il testo scritto dal caregiver; l'editor consiglia l'infinito («bere»). Le frasi di EX-FRA sono coniugate («La mamma cucina la pasta»).
 - **I2 · Video di EX-AZI.** Al massimo 8 secondi, ricompresso a 640 px (circa 1 MB), registrato dall'editor della parola di tipo «Azione» o scelto dalla galleria. Per la paziente il video è muto e si ripete due volte; poi gli aiuti sono quelli di EX-NOM. Un verbo senza video usa la sua foto, come EX-NOM.
 - **I3 · Chi fa cosa.** Ogni frase ha un verbo, un «chi» (parola di tipo «Persona») e un «cosa» (oggetto), scelti tra le parole del caregiver, con l'audio della frase intera. La paziente vede il verbo al centro, sceglie chi e cosa tra 2–3 foto (una scelta sbagliata non viene accettata e quella giusta si illumina, H3), poi ascolta e dice la frase: «Detta!» o «Ancora». Il tentativo conta sul verbo. Le foto sbagliate le sceglie il caregiver per ogni frase, da 1 a 2 per parte («Non lo fa» per il chi, «Non c'entra» per il cosa), tra tutte le parole con foto: devono essere senza dubbi, perché un'altra persona di famiglia potrebbe fare la stessa azione (la nonna e la mamma lavano tutte e due la maglietta, il cane no). Al livello 1 si usa 1 foto sbagliata, dal livello 2 fino a 2. Una frase senza foto sbagliate non va negli esercizi e nella scheda «Frasi» ha l'avviso «Scegli le foto sbagliate»; eliminando una parola che era una foto sbagliata, la frase resta senza quella foto.
+
+Decisione di M4 per EX-RIT (confermata il 2026-12-24):
+
+- **J7 · Ritmo e melodia.** Per ora su parole di 2–4 sillabe, non su frasi intere. Le sillabe si cantano su due note morbide generate dall'app (nessun file nuovo): alta sulla penultima sillaba, dove cade l'accento della maggior parte delle parole italiane, bassa sulle altre, una sillaba ogni 1,2 secondi. Tre passi, con una sola azione ciascuno: «Ascolta» (le sillabe si illuminano mentre si sentono, poi si sente la parola), «Insieme» (le note ripartono e lei tocca il tamburo a ogni battito; ogni tocco va bene, anche fuori tempo, A11Y-6), «Tocca a te» (la dice da sola battendo il tamburo, poi «Detta!» o «Ancora»; la risposta giusta si vede e si sente, FB-1). Livelli: 1 = sillabe scritte in tutti i passi; 2 = nel terzo passo solo la foto; 3 = si parte da «Insieme» e nel terzo passo solo la foto. Arriva nel secondo canale dalla fase 4, solo se il caregiver lo attiva (EX-4), per al massimo 2 parole del nucleo che hanno avuto «Ancora» o l'aiuto 3. Non muove le scatole (NAME-6).
 
 Rimane fuori, per ora, la **Semantic Feature Analysis**: funziona meglio nelle afasie fluenti lievi o moderate e si estende poco alle parole non allenate (Efstratiadou et al., JSLHR 2018). Ne entra solo un pezzo, come aiuto «a cosa serve?» dentro EX-NOM.
 
@@ -259,7 +272,7 @@ Ogni sessione deve lasciare la sensazione di avercela fatta. Le regole uniscono 
 
 ### 9.3 Privacy e sicurezza (PRIV)
 
-- **PRIV-1** Nessuna chiamata di rete a runtime: niente analytics, CDN o font remoti.
+- **PRIV-1** Nessuna chiamata di rete a runtime: niente analytics, CDN o font remoti. Unica eccezione, il modello ASR che il caregiver sceglie di scaricare dallo stesso sito (PERF-4, decisione J1).
 - **PRIV-2** Tutti i dati in IndexedDB sul dispositivo; richiedere `navigator.storage.persist()` per evitare cancellazioni automatiche.
 - **PRIV-3** Nessun dato personale nel repository: la cartella `content/` locale è in `.gitignore`.
 - **PRIV-4** Il PIN è una barriera d'uso, non crittografia: documentarlo onestamente.

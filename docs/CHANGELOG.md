@@ -121,6 +121,22 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
   - Home della paziente: una piccola scheda «Oggi» mostra il prossimo impegno di oggi, con foto, ora e nome, senza pulsanti. All'ora dell'impegno (fino a 30 minuti dopo) compare il suo invito, con la foto, l'ora, la voce registrata e una sola azione, «Va bene»; ogni impegno si annuncia una volta al giorno. Gli inviti dell'agenda e il promemoria del giorno compaiono uno alla volta (COG-4, FB-9).
   - Pacchetto di prova: 8 azioni (bere, mangiare, cucinare, dormire, leggere, lavare, scrivere, camminare) con icona OpenMoji e audio Piper, senza video; 6 frasi di «Chi fa cosa» e 2 dialoghi, «Al bar» e «Al telefono», con la voce sintetica. Si caricano e si tolgono con le parole di prova; togliendole vanno via anche le frasi del caregiver fatte con parole di prova (CARE-7, decisione I9).
   - Report: nuova tabella «Dialoghi» (battute ripetute, senza aiuti, aiuto medio, minuti, livello) con il suo CSV; nelle settimane «Azioni» conta con «Dillo tu». «Chi fa cosa» ha già le sue righe sul verbo; «Ascolta e fermati» ed «Era questa?» stanno tra i cognitivi, con minuti e livello (CARE-6, COG-2).
+- **M4.1 · Decisioni e modello del riconoscimento vocale**
+  - Decisioni J1–J7 in SPEC, confermate: modello Vosk italiano piccolo dallo stesso sito, libreria nel Worker, ascolto in «Dillo tu» e «Azioni» senza pulsanti nuovi, parola riconosciuta anche con l'articolo, taratura, ritmo e melodia (ASR-1–4, PERF-4, PRIV-1, EX-RIT, SYL-3).
+  - `npm run asr:modello` scarica il modello, ne controlla l'impronta SHA-256 e lo prepara in `public/models/`; la pubblicazione su GitHub Pages lo esegue prima della build (PERF-4).
+  - Dipendenza vosk-browser 0.0.8 (Apache-2.0) nel README, con il modello (Apache 2.0).
+- **M4.2 · Logica del riconoscimento e del ritmo**
+  - `src/domain/asr.ts`: grammatica ristretta (parola attesa + `[unk]`), parola riconosciuta anche con l'articolo e sopra soglia, mai «sbagliata»; accordo con il caregiver e soglia suggerita per la taratura (ASR-2, ASR-3, ASR-4, decisioni J4, J5).
+  - `src/domain/esercizi/ritmo.ts`: note del canto (alta sulla penultima sillaba), passi e livelli di «Ritmo e melodia»; nel secondo canale al massimo 2 parole con «Ancora» o l'aiuto 3, solo se il caregiver lo attiva (EX-RIT, SYL-3, EX-4, decisione J7).
+- **M4.3 · Riconoscimento vocale con Vosk**
+  - `src/asr/`: interfaccia `Riconoscitore`, implementazione con vosk-browser nel Web Worker, caricata solo quando serve; microfono aperto una volta per sessione; stato del modello letto da IndexedDB senza avviare il Worker (ASR-1, PERF-4, decisioni J1, J2, J6).
+  - «Dillo tu» e «Azioni»: con il riconoscimento acceso compare il segno blu «Ti ascolto» (non è un pulsante); la parola riconosciuta sopra soglia vale come «Detta!» e il tentativo ha fonte `asr` con la confidenza. Col dubbio non succede niente e restano «Detta!» e «Ancora». Mentre l'app parla il microfono non conta (ASR-2, ASR-3, decisione J3).
+  - Impostazioni, «Riconoscimento vocale»: scarica (circa 50 MB, solo su richiesta) o togli il modello, accendi l'ascolto dopo il permesso del microfono, scegli la sicurezza richiesta tra 0,50 e 0,95; «Taratura» con 20 parole confermate dal caregiver, accordo e soglia suggerita (ASR-1, ASR-4, decisione J5).
+  - vosk-browser nella precache (2,4 MB compressi), il modello fuori (PERF-1, PERF-4).
+  - Test end-to-end con Vosk vero e il microfono finto che dice «pane»: si salta se il modello non c'è, come in CI.
+- **M4.4 · Ritmo e melodia**
+  - Nuova schermata «Ritmo e melodia» (EX-RIT, SYL-3, decisione J7): le sillabe si cantano su due note morbide generate dall'app, alta sulla penultima, e si illuminano a ritmo; poi «Insieme» col tamburo da toccare (ogni tocco va bene) e «Tocca a te» con «Detta!» o «Ancora». Alla fine la parola si vede e si sente (FB-1). Livelli: dal 2 in «Tocca a te» resta solo la foto, al 3 si parte da «Insieme».
+  - Nelle Impostazioni la casella «Ritmo e melodia» compare solo in fase 4 e parte spenta, con la nota «Solo su indicazione del logopedista» (EX-4). Nel secondo canale arriva per al massimo 2 parole con «Ancora» o l'aiuto 3.
 
 ### Modificato
 - Pacchetto di prova: altre 19 frasi di «Chi fa cosa» (43 in tutto, ognuna con le foto sbagliate), 7 dialoghi (16: il compleanno, dal parrucchiere, al ristorante, la visita, in autobus, il tempo, la spesa) e 6 sequenze (14: lavarsi le mani, andare a dormire, fare colazione, prendere l'autobus, piantare un fiore, fare la pizza), con la voce Piper (CARE-7, EX-FRA, EX-DIA, COG-ORD).

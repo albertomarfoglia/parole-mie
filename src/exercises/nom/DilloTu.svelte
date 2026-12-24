@@ -3,15 +3,20 @@
   autovalutazione «Detta!» / «Ancora» (NAME-3). Nessun timer (A11Y-6).
   «Detta!» è l'unica azione principale (A11Y-5, decisione E7); gli altri pulsanti hanno il bordo.
   Con `video` è «Azioni» (EX-AZI, decisione I2): al posto della foto un video muto, stessi aiuti.
+  Con `riconoscitore` (ASR-1, decisione J3) il microfono ascolta e un segno blu lo mostra; se
+  riconosce la parola vale come «Detta!». Altrimenti non succede niente (ASR-3).
 -->
 <script lang="ts">
   import Check from '@lucide/svelte/icons/check';
   import Lightbulb from '@lucide/svelte/icons/lightbulb';
+  import Mic from '@lucide/svelte/icons/mic';
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
   import Volume2 from '@lucide/svelte/icons/volume-2';
   import { onMount } from 'svelte';
+  import type { Ascolto, Riconoscitore } from '../../asr/riconoscitore';
   import { suonoMorbido } from '../../audio/suoni';
   import { riproduciMedia } from '../../audio/voci';
+  import { valutaAsr } from '../../domain/asr';
   import {
     aiutiVisibili,
     inizioDilloTu,
@@ -35,9 +40,22 @@
     onesito: (esito: EsitoDilloTu) => void;
     /** Id del video dell'azione (EX-AZI): se c'è, si mostra al posto della foto. */
     video?: string | undefined;
+    /** Riconoscimento vocale pronto (ASR-1); assente se spento o non ancora caricato. */
+    riconoscitore?: Riconoscitore | undefined;
+    /** Soglia di confidenza (ASR-2). */
+    soglia?: number;
   }
 
-  let { parola, modalita, aiutiAttivi, suoni, onesito, video = undefined }: Props = $props();
+  let {
+    parola,
+    modalita,
+    aiutiAttivi,
+    suoni,
+    onesito,
+    video = undefined,
+    riconoscitore = undefined,
+    soglia = 0.8,
+  }: Props = $props();
   const t = testi.esercizi;
 
   // La parola e la modalità restano fisse per tutta la vita del componente ({#key} nel genitore).
@@ -51,11 +69,25 @@
     else if (visibili.sillaba) void riproduciMedia(parola.audioFirstSyllableId);
   }
 
-  function azione(a: AzioneDilloTu): void {
+  /** Il microfono sta ascoltando (ASR-1): si mostra il segno «Ti ascolto». */
+  let ascolto = $state<Ascolto | undefined>(undefined);
+
+  function smettiDiAscoltare(): void {
+    ascolto?.ferma();
+    ascolto = undefined;
+  }
+
+  /** `confidenza` c'è quando «Detta!» arriva dal riconoscimento vocale (J3). */
+  function azione(a: AzioneDilloTu, confidenza?: number): void {
     const prima = stato.aiuti;
     stato = passoDilloTu(stato, a, aiutiAttivi);
     if (stato.esito) {
-      onesito(stato.esito);
+      smettiDiAscoltare();
+      onesito(
+        confidenza === undefined
+          ? stato.esito
+          : { ...stato.esito, source: 'asr', asrConfidence: confidenza },
+      );
       return;
     }
     if (a === 'detta') {
@@ -69,6 +101,22 @@
 
   onMount(() => {
     if (stato.aiuti > 0) suonaAiuto();
+    let chiuso = false;
+    // ASR-3: se il riconoscimento non parte (microfono negato, modello assente) non cambia nulla.
+    void riconoscitore
+      ?.ascolta(parola.text, (r) => {
+        const esito = valutaAsr(r, parola.text, soglia);
+        if (esito.riconosciuta && !stato.esito) azione('detta', esito.confidenza);
+      })
+      .then((a) => {
+        if (chiuso || stato.esito) a.ferma();
+        else ascolto = a;
+      })
+      .catch(() => undefined);
+    return () => {
+      chiuso = true;
+      smettiDiAscoltare();
+    };
   });
 </script>
 
@@ -82,6 +130,12 @@
   </div>
 
   <div class="lato">
+    {#if ascolto}
+      <p class="ti-ascolto" data-testid="ti-ascolto">
+        <Mic size={36} strokeWidth={2.5} aria-hidden="true" />
+        {t.tiAscolto}
+      </p>
+    {/if}
     {#if stato.aiuti > 0}
       <div class="carta-aiuto" data-testid="aiuto-visibile" data-aiuti={stato.aiuti}>
         <span class="tacche" aria-hidden="true">
@@ -167,6 +221,37 @@
     flex-direction: column;
     gap: var(--misura-spazio-min);
     min-height: 0;
+  }
+
+  .ti-ascolto {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    align-self: flex-start;
+    padding: 8px 20px;
+    border-radius: 999px;
+    background: var(--colore-ascolto-tinta);
+    color: var(--colore-ascolto-inchiostro);
+    font-size: var(--misura-testo-etichetta);
+    font-weight: 700;
+  }
+
+  .ti-ascolto :global(svg) {
+    color: var(--colore-ascolto);
+    animation: respiro 2.4s ease-in-out infinite;
+  }
+
+  @keyframes respiro {
+    50% {
+      opacity: 0.45;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ti-ascolto :global(svg) {
+      animation: none;
+    }
   }
 
   .carta-aiuto {

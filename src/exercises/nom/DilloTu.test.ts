@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Riconoscitore } from '../../asr/riconoscitore';
+import type { RisultatoAsr } from '../../domain/asr';
 import type { Word } from '../../domain/types';
 import DilloTu from './DilloTu.svelte';
 import RispostaGiusta from './RispostaGiusta.svelte';
@@ -181,5 +183,83 @@ describe('RispostaGiusta (FB-1, FB-3)', () => {
     });
     await fireEvent.click(screen.getByRole('button', { name: 'Avanti' }));
     expect(onavanti).toHaveBeenCalledOnce();
+  });
+});
+
+describe('DilloTu con il riconoscimento vocale (ASR-1–3, decisione J3)', () => {
+  /** Riconoscitore finto: `senti` simula una frase finita. */
+  function finto() {
+    let ascoltatore: ((r: RisultatoAsr) => void) | undefined;
+    const ferma = vi.fn();
+    const riconoscitore: Riconoscitore = {
+      ascolta: vi.fn((_testo: string, sentito: (r: RisultatoAsr) => void) => {
+        ascoltatore = sentito;
+        return Promise.resolve({ ferma });
+      }),
+    };
+    return { riconoscitore, ferma, senti: (r: RisultatoAsr) => ascoltatore?.(r) };
+  }
+
+  it('mostra «Ti ascolto» e conta come «Detta!» la parola riconosciuta', async () => {
+    const f = finto();
+    const onesito = vi.fn();
+    render(DilloTu, {
+      parola: caffe,
+      modalita: 'prova',
+      aiutiAttivi: true,
+      suoni: true,
+      onesito,
+      riconoscitore: f.riconoscitore,
+      soglia: 0.8,
+    });
+    expect(await screen.findByTestId('ti-ascolto')).toHaveTextContent('Ti ascolto');
+    expect(f.riconoscitore.ascolta).toHaveBeenCalledWith('caffè', expect.any(Function));
+    f.senti({ text: 'caffè', result: [{ word: 'caffè', conf: 0.9 }] });
+    expect(onesito).toHaveBeenCalledWith({
+      result: 'said',
+      hintsUsed: 0,
+      source: 'asr',
+      asrConfidence: 0.9,
+    });
+    expect(f.ferma).toHaveBeenCalled();
+  });
+
+  it('col dubbio non succede niente: restano «Detta!» e «Ancora» (ASR-3)', async () => {
+    const f = finto();
+    const onesito = vi.fn();
+    render(DilloTu, {
+      parola: caffe,
+      modalita: 'prova',
+      aiutiAttivi: true,
+      suoni: true,
+      onesito,
+      riconoscitore: f.riconoscitore,
+      soglia: 0.8,
+    });
+    await screen.findByTestId('ti-ascolto');
+    f.senti({ text: 'caffè', result: [{ word: 'caffè', conf: 0.5 }] });
+    f.senti({ text: '' });
+    expect(onesito).not.toHaveBeenCalled();
+    await fireEvent.click(screen.getByRole('button', { name: 'Ancora' }));
+    expect(onesito).toHaveBeenCalledWith({ result: 'again', hintsUsed: 0 });
+  });
+
+  it('se il riconoscimento non parte resta tutto come prima', async () => {
+    const riconoscitore: Riconoscitore = {
+      ascolta: () => Promise.reject(new Error('microfono negato')),
+    };
+    const onesito = vi.fn();
+    render(DilloTu, {
+      parola: caffe,
+      modalita: 'prova',
+      aiutiAttivi: true,
+      suoni: true,
+      onesito,
+      riconoscitore,
+    });
+    await Promise.resolve();
+    expect(screen.queryByTestId('ti-ascolto')).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: 'Detta!' }));
+    expect(onesito).toHaveBeenCalledWith({ result: 'said', hintsUsed: 0 });
   });
 });

@@ -10,6 +10,8 @@
   import Pause from '@lucide/svelte/icons/pause';
   import Play from '@lucide/svelte/icons/play';
   import { onMount } from 'svelte';
+  import { modelloPronto } from '../../asr/modello';
+  import type { Riconoscitore } from '../../asr/riconoscitore';
   import { getDb } from '../../data/db';
   import { leggiImpostazioni, salvaImpostazioni } from '../../data/repository/impostazioni';
   import { paroleAttive } from '../../data/repository/parole';
@@ -68,6 +70,7 @@
   import RispostaGiusta from '../../exercises/nom/RispostaGiusta.svelte';
   import Scrivi from '../../exercises/scr/Scrivi.svelte';
   import Componi from '../../exercises/sil/Componi.svelte';
+  import RitmoMelodia from '../../exercises/rit/RitmoMelodia.svelte';
   import ChiFaCosa from '../../exercises/fra/ChiFaCosa.svelte';
   import Dialogo from '../../exercises/dia/Dialogo.svelte';
   import AscoltaFermati from '../../exercises/cog/AscoltaFermati.svelte';
@@ -100,6 +103,7 @@
     'LEG',
     'SCR',
     'SIL',
+    'RIT',
     'COG-SEQ',
     'COG-ORD',
     'COG-ASF',
@@ -115,6 +119,22 @@
   const DUE_SETTIMANE_MS = 15 * 24 * 60 * 60 * 1000;
 
   let impostazioni = $state<Settings | undefined>(undefined);
+  /** Riconoscimento vocale pronto (ASR-1, decisione J6); finché manca si va come sempre. */
+  let riconoscitore = $state<Riconoscitore | undefined>(undefined);
+  let chiudiAscolto: (() => void) | undefined;
+
+  /** J6: il modello si carica quando parte la sessione, nel Worker, senza fermare nulla. */
+  async function preparaRiconoscimento(s: Settings): Promise<void> {
+    if (!s.asrEnabled || !(await modelloPronto())) return;
+    try {
+      const vosk = await import('../../asr/vosk');
+      chiudiAscolto = vosk.chiudiMicrofono;
+      await vosk.caricaModello();
+      riconoscitore = vosk.riconoscitoreVosk;
+    } catch {
+      // ASR-3: senza riconoscimento resta l'autovalutazione.
+    }
+  }
   let passi = $state<PassoSessione<Word>[]>([]);
   let totale = $state(0);
   let indice = $state(0);
@@ -178,6 +198,7 @@
     const now = Date.now();
     const s = await leggiImpostazioni(db);
     impostazioni = s;
+    void preparaRiconoscimento(s);
     modalita = s.defaultHintMode;
     livelli = {};
     for (const e of s.enabledExercises) livelli[e] = await livelloEsercizio(db, e);
@@ -238,7 +259,10 @@
 
   async function registra(
     p: PassoSessione<Word>,
-    esito: Pick<Attempt, 'result' | 'hintsUsed'>,
+    esito: Pick<Attempt, 'result' | 'hintsUsed'> &
+      Partial<Pick<Attempt, 'asrConfidence'>> & {
+        source?: Attempt['source'];
+      },
   ): Promise<{ nuovaConquista: boolean; giorni: number }> {
     if (!sessionId) return { nuovaConquista: false, giorni: 0 };
     const parola = eLegatoAParola(p) ? p.parola : undefined;
@@ -251,7 +275,8 @@
       at: Date.now(),
       hintsUsed: esito.hintsUsed,
       result: esito.result,
-      source: 'self',
+      source: esito.source ?? 'self',
+      ...(esito.asrConfidence === undefined ? {} : { asrConfidence: esito.asrConfidence }),
       durationMs: Date.now() - inizioPasso,
     });
     tentativi.push(r.tentativo);
@@ -400,6 +425,7 @@
     void prepara();
     return () => {
       clearTimeout(attesaInizio);
+      chiudiAscolto?.();
       void salvaTempo();
     };
   });
@@ -458,6 +484,14 @@
       {:else if passo.esercizio === 'SIL'}
         <Componi
           parola={passo.parola}
+          contesto={impostazioni}
+          onesito={esitoConAiuti}
+          onavanti={avanti}
+        />
+      {:else if passo.esercizio === 'RIT'}
+        <RitmoMelodia
+          parola={passo.parola}
+          livello={livelli.RIT ?? 1}
           contesto={impostazioni}
           onesito={esitoConAiuti}
           onavanti={avanti}
@@ -537,6 +571,8 @@
           aiutiAttivi={impostazioni.hintsEnabled}
           suoni={impostazioni.soundsOn}
           onesito={esitoNom}
+          {riconoscitore}
+          soglia={impostazioni.asrThreshold}
         />
       {/if}
     {/key}
