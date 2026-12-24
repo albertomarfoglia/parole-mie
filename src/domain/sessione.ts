@@ -13,6 +13,9 @@
  * 4. dialogo: dalla fase 4, un dialogo per sessione (EX-DIA, I7);
  * 5. chiusura: una parola facile (FB-5, decisione F1).
  *
+ * Se la paziente sceglie un gruppo (HOME-5, decisione K1), la sessione ha solo gli esercizi di
+ * quel gruppo e finisce con la stessa chiusura facile.
+ *
  * Con «Dillo tu» disattivato il nucleo usa «Ascolta e scegli». La stessa parola non compare
  * mai due volte di fila. Con poche parole la sessione si accorcia.
  */
@@ -29,6 +32,7 @@ import { MASSIMO_RITMO, puoiFareRitmo } from './esercizi/ritmo';
 import { puoiRicordare } from './esercizi/sequenza';
 import { daRipassare } from './leitner';
 import { LIVELLO_INIZIALE, type Livello } from './livelli';
+import { ESERCIZI_DEL_GRUPPO, GRUPPI, type GruppoEsercizi } from './gruppi';
 import { giornoLocale } from './tempo';
 import type { Attempt, ExerciseCode, HintMode, Word, WordProgress } from './types';
 
@@ -94,6 +98,8 @@ export interface DatiSessione<T extends ParolaSessione> {
   frasi?: readonly FraseSessione[];
   /** Dialoghi validi del caregiver (EX-DIA). */
   dialoghi?: readonly { id: string }[];
+  /** Gruppo scelto dalla paziente (HOME-5, decisione K1); assente = «Tutto». */
+  gruppo?: GruppoEsercizi | undefined;
   casuale?: Casuale;
 }
 
@@ -113,6 +119,12 @@ export const PAROLE_SECONDO_CANALE = 4;
 export const MASSIMO_SCRIVI = 2;
 /** «Chi fa cosa»: al massimo 2 frasi per sessione (decisione I7). */
 export const MASSIMO_FRASI = 2;
+/** Gruppo «Leggere e scrivere»: al massimo 4 «Scrivi» (K1). */
+export const MASSIMO_SCRIVI_GRUPPO = 4;
+/** Gruppo «Frasi»: al massimo 6 frasi di «Chi fa cosa» (K1). */
+export const MASSIMO_FRASI_GRUPPO = 6;
+/** Gruppo «Dialoghi»: 2 dialoghi diversi (K1). */
+export const DIALOGHI_GRUPPO = 2;
 
 /** Chiusura da decidere a fine sessione: «Dillo tu» in «Facile» su una parola già detta (F1). */
 export interface ChiusuraDallaSessione {
@@ -219,31 +231,26 @@ type Cognitivo = 'COG-SEQ' | 'COG-ORD' | 'COG-ASF' | 'COG-NBK';
 /** Ordine della rotazione: con solo sequenza e ordine resta l'alternanza di H9. */
 const ROTAZIONE_COGNITIVA: readonly Cognitivo[] = ['COG-SEQ', 'COG-ORD', 'COG-ASF', 'COG-NBK'];
 
-/**
- * Riscaldamento cognitivo di oggi, se tocca (H9, I7): `undefined` nei giorni senza. I giorni
- * cognitivi passano a turno gli esercizi attivi e possibili con i contenuti che ci sono.
- */
-function riscaldamentoCognitivo<T extends ParolaSessione>(
-  d: DatiSessione<T>,
-): PassoCognitivo[] | undefined {
-  const giorno = numeroGiorno(d.now);
-  if (giorno % 2 !== 0) return undefined;
+/** Esercizi cognitivi attivi e possibili con i contenuti che ci sono, nell'ordine della rotazione. */
+function cognitiviPossibili<T extends ParolaSessione>(d: DatiSessione<T>): Cognitivo[] {
   const foto = [...new Set(d.fotoCognitive ?? [])];
-  const sequenze = (d.sequenze ?? []).filter((s) => puoiOrdinare(s.passi));
   const ascolto = d.parole.map((p) => ({ ...p, kind: p.kind ?? 'noun' }));
   const possibile: Readonly<Record<Cognitivo, boolean>> = {
     'COG-SEQ': puoiRicordare(foto),
-    'COG-ORD': sequenze.length > 0,
+    'COG-ORD': (d.sequenze ?? []).some((s) => puoiOrdinare(s.passi)),
     'COG-ASF': puoiAscoltareEFermarti(ascolto),
     'COG-NBK': puoiConfrontare(foto),
   };
-  const disponibili = ROTAZIONE_COGNITIVA.filter(
-    (e) => d.eserciziAttivi.includes(e) && possibile[e],
-  );
-  const tocca = disponibili[(giorno / 2) % disponibili.length];
+  return ROTAZIONE_COGNITIVA.filter((e) => d.eserciziAttivi.includes(e) && possibile[e]);
+}
+
+/** Un blocco di circa 3 minuti di un esercizio cognitivo (COG-1). */
+function bloccoCognitivo<T extends ParolaSessione>(
+  d: DatiSessione<T>,
+  tocca: Cognitivo,
+): PassoCognitivo[] {
+  const foto = [...new Set(d.fotoCognitive ?? [])];
   switch (tocca) {
-    case undefined:
-      return undefined;
     case 'COG-SEQ':
     case 'COG-NBK':
       return Array.from({ length: tocca === 'COG-SEQ' ? GIRI_SEQUENZA : GIRI_CONFRONTO }, () => ({
@@ -257,10 +264,27 @@ function riscaldamentoCognitivo<T extends ParolaSessione>(
         fase: 'riscaldamento',
       }));
     case 'COG-ORD':
-      return mescola(sequenze, d.casuale)
+      return mescola(
+        (d.sequenze ?? []).filter((s) => puoiOrdinare(s.passi)),
+        d.casuale,
+      )
         .slice(0, GIRI_ORDINE)
         .map((s) => ({ esercizio: 'COG-ORD', fase: 'riscaldamento', sequenza: s.id }));
   }
+}
+
+/**
+ * Riscaldamento cognitivo di oggi, se tocca (H9, I7): `undefined` nei giorni senza. I giorni
+ * cognitivi passano a turno gli esercizi attivi e possibili con i contenuti che ci sono.
+ */
+function riscaldamentoCognitivo<T extends ParolaSessione>(
+  d: DatiSessione<T>,
+): PassoCognitivo[] | undefined {
+  const giorno = numeroGiorno(d.now);
+  if (giorno % 2 !== 0) return undefined;
+  const disponibili = cognitiviPossibili(d);
+  const tocca = disponibili[(giorno / 2) % disponibili.length];
+  return tocca ? bloccoCognitivo(d, tocca) : undefined;
 }
 
 function haSecondoCanale(attivi: readonly ExerciseCode[]): boolean {
@@ -274,6 +298,15 @@ function haSecondoCanale(attivi: readonly ExerciseCode[]): boolean {
 }
 
 export function generaSessione<T extends ParolaSessione>(d: DatiSessione<T>): PianoSessione<T> {
+  if (d.gruppo === 'parole') {
+    const delGruppo = ESERCIZI_DEL_GRUPPO.parole;
+    return generaSessione({
+      ...d,
+      gruppo: undefined,
+      eserciziAttivi: d.eserciziAttivi.filter((e) => delGruppo.includes(e)),
+    });
+  }
+  if (d.gruppo) return sessioneDiGruppo(d, d.gruppo);
   const asc = d.eserciziAttivi.includes('ASC');
   const nom = d.eserciziAttivi.includes('NOM');
   const vuoto: PianoSessione<T> = { passi: [], secondoCanale: 0, chiusura: undefined };
@@ -307,24 +340,9 @@ export function generaSessione<T extends ParolaSessione>(d: DatiSessione<T>): Pi
   const secondoCanale =
     nom && haSecondoCanale(d.eserciziAttivi) ? Math.min(PAROLE_SECONDO_CANALE, nucleo.length) : 0;
 
-  const ultima = idParola(passi.at(-1));
-  const usate = new Set(nucleo.map((p) => p.id));
-  let chiusura: PianoSessione<T>['chiusura'];
-  const facileNom = nom
-    ? mescola(
-        d.parole.filter((p) => conquistata(d, p) && !usate.has(p.id) && p.id !== ultima),
-        d.casuale,
-      )[0]
-    : undefined;
-  const facileAsc = asc
-    ? mescola(
-        ascoltabili.filter((p) => d.riconosciute.has(p.id) && p.id !== ultima),
-        d.casuale,
-      )[0]
-    : undefined;
-  if (facileNom) chiusura = { esercizio: 'NOM', fase: 'chiusura', parola: facileNom };
-  else if (facileAsc) chiusura = passoScelta(d, 'ASC', facileAsc, 'chiusura');
-  else if (nom && nucleo.length > 0)
+  const nelNucleo = new Set(nucleo.map((p) => p.id));
+  let chiusura: PianoSessione<T>['chiusura'] = chiusuraFacile(d, passi, nelNucleo);
+  if (!chiusura && nom && nucleo.length > 0)
     chiusura = { esercizio: 'NOM', fase: 'chiusura', dallaSessione: true };
 
   const primoDialogo =
@@ -341,6 +359,171 @@ export function generaSessione<T extends ParolaSessione>(d: DatiSessione<T>): Pi
     ...(dialogo ? { dialogo } : {}),
     chiusura,
   };
+}
+
+/**
+ * Chiusura già decisa (F1): una parola conquistata non ancora `usate`, altrimenti «Ascolta e
+ * scegli» su una parola già riconosciuta. Mai la stessa parola dell'ultimo passo.
+ */
+function chiusuraFacile<T extends ParolaSessione>(
+  d: DatiSessione<T>,
+  passi: readonly PassoSessione<T>[],
+  usate: ReadonlySet<string>,
+): PassoSessione<T> | undefined {
+  const ultima = idParola(passi.at(-1));
+  if (d.eserciziAttivi.includes('NOM')) {
+    const facile = mescola(
+      d.parole.filter((p) => conquistata(d, p) && !usate.has(p.id) && p.id !== ultima),
+      d.casuale,
+    )[0];
+    if (facile) return { esercizio: 'NOM', fase: 'chiusura', parola: facile };
+  }
+  if (d.eserciziAttivi.includes('ASC')) {
+    const facile = mescola(
+      d.parole.filter(
+        (p) =>
+          p.audioWordId &&
+          puoiAscoltare(p, d.parole) &&
+          d.riconosciute.has(p.id) &&
+          p.id !== ultima,
+      ),
+      d.casuale,
+    )[0];
+    if (facile) return passoScelta(d, 'ASC', facile, 'chiusura');
+  }
+  return undefined;
+}
+
+/** Parole nell'ordine del ripasso (NAME-6), tutte, adatte al livello o no. */
+function paroleInOrdine<T extends ParolaSessione>(d: DatiSessione<T>): T[] {
+  return paroleNucleo(d, 3, d.parole.length);
+}
+
+/** «Leggere e scrivere» (K1): a turno «Leggi e abbina», «Scrivi» e «Componi». */
+function passiLeggere<T extends ParolaSessione>(d: DatiSessione<T>): PassoSessione<T>[] {
+  const attivi = new Set(d.eserciziAttivi);
+  const passi: PassoSessione<T>[] = [];
+  const turni = ['LEG', 'SCR', 'SIL'] as const;
+  let scrivi = 0;
+  let turno = 0;
+  for (const p of paroleInOrdine(d)) {
+    if (passi.length >= d.parolePerSessione) break;
+    const possibile = {
+      LEG: attivi.has('LEG') && puoiAscoltare(p, d.parole),
+      SCR:
+        attivi.has('SCR') &&
+        scrivi < MASSIMO_SCRIVI_GRUPPO &&
+        p.syllables.length <= SILLABE_MASSIME[livello(d, 'SCR')],
+      SIL: attivi.has('SIL') && puoiComporre(p.syllables),
+    };
+    const ordine = [...turni.slice(turno % 3), ...turni.slice(0, turno % 3)];
+    const tipo = ordine.find((e) => possibile[e]);
+    if (!tipo) continue;
+    turno++;
+    if (tipo === 'LEG') passi.push(passoScelta(d, 'LEG', p, 'nucleo'));
+    else {
+      if (tipo === 'SCR') scrivi++;
+      passi.push({ esercizio: tipo, fase: 'nucleo', parola: p });
+    }
+  }
+  return passi;
+}
+
+/** «Frasi» (K1): fino a 6 «Chi fa cosa» e, se acceso, fino a 2 «Ritmo e melodia», alternati. */
+function passiFrasi<T extends ParolaSessione>(d: DatiSessione<T>): PassoSessione<T>[] {
+  const attivi = new Set(d.eserciziAttivi);
+  const perId = new Map(d.parole.map((p) => [p.id, p]));
+  const parolePerFrase = d.parole.map((p) => ({ ...p, kind: p.kind ?? 'noun' }));
+  const frasi: PassoSessione<T>[] = attivi.has('FRA')
+    ? mescola(
+        (d.frasi ?? []).filter((f) => puoiFareFrase(f, parolePerFrase)),
+        d.casuale,
+      )
+        .flatMap((f) => {
+          const verbo = perId.get(f.verbId);
+          return verbo
+            ? [{ esercizio: 'FRA' as const, fase: 'nucleo' as const, parola: verbo, frase: f.id }]
+            : [];
+        })
+        .slice(0, MASSIMO_FRASI_GRUPPO)
+    : [];
+  const ritmi: PassoSessione<T>[] = attivi.has('RIT')
+    ? paroleInOrdine(d)
+        .filter((p) => puoiFareRitmo(p))
+        .slice(0, MASSIMO_RITMO)
+        .map((p) => ({ esercizio: 'RIT' as const, fase: 'nucleo' as const, parola: p }))
+    : [];
+  // Un «Ritmo e melodia» ogni tre frasi, così i due esercizi si alternano.
+  const passi: PassoSessione<T>[] = [];
+  let r = 0;
+  frasi.forEach((f, i) => {
+    passi.push(f);
+    if (i % 3 === 2 && r < ritmi.length) passi.push(ritmi[r++] as PassoSessione<T>);
+  });
+  return [...passi, ...ritmi.slice(r)];
+}
+
+/** «Memoria» (K1): un blocco per ogni cognitivo possibile; con uno solo, due blocchi. */
+function passiMemoria<T extends ParolaSessione>(d: DatiSessione<T>): PassoSessione<T>[] {
+  const disponibili = cognitiviPossibili(d);
+  const blocchi = disponibili.length === 1 ? [...disponibili, ...disponibili] : disponibili;
+  return blocchi.flatMap((e) => bloccoCognitivo(d, e));
+}
+
+/** Sessione di un gruppo diverso da «Parole» (HOME-5, decisione K1). */
+function sessioneDiGruppo<T extends ParolaSessione>(
+  d: DatiSessione<T>,
+  gruppo: Exclude<GruppoEsercizi, 'parole'>,
+): PianoSessione<T> {
+  let passi: PassoSessione<T>[];
+  switch (gruppo) {
+    case 'leggere':
+      passi = passiLeggere(d);
+      break;
+    case 'frasi':
+      passi = passiFrasi(d);
+      break;
+    case 'dialoghi':
+      passi = d.eserciziAttivi.includes('DIA')
+        ? mescola(d.dialoghi ?? [], d.casuale)
+            .slice(0, DIALOGHI_GRUPPO)
+            .map((x) => ({ esercizio: 'DIA', fase: 'dialogo', dialogo: x.id }))
+        : [];
+      break;
+    case 'memoria':
+      passi = passiMemoria(d);
+      break;
+  }
+  passi = senzaRipetizioni(passi);
+  const chiusura = chiusuraDiGruppo(d, passi);
+  // FB-5: senza un successo facile per chiudere, il gruppo non si propone.
+  if (passi.length === 0 || !chiusura) return { passi: [], secondoCanale: 0, chiusura: undefined };
+  return { passi, secondoCanale: 0, chiusura };
+}
+
+/**
+ * Chiusura di un gruppo (FB-5, K1): come quella della sessione mista; senza nucleo di «Dillo
+ * tu», l'ultima possibilità è «Dillo tu» in «Facile» sulla parola più corta.
+ */
+function chiusuraDiGruppo<T extends ParolaSessione>(
+  d: DatiSessione<T>,
+  passi: readonly PassoSessione<T>[],
+): PassoSessione<T> | undefined {
+  const facile = chiusuraFacile(d, passi, new Set(passi.flatMap((p) => idParola(p) ?? [])));
+  if (facile || !d.eserciziAttivi.includes('NOM')) return facile;
+  const ultima = idParola(passi.at(-1));
+  const corta = [...d.parole]
+    .filter((p) => p.id !== ultima)
+    .sort((a, b) => a.syllables.length - b.syllables.length)[0];
+  return corta && { esercizio: 'NOM', fase: 'chiusura', parola: corta, modalita: 'facile' };
+}
+
+/**
+ * Gruppi che oggi hanno qualcosa da fare (HOME-5): esercizi accesi e contenuti pronti. Una
+ * scheda si mostra solo se la sua sessione non è vuota.
+ */
+export function gruppiDisponibili<T extends ParolaSessione>(d: DatiSessione<T>): GruppoEsercizi[] {
+  return GRUPPI.filter((gruppo) => generaSessione({ ...d, gruppo }).passi.length > 0);
 }
 
 type TentativoSessione = Pick<Attempt, 'wordId' | 'exercise' | 'result' | 'hintsUsed'>;

@@ -183,6 +183,8 @@ export interface Settings {
   moodEnabled: boolean;
   /** «Allenati» fa prima scegliere un tema (HOME-4, decisione H6). */
   themeChoice: boolean;
+  /** «Allenati» fa prima scegliere un gruppo di esercizi (HOME-5, decisione K1). */
+  exerciseChoice: boolean;
   /** Sorprese scelte dal caregiver, mostrate una alla volta nell'ordine (FB-7, H7). */
   surprises: Surprise[];
 }

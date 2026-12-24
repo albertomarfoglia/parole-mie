@@ -90,6 +90,7 @@ describe('schema Dexie (§11)', () => {
         cogApproved: false,
         moodEnabled: true,
         themeChoice: false,
+        exerciseChoice: false,
         surprises: [],
       },
       SETTINGS_KEY,
