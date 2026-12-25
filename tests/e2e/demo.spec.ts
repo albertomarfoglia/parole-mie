@@ -10,11 +10,11 @@ test.setTimeout(240_000);
 test('carica le parole di prova, le usa in una sessione e poi le toglie', async ({ page }) => {
   await primoAccesso(page);
   await page.getByRole('button', { name: 'Carica parole di prova' }).click();
-  // 158 immagini da convertire in WebP: qualche secondo su un tablet lento.
-  await expect(page.getByRole('status')).toHaveText('Parole di prova caricate: 158.', {
+  // 240 immagini da convertire in WebP: qualche secondo su un tablet lento.
+  await expect(page.getByRole('status')).toHaveText('Parole di prova caricate: 240.', {
     timeout: 120_000,
   });
-  await expect(page.getByRole('listitem')).toHaveCount(158);
+  await expect(page.getByRole('listitem')).toHaveCount(240);
   const caffe = page.getByRole('listitem').filter({ hasText: 'caffè' });
   await expect(caffe).toContainText('Cibo e bevande');
 
@@ -28,7 +28,7 @@ test('carica le parole di prova, le usa in una sessione e poi le toglie', async 
   // Con le parole arrivano le frasi di «Chi fa cosa» e i dialoghi di prova.
   await apriScheda(page, 'Frasi');
   await expect(page.getByText('La nonna beve l’acqua')).toBeVisible();
-  await expect(page.getByRole('listitem')).toHaveCount(43);
+  await expect(page.getByRole('listitem')).toHaveCount(90);
   await apriScheda(page, 'Dialoghi');
   await expect(page.getByText('Al bar')).toBeVisible();
   await expect(page.getByText('Al telefono')).toBeVisible();
@@ -47,7 +47,7 @@ test('carica le parole di prova, le usa in una sessione e poi le toglie', async 
   for (const c of '2580') await page.getByRole('button', { name: c, exact: true }).click();
   page.once('dialog', (d) => void d.accept());
   await page.getByRole('button', { name: 'Togli parole di prova' }).click();
-  await expect(page.getByRole('status')).toHaveText('Parole di prova tolte: 158.');
+  await expect(page.getByRole('status')).toHaveText('Parole di prova tolte: 240.');
   await expect(page.getByText('Nessuna parola. Aggiungi la prima!')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Togli parole di prova' })).toHaveCount(0);
   await apriScheda(page, 'Dialoghi');

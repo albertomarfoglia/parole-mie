@@ -7,32 +7,36 @@ import { PAROLE_DEMO } from './parole';
 import { chiaveAudioPasso, SEQUENZE_DEMO } from './sequenze';
 
 describe('pacchetto dimostrativo', () => {
-  it('158 parole, soprattutto di casa e di cibo, con chiavi diverse', () => {
-    expect(PAROLE_DEMO).toHaveLength(158);
-    expect(new Set(PAROLE_DEMO.map((p) => p.chiave)).size).toBe(158);
-    expect(PAROLE_DEMO.filter((p) => p.tipo === 'verb')).toHaveLength(17);
-    expect(PAROLE_DEMO.filter((p) => p.tipo === 'name')).toHaveLength(8);
+  it('240 parole, soprattutto di casa e di cibo, con chiavi diverse', () => {
+    expect(PAROLE_DEMO).toHaveLength(240);
+    expect(new Set(PAROLE_DEMO.map((p) => p.chiave)).size).toBe(240);
+    expect(PAROLE_DEMO.filter((p) => p.tipo === 'verb')).toHaveLength(30);
+    expect(PAROLE_DEMO.filter((p) => p.tipo === 'name')).toHaveLength(12);
     const perTema = testi.caregiver.temi.iniziali.map(
       (_, tema) => PAROLE_DEMO.filter((p) => p.tema === tema).length,
     );
-    expect(perTema).toEqual([16, 59, 49, 34]);
+    expect(perTema).toEqual([29, 81, 69, 61]);
   });
 
   const tipoDi = (chiave: string) => PAROLE_DEMO.find((p) => p.chiave === chiave)?.tipo ?? 'noun';
 
-  it('43 frasi, 16 dialoghi e 14 sequenze, con chiavi e testi diversi', () => {
-    expect(new Set(FRASI_DEMO.map((f) => f.chiave)).size).toBe(43);
-    expect(new Set(FRASI_DEMO.map((f) => f.testo)).size).toBe(43);
-    expect(new Set(DIALOGHI_DEMO.map((d) => d.chiave)).size).toBe(16);
-    expect(new Set(SEQUENZE_DEMO.map((q) => q.chiave)).size).toBe(14);
+  it('90 frasi, 28 dialoghi e 28 sequenze, con chiavi e testi diversi', () => {
+    expect(new Set(FRASI_DEMO.map((f) => f.chiave)).size).toBe(90);
+    expect(new Set(FRASI_DEMO.map((f) => f.testo)).size).toBe(90);
+    expect(new Set(DIALOGHI_DEMO.map((d) => d.chiave)).size).toBe(28);
+    expect(new Set(SEQUENZE_DEMO.map((q) => q.chiave)).size).toBe(28);
   });
 
   it('chi ha un mestiere fa solo le azioni del suo lavoro; gli altri sono familiari (N2)', () => {
     const famiglia = ['nonna', 'nonno', 'mamma', 'papa', 'nipote'];
     const delMestiere: Readonly<Record<string, readonly string[]>> = {
       poliziotto: ['guidare'],
+      maestra: ['leggere', 'scrivere'],
+      pittore: ['dipingere'],
+      contadino: ['guidare'],
       dottore: [],
       infermiera: [],
+      pompiere: [],
     };
     for (const f of FRASI_DEMO) {
       if (famiglia.includes(f.chi)) continue;

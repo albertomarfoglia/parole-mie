@@ -5,6 +5,12 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
 ## [Non rilasciato]
 
 ### Aggiunto
+- **M9 · Più contenuti di prova (CARE-7)**
+  - Parole di prova da 158 a 240: 65 oggetti nuovi di casa, cibo, fuori casa e famiglia, 13 azioni nuove (ridere, piangere, salutare, abbracciare, applaudire, pregare, suonare, cucire, pescare, sciare, fotografare, comprare, pulire) e 4 persone nuove (maestra, contadino, pompiere, pittore), con icone OpenMoji 16.0.0 e voce di Piper.
+  - Frasi di «Chi fa cosa» da 43 a 90, con la regola delle scene di tutti i giorni (EX-FRA, N2): un mestiere fa solo un'azione del suo lavoro, come «Il contadino guida il trattore» o «Il pittore dipinge il quadro».
+  - Sequenze di «Metti in ordine» da 14 a 28 (COG-ORD): fare la spesa, fare la torta, telefonare, spedire una lettera, cuocere un uovo, fare l'insalata, andare al mare, la festa di compleanno, portare fuori il cane, prendere la medicina, lavare i piatti, farsi la barba, lavarsi i capelli, prendere il treno.
+  - Dialoghi di «Leggiamo insieme» da 16 a 28 (EX-DIA): dal panettiere, in gelateria, gli occhiali, il postino, che fame, che sete, che freddo, la televisione, Buon Natale, un po' di riposo, in taxi, dal fioraio.
+  - Con 12 persone «Ascolta e fermati» varia di più da una serie all'altra (COG-ASF). Le parole di prova già caricate restano: con «Carica parole di prova» si aggiungono solo quelle nuove e le frasi, sequenze e dialoghi che mancano.
 - **M7 · Smartphone (A11Y-9, decisioni L1–L3)**
   - L'app funziona anche su uno smartphone Android in verticale, da 360 px di larghezza, per la paziente e per il caregiver, con le stesse misure minime: pulsanti da 72 px, spazi da 24 px, testo da 28 px, parola da 48 px.
   - Sotto i 600 px di larghezza (L1): «Pausa» in alto e i pallini dell'avanzamento sotto, su una riga; al massimo 2 foto per riga; tutto in colonna in «Ascolta e scegli», «Leggi e abbina», «Ritmo e melodia» e «Ascolta e fermati»; in «Leggiamo insieme» e nel tamburo i pulsanti si affiancano con l'icona sopra la parola. Nella home, con un impegno di oggi, i pallini della settimana lasciano il posto all'impegno. «Il mio cammino» ha tappe compatte, «I miei progressi» apre l'album a parte con «Album» (4 figurine per pagina), «Fine sessione» è più compatta.

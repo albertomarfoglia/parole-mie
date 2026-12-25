@@ -286,7 +286,7 @@ export const testi = {
       demo: {
         titolo: 'Parole di prova',
         spiega:
-          '158 parole d’uso quotidiano, soprattutto oggetti di casa e cibi, tra cui 8 persone e 17 azioni, con immagini e voce sintetica, per provare l’app. Con le parole arrivano anche 14 sequenze di «Metti in ordine», 43 frasi di «Chi fa cosa» e 16 dialoghi di prova. Le foto e le voci di casa funzionano meglio: quando hai le parole vere, togli queste.',
+          '240 parole d’uso quotidiano, soprattutto oggetti di casa e cibi, tra cui 12 persone e 30 azioni, con immagini e voce sintetica, per provare l’app. Con le parole arrivano anche 28 sequenze di «Metti in ordine», 90 frasi di «Chi fa cosa» e 28 dialoghi di prova. Le foto e le voci di casa funzionano meglio: quando hai le parole vere, togli queste.',
         carica: 'Carica parole di prova',
         togli: 'Togli parole di prova',
         caricando: 'Sto preparando le parole…',
@@ -740,7 +740,7 @@ export const testi = {
         primiPassi: {
           titolo: 'Primi passi',
           punti: [
-            'Per provare l’app tocca «Carica parole di prova»: 158 parole con icone e voce sintetica, più frasi, dialoghi e sequenze.',
+            'Per provare l’app tocca «Carica parole di prova»: 240 parole con icone e voce sintetica, più frasi, dialoghi e sequenze.',
             'Per l’uso vero aggiungi poco alla volta le sue parole con «Nuova parola»: le foto di casa e la tua voce funzionano meglio.',
             'Quando ne hai abbastanza tocca «Togli parole di prova». Vanno via anche i loro progressi.',
           ],
