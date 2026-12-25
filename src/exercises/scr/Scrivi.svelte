@@ -22,6 +22,7 @@
     inizioScrivi,
     passoScrivi,
     righeTastiera,
+    type DisposizioneTastiera,
     type StatoScrivi,
   } from '../../domain/esercizi/scrivi';
   import type { Word } from '../../domain/types';
@@ -29,6 +30,7 @@
   import BigButton from '../../ui/components/BigButton.svelte';
   import ImmagineMedia from '../../ui/components/ImmagineMedia.svelte';
   import { avviaFesta, diciComplimento, type ContestoFesta } from '../../ui/patient/festa';
+  import { eTelefono } from '../../ui/schermo';
 
   interface Props {
     parola: Word;
@@ -43,8 +45,8 @@
   // svelte-ignore state_referenced_locally
   let stato = $state<StatoScrivi>(inizioScrivi(parola.text));
   const lettere = $derived(caratteri(parola.text));
-  let verticale = $state(false);
-  const righe = $derived(righeTastiera(parola.text, verticale ? 'verticale' : 'orizzontale'));
+  let disposizione = $state<DisposizioneTastiera>('orizzontale');
+  const righe = $derived(righeTastiera(parola.text, disposizione));
   let chiuso = false;
 
   function ascolta(): void {
@@ -81,10 +83,10 @@
 
   onMount(() => {
     const mq = window.matchMedia('(orientation: portrait)');
-    verticale = mq.matches;
-    const cambia = (e: MediaQueryListEvent): void => {
-      verticale = e.matches;
+    const cambia = (): void => {
+      disposizione = eTelefono() ? 'telefono' : mq.matches ? 'verticale' : 'orizzontale';
     };
+    cambia();
     mq.addEventListener('change', cambia);
     ascolta();
     return () => {
@@ -370,6 +372,93 @@
 
     .tasto {
       width: 96px;
+    }
+  }
+
+  /*
+   * Smartphone (A11Y-9, decisione L2): in alto una riga con la foto piccola, «Ascolta» e le copie,
+   * sotto il modello e le caselle; poi la tastiera di 9 o 12 tasti, 3 per riga.
+   */
+  @media (max-width: 599px) {
+    .scrivi {
+      gap: 16px;
+    }
+
+    .alto {
+      flex: none;
+      display: grid;
+      grid-template-columns: 88px var(--misura-bersaglio-min) 1fr;
+      grid-template-areas:
+        'foto ascolto copie'
+        'modello modello modello'
+        'caselle caselle caselle'
+        'invito invito invito';
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--misura-raggio);
+      background: var(--colore-superficie);
+    }
+
+    .parola,
+    .riga-modello {
+      display: contents;
+    }
+
+    .foto {
+      grid-area: foto;
+      width: 88px;
+      height: 88px;
+      padding: 0;
+    }
+
+    .ascolto {
+      grid-area: ascolto;
+    }
+
+    .copie {
+      grid-area: copie;
+      justify-self: end;
+    }
+
+    .modello {
+      grid-area: modello;
+      font-size: 48px;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+      overflow-wrap: anywhere;
+    }
+
+    .caselle {
+      grid-area: caselle;
+      gap: 6px;
+    }
+
+    .casella {
+      width: 44px;
+      height: 64px;
+      font-size: 40px;
+    }
+
+    .invito {
+      grid-area: invito;
+    }
+
+    .tastiera {
+      align-self: center;
+      padding: 12px;
+    }
+
+    .tasto {
+      width: 88px;
+      height: var(--misura-bersaglio-min);
+      flex: none;
+    }
+
+    .avanti :global(.big-button) {
+      width: 100%;
+      min-width: 0;
+      min-height: 88px;
     }
   }
 </style>

@@ -185,4 +185,41 @@
       grid-template-columns: repeat(2, 1fr);
     }
   }
+
+  /* Smartphone (A11Y-9, decisione L1): titolo sotto «Indietro», due schede per riga. */
+  @media (max-width: 599px) {
+    .scegli-esercizio {
+      padding: 16px 24px 24px;
+      gap: 16px;
+    }
+
+    header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    h1 {
+      font-size: 36px;
+    }
+
+    .schede {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .scheda {
+      padding: 8px;
+      gap: 8px;
+    }
+
+    .icona :global(svg) {
+      width: 48px;
+      height: 48px;
+    }
+
+    .nome {
+      font-size: 28px;
+      line-height: 1.15;
+    }
+  }
 </style>

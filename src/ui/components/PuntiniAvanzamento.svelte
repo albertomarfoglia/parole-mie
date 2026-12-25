@@ -68,4 +68,22 @@
     border: 4px solid var(--colore-cognitivo);
     background: var(--colore-superficie);
   }
+
+  /* Smartphone (A11Y-9, decisione L1): una sola riga, pallini più piccoli. */
+  @media (max-width: 599px) {
+    .puntini {
+      flex-wrap: nowrap;
+      gap: 6px;
+    }
+
+    .puntino {
+      flex: none;
+      width: 14px;
+      height: 14px;
+    }
+
+    .puntini .attuale {
+      border-width: 3px;
+    }
+  }
 </style>

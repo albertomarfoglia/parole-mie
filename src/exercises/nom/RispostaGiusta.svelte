@@ -238,4 +238,49 @@
       grid-template-rows: minmax(0, 1fr) auto;
     }
   }
+
+  /* Smartphone (A11Y-9, decisione L1): la parola resta di almeno 48 px e sta nella carta. */
+  @media (max-width: 599px) {
+    .risposta {
+      gap: 16px;
+    }
+
+    .carta {
+      padding: 12px 16px;
+      border-width: 3px;
+    }
+
+    .parola {
+      font-size: 48px;
+      letter-spacing: 0.04em;
+    }
+
+    .lato {
+      gap: 16px;
+    }
+
+    .pannello {
+      flex: none;
+      padding: 12px 16px;
+      gap: 8px;
+    }
+
+    .stella :global(svg),
+    .cuore :global(svg) {
+      width: 48px;
+      height: 48px;
+    }
+
+    .titolo {
+      font-size: 40px;
+    }
+
+    .ascolta {
+      padding: 8px 24px;
+    }
+
+    .avanti :global(.big-button) {
+      min-height: 88px;
+    }
+  }
 </style>

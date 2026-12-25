@@ -237,4 +237,27 @@
     border-color: var(--colore-primario);
     color: var(--colore-primario-inchiostro);
   }
+
+  /* Smartphone (A11Y-9, decisione L3): due parole per riga. */
+  @media (max-width: 599px) {
+    .griglia {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .carta {
+      padding: 8px;
+      min-width: 0;
+    }
+
+    .testo {
+      font-size: 20px;
+      overflow-wrap: anywhere;
+    }
+
+    .filtro select {
+      min-width: 0;
+      width: 100%;
+    }
+  }
 </style>

@@ -5,6 +5,12 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
 ## [Non rilasciato]
 
 ### Aggiunto
+- **M7 · Smartphone (A11Y-9, decisioni L1–L3)**
+  - L'app funziona anche su uno smartphone Android in verticale, da 360 px di larghezza, per la paziente e per il caregiver, con le stesse misure minime: pulsanti da 72 px, spazi da 24 px, testo da 28 px, parola da 48 px.
+  - Sotto i 600 px di larghezza (L1): «Pausa» in alto e i pallini dell'avanzamento sotto, su una riga; al massimo 2 foto per riga; tutto in colonna in «Ascolta e scegli», «Leggi e abbina», «Ritmo e melodia» e «Ascolta e fermati»; in «Leggiamo insieme» e nel tamburo i pulsanti si affiancano con l'icona sopra la parola. Nella home, con un impegno di oggi, i pallini della settimana lasciano il posto all'impegno. «Il mio cammino» ha tappe compatte, «I miei progressi» apre l'album a parte con «Album» (4 figurine per pagina), «Fine sessione» è più compatta.
+  - «Scrivi» sul telefono (L2): la tastiera ha le lettere della parola più qualcuna in più, 3 tasti da 72 px per riga; sopra, in una riga, la foto piccola, «Ascolta» e le copie. L'alfabeto intero non ci stava.
+  - Area caregiver sul telefono (L3): un solo menu «Menu» con tutte le schede ed «Esci» sempre in vista, le parole su 2 colonne, la foto dell'editor non più larga di 260 px.
+  - Test end-to-end anche su uno smartphone da 360 × 740; un nuovo controllo verifica in ogni schermata che niente esca dai bordi e che le schermate della paziente non scorrano.
 - **M6.1 · Voce sulle sillabe e passi di «Ritmo e melodia»**
   - Nell'editor della parola, la riga facoltativa «Le altre sillabe» registra con la tua voce ogni sillaba dopo la prima. Se correggi le sillabe restano solo le registrazioni delle sillabe rimaste uguali, e l'editor lo dice (EX-RIT, SYL-2, decisione J7).
   - «Ritmo e melodia» canta ogni sillaba registrata con la voce, sopra la nota più piana; senza registrazione resta la nota. In alto tre segni, non pulsanti, mostrano il passo in corso: «Ascolta», «Insieme», «Tocca a te».

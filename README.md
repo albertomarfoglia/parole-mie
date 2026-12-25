@@ -51,6 +51,8 @@ npm run audio:genera      # rigenera le frasi parlate e gli audio delle parole d
 npm run guida:foto        # rifà le schermate della guida del caregiver (dopo npm run build)
 ```
 
+I test end-to-end girano su tre schermi: tablet in orizzontale (1280 × 800), tablet in verticale (800 × 1280) e smartphone in verticale (360 × 740, A11Y-9). Oltre alle misure dei pulsanti controllano che niente esca dallo schermo e che le schermate della paziente non scorrano.
+
 ### Guida del caregiver
 
 La scheda «Guida» dell'area caregiver (CARE-9) usa schermate dell'app fatte con il pacchetto di prova, salvate in WebP in `src/assets/guida/` (circa 200 KB in tutto). Quando l'interfaccia cambia si rifanno con `npm run build` e poi `npm run guida:foto`: Playwright apre l'app, la porta nelle schermate giuste e il browser riduce e converte le immagini, senza dipendenze nuove. Non contengono dati personali. I testi della guida stanno in `src/i18n/it.ts`.

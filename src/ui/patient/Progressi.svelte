@@ -2,17 +2,26 @@
   I miei progressi (PROG-1, PROG-2, FB-4, mockup 04): ore verso le 50, giorni di questa
   settimana con l'obiettivo clemente di 4 su 7 (FB-6, PROG-3), parole conquistate e l'album
   delle figurine (PROG-4, decisione H5), sfogliato a pagine di 8 con «Avanti» e «Indietro».
+  Sullo smartphone l'album si apre a parte con «Album», a pagine di 4 (A11Y-9, decisione L1).
   Solo sforzo e conquiste, mai errori.
 -->
 <script lang="ts">
   import SegnoAzione from '../components/SegnoAzione.svelte';
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
   import ArrowRight from '@lucide/svelte/icons/arrow-right';
+  import BookImage from '@lucide/svelte/icons/book-image';
   import Star from '@lucide/svelte/icons/star';
   import { onMount } from 'svelte';
   import { getDb } from '../../data/db';
   import { tutteLeSessioni } from '../../data/repository/sessioni';
-  import { figurine, pagine, type Figurina } from '../../domain/album';
+  import {
+    FIGURINE_PER_PAGINA,
+    FIGURINE_PER_PAGINA_TELEFONO,
+    figurine,
+    pagine,
+    type Figurina,
+  } from '../../domain/album';
+  import { eTelefono } from '../schermo';
   import { eConquistata } from '../../domain/conquista';
   import { statoSerie, type StatoSerie } from '../../domain/serie';
   import type { Word } from '../../domain/types';
@@ -39,6 +48,9 @@
   let album = $state<Figurina<Word>[][]>([]);
   let pagina = $state(0);
   let caricato = $state(false);
+  /** Sullo smartphone l'album ha una schermata sua: non c'è altezza per tutto insieme. */
+  const telefono = eTelefono();
+  let vediAlbum = $state(false);
 
   /** I colori delle figurine si alternano, come nel mockup 04: mai il rosso. */
   const COLORI = ['primario', 'aiuto', 'ascolto'] as const;
@@ -48,6 +60,10 @@
   );
 
   function indietro(): void {
+    if (vediAlbum) {
+      vediAlbum = false;
+      return;
+    }
     vai({ nome: 'home' });
   }
 
@@ -65,7 +81,10 @@
       minutiSettimana = inMinuti(msSettimana(sessioni, now));
       settimana = settimanaDiPratica(sessioni, now);
       serie = statoSerie(sessioni, now);
-      album = pagine(figurine(attive, new Map(progressi.map((p) => [p.wordId, p]))));
+      album = pagine(
+        figurine(attive, new Map(progressi.map((p) => [p.wordId, p]))),
+        telefono ? FIGURINE_PER_PAGINA_TELEFONO : FIGURINE_PER_PAGINA,
+      );
       const esistenti = new Set(parole.map((w) => w.id));
       conquistate = progressi.filter(
         (p) => esistenti.has(p.wordId) && eConquistata(p.daysSaidUnaided),
@@ -78,78 +97,86 @@
 <main class="progressi">
   <header>
     <BigButton etichetta={t.indietro} icona={ArrowLeft} variante="secondario" onclick={indietro} />
-    <h1>{t.titolo}</h1>
+    <h1>{vediAlbum ? t.album : t.titolo}</h1>
   </header>
 
   {#if caricato}
-    <div class="schede">
-      <div class="colonna">
-        <section class="scheda" data-testid="ore">
-          <h2>{t.ore}</h2>
-          <p class="numero">
-            {oreMostrate} <span class="su">{fmt(t.suObiettivo, { totale: OBIETTIVO_ORE })}</span>
-          </p>
-          <div class="barra" aria-hidden="true">
-            <span style:width="{Math.min(100, (ore / OBIETTIVO_ORE) * 100)}%"></span>
-          </div>
-        </section>
+    <div class={['schede', { 'solo-album': vediAlbum }]}>
+      {#if !vediAlbum}<div class="colonna">
+          <section class="scheda" data-testid="ore">
+            <h2>{t.ore}</h2>
+            <p class="numero">
+              {oreMostrate} <span class="su">{fmt(t.suObiettivo, { totale: OBIETTIVO_ORE })}</span>
+            </p>
+            <div class="barra" aria-hidden="true">
+              <span style:width="{Math.min(100, (ore / OBIETTIVO_ORE) * 100)}%"></span>
+            </div>
+          </section>
 
-        <section class="scheda" data-testid="settimana">
-          <h2>{t.settimana}</h2>
-          <p class="numero">
-            {serie?.giorniSettimana ?? 0} <span class="su">{t.giorniSettimana}</span>
-          </p>
-          <p class="minuti">{minutiSettimana} {t.minutiSettimana}</p>
-          <PuntiniSettimana giorni={settimana} />
-          {#if serie?.obiettivoRaggiunto}
-            <p class="obiettivo" data-testid="obiettivo">{t.obiettivo}</p>
+          <section class="scheda" data-testid="settimana">
+            <h2>{t.settimana}</h2>
+            <p class="numero">
+              {serie?.giorniSettimana ?? 0} <span class="su">{t.giorniSettimana}</span>
+            </p>
+            <p class="minuti">{minutiSettimana} {t.minutiSettimana}</p>
+            <PuntiniSettimana giorni={settimana} />
+            {#if serie?.obiettivoRaggiunto}
+              <p class="obiettivo" data-testid="obiettivo">{t.obiettivo}</p>
+            {/if}
+          </section>
+
+          <section class="scheda conquiste" data-testid="conquistate">
+            <span class="stella" aria-hidden="true">
+              <Star size={56} fill="currentColor" strokeWidth={0} />
+            </span>
+            <p class="numero">{conquistate}</p>
+            <p class="testo">{conquistate === 1 ? t.conquistata : t.conquistate}</p>
+          </section>
+          {#if telefono}
+            <BigButton
+              etichetta={t.apriAlbum}
+              icona={BookImage}
+              variante="secondario"
+              onclick={() => (vediAlbum = true)}
+            />
           {/if}
-        </section>
+        </div>{/if}
 
-        <section class="scheda conquiste" data-testid="conquistate">
-          <span class="stella" aria-hidden="true">
-            <Star size={56} fill="currentColor" strokeWidth={0} />
-          </span>
-          <p class="numero">{conquistate}</p>
-          <p class="testo">{conquistate === 1 ? t.conquistata : t.conquistate}</p>
-        </section>
-      </div>
-
-      <section class="scheda album" data-testid="album">
-        <h2>{t.album}</h2>
-        <ul class="figurine">
-          {#each album[pagina] ?? [] as f, i (f.parola.id)}
-            <li
-              class={['figurina', f.conquistata ? COLORI[i % COLORI.length] : 'da-trovare']}
-              data-conquistata={f.conquistata}
-            >
-              <ImmagineMedia sorgente={f.parola.imageId} alt="" />
-              {#if f.parola.kind === 'verb'}<SegnoAzione piccolo />{/if}
-              <span class="nome" lang="it">{f.parola.text.toLocaleUpperCase('it')}</span>
-            </li>
-          {/each}
-        </ul>
-        {#if album.length > 1}
-          <div class="pagine">
-            <BigButton
-              etichetta={t.indietro}
-              descrizione={t.paginaPrima}
-              icona={ArrowLeft}
-              variante="secondario"
-              disabilitato={pagina === 0}
-              onclick={() => (pagina = Math.max(0, pagina - 1))}
-            />
-            <BigButton
-              etichetta={t.avanti}
-              descrizione={t.paginaDopo}
-              icona={ArrowRight}
-              variante="secondario"
-              disabilitato={pagina >= album.length - 1}
-              onclick={() => (pagina = Math.min(album.length - 1, pagina + 1))}
-            />
-          </div>
-        {/if}
-      </section>
+      {#if !telefono || vediAlbum}<section class="scheda album" data-testid="album">
+          <h2>{t.album}</h2>
+          <ul class="figurine">
+            {#each album[pagina] ?? [] as f, i (f.parola.id)}
+              <li
+                class={['figurina', f.conquistata ? COLORI[i % COLORI.length] : 'da-trovare']}
+                data-conquistata={f.conquistata}
+              >
+                <ImmagineMedia sorgente={f.parola.imageId} alt="" />
+                {#if f.parola.kind === 'verb'}<SegnoAzione piccolo />{/if}
+                <span class="nome" lang="it">{f.parola.text.toLocaleUpperCase('it')}</span>
+              </li>
+            {/each}
+          </ul>
+          {#if album.length > 1}
+            <div class="pagine">
+              <BigButton
+                etichetta={t.indietro}
+                descrizione={t.paginaPrima}
+                icona={ArrowLeft}
+                variante="secondario"
+                disabilitato={pagina === 0}
+                onclick={() => (pagina = Math.max(0, pagina - 1))}
+              />
+              <BigButton
+                etichetta={t.avanti}
+                descrizione={t.paginaDopo}
+                icona={ArrowRight}
+                variante="secondario"
+                disabilitato={pagina >= album.length - 1}
+                onclick={() => (pagina = Math.min(album.length - 1, pagina + 1))}
+              />
+            </div>
+          {/if}
+        </section>{/if}
     </div>
   {/if}
 </main>
@@ -380,6 +407,87 @@
     .schede {
       grid-template-rows: auto minmax(0, 1fr);
       gap: 20px;
+    }
+  }
+
+  /*
+   * Smartphone (A11Y-9, decisione L1): titolo sotto «Indietro», ore e parole conquistate
+   * affiancate sopra la settimana, album di 2 × 2 figurine per pagina.
+   */
+  @media (max-width: 599px) {
+    .progressi {
+      padding: 16px 24px 24px;
+      gap: 12px;
+    }
+
+    header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    h1 {
+      font-size: 36px;
+    }
+
+    .schede {
+      gap: 12px;
+    }
+
+    .colonna {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .schede.solo-album {
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    .album h2 {
+      display: none;
+    }
+
+    .scheda {
+      padding: 12px 16px;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .numero,
+    .numero.piccolo {
+      font-size: 40px;
+    }
+
+    .su {
+      font-size: 28px;
+    }
+
+    .barra {
+      height: 16px;
+    }
+
+    .conquiste {
+      justify-content: flex-start;
+      gap: 12px;
+    }
+
+    .stella :global(svg) {
+      width: 36px;
+      height: 36px;
+    }
+
+    .testo {
+      font-size: 28px;
+    }
+
+    .figurine {
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .pagine :global(.big-button) {
+      flex: 1;
     }
   }
 </style>

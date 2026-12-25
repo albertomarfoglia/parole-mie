@@ -462,6 +462,114 @@
     }
   }
 
+  /* Smartphone (A11Y-9, decisione L1): tutto più compatto, per stare in una schermata. */
+  @media (max-width: 599px) {
+    .fine-sessione {
+      gap: 12px;
+      justify-content: flex-start;
+    }
+
+    /* La stella è decorativa: senza, il titolo sta su una riga. */
+    .stella {
+      display: none;
+    }
+
+    h1 {
+      font-size: 28px;
+    }
+
+    .traguardo {
+      font-size: 28px;
+    }
+
+    /* Una scheda per riga: icona, numero e testo affiancati. */
+    .schede {
+      flex: none;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .scheda {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      padding: 8px 16px;
+      gap: 4px 12px;
+    }
+
+    .testo {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .corpo {
+      flex: 1;
+    }
+
+    .colonna {
+      min-height: 0;
+    }
+
+    .azioni {
+      flex: none;
+    }
+
+    .icona :global(svg) {
+      width: 32px;
+      height: 32px;
+    }
+
+    .numero {
+      font-size: 44px;
+    }
+
+    .figurine {
+      gap: 8px;
+    }
+
+    .figurina {
+      width: 56px;
+      height: 64px;
+    }
+
+    .figurina .nome,
+    .nomi {
+      display: none;
+    }
+
+    .corpo,
+    .colonna {
+      gap: 12px;
+    }
+
+    .meno-aiuti,
+    .sorpresa {
+      padding: 12px 16px;
+    }
+
+    .sorpresa :global(.foto-sorpresa) {
+      max-height: 140px;
+    }
+
+    .tondo {
+      width: 72px;
+      height: 72px;
+    }
+
+    .umore {
+      padding: 12px;
+    }
+
+    .faccine {
+      gap: 24px;
+    }
+
+    .faccina {
+      width: 80px;
+      height: var(--misura-bersaglio-min);
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .faccina {
       transition: box-shadow 0.2s ease;

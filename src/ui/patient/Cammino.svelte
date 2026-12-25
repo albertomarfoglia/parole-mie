@@ -298,4 +298,76 @@
       grid-template-columns: 1fr;
     }
   }
+
+  /*
+   * Smartphone (A11Y-9, decisione L1): titolo sotto «Indietro», tappe compatte. Barra e conteggio
+   * della tappa attuale si tolgono perché la frase in basso dice già quante parole mancano.
+   */
+  @media (max-width: 599px) {
+    .cammino {
+      padding: 16px 24px 24px;
+      gap: 16px;
+    }
+
+    header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    h1 {
+      font-size: 36px;
+    }
+
+    .tappe {
+      gap: 8px;
+      align-content: start;
+    }
+
+    .tappa {
+      flex-direction: row;
+      align-items: center;
+      gap: 16px;
+      padding: 8px 16px;
+    }
+
+    .tappa.attuale {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      border-width: 4px;
+      box-shadow: 0 0 0 4px var(--colore-aiuto-tinta);
+      padding: 8px 16px;
+    }
+
+    .segno {
+      width: 40px;
+      height: 40px;
+      flex: none;
+    }
+
+    .segno :global(svg) {
+      width: 24px;
+      height: 24px;
+    }
+
+    .esercizi,
+    .attuale .barra,
+    .attuale .conteggio {
+      display: none;
+    }
+
+    .frase {
+      padding: 12px 16px;
+      gap: 12px;
+    }
+
+    .stella {
+      display: none;
+    }
+
+    .allenati :global(.big-button) {
+      min-height: var(--misura-bersaglio-min);
+    }
+  }
 </style>

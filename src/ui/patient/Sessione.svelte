@@ -651,4 +651,31 @@
       padding: 24px;
     }
   }
+
+  /* Smartphone (A11Y-9, decisione L1): «Pausa» in alto e i pallini sotto, su una riga. */
+  @media (max-width: 599px) {
+    .sessione {
+      padding: 16px 24px 24px;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    header :global(.puntini) {
+      align-self: center;
+    }
+
+    .spazio {
+      display: none;
+    }
+
+    .iniziamo {
+      font-size: 48px;
+    }
+  }
 </style>

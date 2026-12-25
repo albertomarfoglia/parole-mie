@@ -5,7 +5,9 @@ const BASE_URL = `http://localhost:${PORTA}/parole-mie/`;
 
 /**
  * I test girano sulla build di produzione: il service worker esiste solo lì (PERF-1).
- * Dimensioni dei mockup: 1280 × 800 orizzontale, più il verticale (A11Y-7).
+ * Dimensioni dei mockup: 1280 × 800 orizzontale, più il verticale (A11Y-7). Lo smartphone
+ * (A11Y-9) è 360 × 740, cioè un telefono stretto con l'app installata e la barra di stato: ci
+ * girano i test delle schermate, non quelli lunghi del pacchetto di prova e del riconoscimento.
  */
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -33,6 +35,11 @@ export default defineConfig({
     {
       name: 'tablet-verticale',
       use: { ...devices['Desktop Chrome'], viewport: { width: 800, height: 1280 }, hasTouch: true },
+    },
+    {
+      name: 'telefono',
+      testIgnore: [/demo\.spec/, /riconoscimento\.spec/, /guida-foto\.spec/],
+      use: { ...devices['Desktop Chrome'], viewport: { width: 360, height: 740 }, hasTouch: true },
     },
   ],
   webServer: {

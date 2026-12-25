@@ -34,6 +34,8 @@
   /** Barra: due schede sempre in vista, due menu a tendina, poi la guida (CARE-9). */
   const CONTENUTI: readonly Scheda[] = ['frasi', 'dialoghi', 'sequenze'];
   const ALTRO: readonly Scheda[] = ['agenda', 'report', 'impostazioni', 'backup'];
+  /** Sullo smartphone tutte le schede stanno in un solo menu (A11Y-9, decisione L3). */
+  const TUTTE: readonly Scheda[] = ['parole', 'temi', ...CONTENUTI, ...ALTRO, 'guida'];
   const schedaAttiva = $derived<Scheda>(
     percorso.nome === 'caregiver'
       ? percorso.scheda
@@ -109,6 +111,14 @@
         />
         {@render voce('guida')}
       </nav>
+      <div class="menu-telefono">
+        <MenuSchede
+          etichetta={testi.caregiver.menu.tutte}
+          schede={TUTTE}
+          attiva={schedaAttiva}
+          onscegli={(scheda) => vai({ nome: 'caregiver', scheda })}
+        />
+      </div>
       <button type="button" class="esci" onclick={esci}>{testi.caregiver.esci}</button>
     </header>
 
@@ -250,6 +260,31 @@
     }
     .contenuto {
       padding: 20px;
+    }
+  }
+
+  .menu-telefono {
+    display: none;
+  }
+
+  /* Smartphone (A11Y-9, decisione L3): lucchetto, un solo menu con tutte le schede, «Esci». */
+  @media (max-width: 599px) {
+    .barra {
+      flex-wrap: nowrap;
+      padding: 8px 16px;
+    }
+
+    nav {
+      display: none;
+    }
+
+    .menu-telefono {
+      display: block;
+      flex: 1;
+    }
+
+    .contenuto {
+      padding: 16px;
     }
   }
 </style>

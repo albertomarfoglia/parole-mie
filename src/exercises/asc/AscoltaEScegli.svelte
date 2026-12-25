@@ -371,4 +371,78 @@
       grid-template-columns: 1fr;
     }
   }
+
+  /* Smartphone (A11Y-9, decisione L1): tutto in colonna, al massimo 2 foto per riga. */
+  @media (max-width: 599px) {
+    .ascolta-e-scegli {
+      gap: var(--misura-spazio-min);
+    }
+
+    .lato {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      gap: var(--misura-spazio-min);
+    }
+
+    .lato > *,
+    .lato > .scritta {
+      flex: none;
+    }
+
+    .ascolto,
+    .ascolto.piccolo {
+      padding: 8px 16px;
+      gap: 16px;
+    }
+
+    .cerchio,
+    .ascolto.piccolo .cerchio {
+      width: 72px;
+      height: 72px;
+    }
+
+    .cerchio :global(svg) {
+      width: 44px;
+      height: 44px;
+    }
+
+    .scritta {
+      padding: 0;
+      gap: 8px;
+    }
+
+    .freccia :global(svg) {
+      width: 32px;
+      height: 32px;
+    }
+
+    .avanti :global(.big-button) {
+      min-height: 80px;
+    }
+
+    .griglia {
+      gap: 24px;
+    }
+
+    .carta {
+      padding: 12px;
+      gap: 8px;
+    }
+
+    .spunta {
+      top: 8px;
+      right: 8px;
+      width: 44px;
+      height: 44px;
+    }
+
+    .spunta :global(svg) {
+      width: 28px;
+      height: 28px;
+    }
+
+    .nome {
+      font-size: 28px;
+    }
+  }
 </style>

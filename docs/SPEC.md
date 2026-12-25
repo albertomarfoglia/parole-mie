@@ -6,7 +6,7 @@ Versione 1.0 · 28 novembre 2026
 
 ## 1. Obiettivo e contesto
 
-Parole Mie è una web app installabile (PWA), offline e open-source, per allenare a casa il recupero delle parole in una persona con afasia cronica post-ictus. Va usata su un tablet Android in autonomia, con un caregiver che prepara i contenuti.
+Parole Mie è una web app installabile (PWA), offline e open-source, per allenare a casa il recupero delle parole in una persona con afasia cronica post-ictus. Va usata su un tablet Android in autonomia, con un caregiver che prepara i contenuti; funziona anche su uno smartphone Android in verticale (A11Y-9).
 
 - **Utente principale:** adulto con afasia grave in fase cronica (anni dopo l'ictus).
 - **Scopo clinico:** aumentare le ore di pratica tra una seduta di logopedia e l'altra, su parole personalmente rilevanti, e sostenere l'umore con un'esperienza di successo frequente.
@@ -264,13 +264,20 @@ Ogni sessione deve lasciare la sensazione di avercela fatta. Le regole uniscono 
 ### 9.1 Accessibilità per l'afasia (A11Y)
 
 - **A11Y-1** Ogni azione è rappresentata da icona + audio + al massimo 1–2 parole di testo; il testo non è mai l'unico canale. Unica eccezione: «I miei progressi» (3 parole), perché il possessivo dà senso di controllo (P6). Per scelta dopo le prime prove, **nessun pulsante dice la sua etichetta** (la voce rallentava i passaggi): l'audio di un'azione è il suo risultato (la parola in «Ascolta», gli aiuti, il feedback dopo «Detta!» e «Ancora»). La voce sintetica resta solo per alcune frasi di feedback («Che bella sessione!», «Traguardo di oggi raggiunto», «Ci riproviamo insieme», «Brava!»/«Bravo!»): file audio generati in fase di sviluppo con una sintesi vocale open-source (Piper, voce `it_IT-paola-medium` lenta) e inclusi nell'app; sul tablet non c'è sintesi vocale.
-- **A11Y-2** Bersagli tattili ≥ 72 px (uso con la sola mano sinistra in caso di emiparesi destra); spaziatura ≥ 24 px. Unica eccezione la tastiera di EX-SCR: tasti ≥ 72 px con spazio di 12 px, QWERTY con È in orizzontale e in ordine alfabetico a 7 lettere per riga in verticale (decisione H2).
+- **A11Y-2** Bersagli tattili ≥ 72 px (uso con la sola mano sinistra in caso di emiparesi destra); spaziatura ≥ 24 px. Unica eccezione la tastiera di EX-SCR: tasti ≥ 72 px con spazio di 12 px, QWERTY con È in orizzontale e in ordine alfabetico a 7 lettere per riga in verticale (decisione H2); sullo smartphone solo le lettere della parola e qualcuna in più, 3 per riga (decisione L2).
 - **A11Y-3** Testo ≥ 28 px per le etichette, ≥ 48 px per la parola target; font Atkinson Hyperlegible (licenza OFL).
 - **A11Y-4** Contrasto WCAG AAA per testo grande: ≥ 4,5:1 per tutto il testo (le etichette sono ≥ 28 px, quindi "testo grande"), ≥ 3:1 per le icone principali. Sull'arancio solo testo scuro; per il testo bianco su blu si usa una tonalità più scura (`#356BAD`); per le icone arancio su bianco `#B86E12`. Verificato da un test automatico sui colori del tema.
 - **A11Y-5** Una sola azione principale per schermata; nessun gesto complesso (swipe, doppio tocco, pressione prolungata, trascinamento). L'azione principale è l'unica a colore pieno; le altre hanno solo il bordo (es. in EX-NOM «Detta!» è piena, «Aiuto» e «Ancora» no).
 - **A11Y-6** Nessun limite di tempo per rispondere; nessun suono o colore che segnali "errore".
 - **A11Y-7** Orientamento orizzontale prioritario, verticale supportato.
 - **A11Y-8** Uscita accidentale impossibile: il README spiega come usare il blocco app di Android.
+- **A11Y-9** Funziona anche su uno smartphone Android in verticale, da 360 px di larghezza, per la paziente e per il caregiver, con le stesse misure minime di A11Y-2 e A11Y-3: niente esce dallo schermo e niente si sovrappone. Le schermate della paziente stanno in una sola schermata senza scorrere, come sul tablet.
+
+Decisioni di M7 per lo smartphone (approvate il 2026-12-25):
+
+- **L1 · Dove si adatta.** Le regole valgono sotto i 600 px di larghezza (media query `max-width: 599px`), solo in verticale: in orizzontale un telefono è alto circa 360 px, troppo poco per le misure della paziente. Al massimo 2 foto per riga; i pallini dell'avanzamento restano su una riga, più piccoli, perché non si toccano, sotto «Pausa». Dove l'altezza non basta si toglie ciò che si ripete o è decorativo: nella home, con un impegno di oggi, i pallini della settimana lasciano il posto all'impegno; nel «Mio cammino» le tappe diventano righe e la tappa attuale non ripete il conteggio della frase in basso; a fine sessione la stella del titolo e i nomi delle figurine non si vedono. In «I miei progressi» l'album si apre a parte con «Album», 4 figurine per pagina.
+- **L2 · La tastiera di «Scrivi».** L'alfabeto intero non ci sta (7 righe da 4 tasti sono 576 px solo di tasti): sul telefono la tastiera ha le lettere della parola più almeno due lettere in più, scelte tra le più comuni, in ordine alfabetico, 3 tasti da 72 px per riga con 12 px di spazio (9 tasti, 12 per le parole con molte lettere diverse). Sopra, in una riga, la foto piccola, «Ascolta» e le copie. Decisa il 2026-12-25 dopo aver misurato lo schermo; sul telefono l'esercizio è un po' più facile che sul tablet.
+- **L3 · L'area caregiver.** Sul telefono un solo menu a tendina («Menu») con tutte le schede, e accanto «Esci», che resta sempre in vista; l'elenco delle parole su 2 colonne; nell'editor la foto non è più larga di 260 px; la guida resta con le schermate del tablet.
 
 ### 9.2 Offline e prestazioni (PERF)
 
@@ -457,6 +464,7 @@ Cinque milestone in sequenza; si passa alla successiva solo dopo la verifica.
 | **M4 · Riconoscimento vocale (facoltativo)** | Vosk offline in Web Worker, grammatica ristretta, taratura con il caregiver; ritmo e melodia se indicato | ASR-1–4, PERF-4, EX-RIT, SYL-3 | — |
 | **M5 · Scelta e guida** | Scelta del gruppo di esercizi per la paziente, segno sulle foto delle azioni, guida illustrata per il caregiver | HOME-5, CARE-9, EX-5 | La paziente sceglie da sola un gruppo e la sessione finisce con un successo; il caregiver trova le risposte nella guida |
 | **M6 · Rifinitura dopo la prova** | Correzioni e miglioramenti che emergono dalle prove sul tablet e con la paziente | Requisiti esistenti indicati commit per commit | Ogni problema segnalato nella prova è corretto o ha una decisione scritta |
+| **M7 · Smartphone** | Tutte le schermate della paziente e del caregiver su uno smartphone in verticale da 360 px | A11Y-9 | Su uno smartphone niente esce dallo schermo o si sovrappone, e la paziente completa una sessione |
 
 La milestone 1 è il minimo che serve alla paziente per iniziare. Tutto il resto si decide dopo averla vista usare l'app per una settimana.
 

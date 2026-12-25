@@ -465,4 +465,19 @@
       justify-self: center;
     }
   }
+
+  /* Smartphone (A11Y-9, decisione L3): la foto non più alta che larga, e non tutto lo schermo. */
+  @media (max-width: 599px) {
+    .colonne {
+      gap: 24px;
+    }
+
+    .colonna-foto {
+      max-width: 260px;
+    }
+
+    .due > label {
+      min-width: 0;
+    }
+  }
 </style>

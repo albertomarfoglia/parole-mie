@@ -88,6 +88,8 @@ export const testi = {
     /** FB-6: 4 giorni di pratica su 7 nella settimana. */
     obiettivo: 'Obiettivo raggiunto',
     album: 'Il mio album',
+    /** Sullo smartphone l'album si apre a parte (A11Y-9, decisione L1). */
+    apriAlbum: 'Album',
     avanti: 'Avanti',
     /** Solo per gli screen reader: i pulsanti delle pagine dell'album. */
     paginaPrima: 'Pagina prima dell’album',
@@ -227,6 +229,8 @@ export const testi = {
     menu: {
       contenuti: 'Contenuti',
       altro: 'Altro',
+      /** Sullo smartphone: un solo menu con tutte le schede (A11Y-9, decisione L3). */
+      tutte: 'Menu',
     },
     pin: {
       indietro: 'Indietro',

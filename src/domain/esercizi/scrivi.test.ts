@@ -57,6 +57,25 @@ describe('Scrivi (EX-SCR, CART)', () => {
     expect(v.every((r) => r.length <= 7)).toBe(true);
   });
 
+  it('smartphone: lettere della parola e qualcuna in più, 3 per riga (L2)', () => {
+    const t = righeTastiera('caffè', 'telefono');
+    const tasti = t.flat();
+    expect(tasti).toHaveLength(9);
+    expect(t.every((r) => r.length === 3)).toBe(true);
+    for (const c of ['C', 'A', 'F', 'È']) expect(tasti).toContain(c);
+    expect(new Set(tasti).size).toBe(tasti.length);
+    expect(tasti).toEqual([...tasti].sort((a, b) => a.localeCompare(b, 'it')));
+    expect(righeTastiera('caffè', 'telefono')).toEqual(t);
+  });
+
+  it('smartphone: parole con molte lettere diverse hanno più righe, mai meno di 2 in più', () => {
+    const t = righeTastiera('televisore', 'telefono');
+    const tasti = t.flat();
+    for (const c of 'TELVISOR') expect(tasti).toContain(c);
+    expect(tasti).toHaveLength(12);
+    expect(righeTastiera("l'acqua", 'telefono').flat()).not.toContain("'");
+  });
+
   it('le altre lettere accentate compaiono solo se servono', () => {
     expect(righeTastiera('papà', 'orizzontale').flat()).toContain('À');
     expect(righeTastiera('pane', 'orizzontale').flat()).not.toContain('À');

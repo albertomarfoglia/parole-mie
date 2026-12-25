@@ -17,8 +17,8 @@ test.setTimeout(120_000);
 async function scrivi(page: Page, parola: string, sbaglia = false): Promise<void> {
   for (const lettera of [...parola.toLocaleUpperCase('it')]) {
     if (sbaglia) {
-      const sbagliato = lettera === 'Q' ? 'W' : 'Q';
-      await page.getByRole('button', { name: sbagliato, exact: true }).click();
+      // Un tasto qualsiasi diverso da quello giusto: sullo smartphone la tastiera è ridotta (L2).
+      await page.locator('.tasto').filter({ hasNotText: lettera }).first().click();
       await expect(page.locator('.tasto.suggerito')).toHaveText(lettera);
       await controllaNessunRosso(page, 'Scrivi con il tasto illuminato');
       sbaglia = false;
