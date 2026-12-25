@@ -3,11 +3,11 @@
  * l'app e si stampa senza la barra delle schede.
  */
 import { expect, test } from '@playwright/test';
-import { primoAccesso } from './supporto';
+import { apriScheda, primoAccesso } from './supporto';
 
 test('la guida si apre con i capitoli e le schermate, e si stampa (CARE-9)', async ({ page }) => {
   await primoAccesso(page);
-  await page.getByRole('button', { name: 'Guida' }).click();
+  await apriScheda(page, 'Guida');
   const guida = page.getByTestId('guida');
   await expect(guida).toBeVisible();
   await expect(guida.locator('[data-capitolo]')).toHaveCount(14);
