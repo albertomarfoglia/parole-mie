@@ -131,9 +131,10 @@ const MENU_DELLA_SCHEDA: Record<string, string> = {
  * smartphone tutte le schede stanno nel solo menu «Menu» (A11Y-9, decisione L3).
  */
 export async function apriScheda(page: Page, nome: string): Promise<void> {
-  const tutte = page.getByRole('button', { name: /^Menu/ });
-  const menu = (await tutte.isVisible()) ? null : MENU_DELLA_SCHEDA[nome];
-  if (menu === null) await tutte.click();
+  // Dalla larghezza, non da cosa è già visibile: la barra può non essere ancora comparsa.
+  const telefono = (page.viewportSize()?.width ?? 1280) < 600;
+  const menu = telefono ? null : MENU_DELLA_SCHEDA[nome];
+  if (menu === null) await page.getByRole('button', { name: /^Menu/ }).click();
   else if (menu) await page.getByRole('button', { name: menu, exact: true }).click();
   await page.getByRole('button', { name: nome, exact: true }).click();
 }
