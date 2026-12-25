@@ -455,6 +455,7 @@ Cinque milestone in sequenza; si passa alla successiva solo dopo la verifica.
 | **M3 · Verbi, frasi e dialoghi** | Azioni da video di famiglia, Chi fa cosa, dialoghi personali, Ascolta e fermati, Era questa?, agenda | EX-AZI, EX-FRA, EX-DIA, SCR-1–2, COG-ASF, COG-NBK, COG-4, CARE-8 | Il logopedista approva gli script scelti |
 | **M4 · Riconoscimento vocale (facoltativo)** | Vosk offline in Web Worker, grammatica ristretta, taratura con il caregiver; ritmo e melodia se indicato | ASR-1–4, PERF-4, EX-RIT, SYL-3 | — |
 | **M5 · Scelta e guida** | Scelta del gruppo di esercizi per la paziente, segno sulle foto delle azioni, guida illustrata per il caregiver | HOME-5, CARE-9, EX-5 | La paziente sceglie da sola un gruppo e la sessione finisce con un successo; il caregiver trova le risposte nella guida |
+| **M6 · Rifinitura dopo la prova** | Correzioni e miglioramenti che emergono dalle prove sul tablet e con la paziente | Requisiti esistenti indicati commit per commit | Ogni problema segnalato nella prova è corretto o ha una decisione scritta |
 
 La milestone 1 è il minimo che serve alla paziente per iniziare. Tutto il resto si decide dopo averla vista usare l'app per una settimana.
 
