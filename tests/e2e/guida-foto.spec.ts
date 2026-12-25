@@ -69,7 +69,7 @@ test('schermate della guida', async ({ page }, info) => {
 
   await primoAccesso(page);
   await page.getByRole('button', { name: 'Carica parole di prova' }).click();
-  await expect(page.getByRole('status')).toHaveText(/caricate: 158/, { timeout: 120_000 });
+  await expect(page.getByRole('status')).toHaveText(/caricate: 240/, { timeout: 120_000 });
   await page.waitForTimeout(1500);
   await foto(page, 'parole');
 

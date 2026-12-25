@@ -32,7 +32,7 @@ async function salvato(page: Page): Promise<boolean> {
 test('con la scelta accesa, la paziente sceglie «Frasi» o «Memoria» (HOME-5)', async ({ page }) => {
   await primoAccesso(page);
   await page.getByRole('button', { name: 'Carica parole di prova' }).click();
-  await expect(page.getByRole('status')).toHaveText('Parole di prova caricate: 158.', {
+  await expect(page.getByRole('status')).toHaveText('Parole di prova caricate: 240.', {
     timeout: 120_000,
   });
   await apriScheda(page, 'Impostazioni');

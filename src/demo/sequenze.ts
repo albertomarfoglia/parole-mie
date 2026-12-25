@@ -161,6 +161,146 @@ export const SEQUENZE_DEMO: readonly SequenzaDemo[] = [
       { etichetta: 'La pizza', openmoji: '1F355' },
     ],
   },
+  {
+    chiave: 'spesa',
+    titolo: 'Fare la spesa',
+    passi: [
+      { etichetta: 'La lista', openmoji: '1F4DD' },
+      { etichetta: 'Il carrello', openmoji: '1F6D2' },
+      { etichetta: 'Si paga', openmoji: '1F4B3' },
+      { etichetta: 'A casa', openmoji: '1F3E0' },
+    ],
+  },
+  {
+    chiave: 'torta',
+    titolo: 'Fare la torta',
+    passi: [
+      { etichetta: 'Le uova', openmoji: '1F95A' },
+      { etichetta: 'La farina', openmoji: '1F33E' },
+      { etichetta: 'In forno', openmoji: '1F525' },
+      { etichetta: 'La torta', openmoji: '1F382' },
+    ],
+  },
+  {
+    chiave: 'telefonare',
+    titolo: 'Telefonare',
+    passi: [
+      { etichetta: 'Il telefono', openmoji: '1F4F1' },
+      { etichetta: 'Il numero', openmoji: '1F522' },
+      { etichetta: 'Pronto!', openmoji: '1F4DE' },
+      { etichetta: 'Ciao!', openmoji: '1F44B' },
+    ],
+  },
+  {
+    chiave: 'lettera',
+    titolo: 'Spedire una lettera',
+    passi: [
+      { etichetta: 'La penna', openmoji: '1F58A' },
+      { etichetta: 'Si scrive', openmoji: '270D' },
+      { etichetta: 'La busta', openmoji: '2709' },
+      { etichetta: 'Alla posta', openmoji: '1F4EE' },
+    ],
+  },
+  {
+    chiave: 'uovo',
+    titolo: 'Cuocere un uovo',
+    passi: [
+      { etichetta: 'L’uovo', openmoji: '1F95A' },
+      { etichetta: 'La padella', openmoji: '1F373' },
+      { etichetta: 'Il sale', openmoji: '1F9C2' },
+      { etichetta: 'Nel piatto', openmoji: '1F37D' },
+    ],
+  },
+  {
+    chiave: 'insalata',
+    titolo: 'Fare l’insalata',
+    passi: [
+      { etichetta: 'La lattuga', openmoji: '1F96C' },
+      { etichetta: 'Si lava', openmoji: '1F6B0' },
+      { etichetta: 'Si taglia', openmoji: '1F52A' },
+      { etichetta: 'Nel piatto', openmoji: '1F957' },
+    ],
+  },
+  {
+    chiave: 'mare',
+    titolo: 'Andare al mare',
+    passi: [
+      { etichetta: 'Il costume', openmoji: '1F459' },
+      { etichetta: 'In auto', openmoji: '1F697' },
+      { etichetta: 'La spiaggia', openmoji: '1F3D6' },
+      { etichetta: 'Il bagno', openmoji: '1F30A' },
+    ],
+  },
+  {
+    chiave: 'compleanno',
+    titolo: 'La festa di compleanno',
+    passi: [
+      { etichetta: 'La torta', openmoji: '1F382' },
+      { etichetta: 'Le candeline', openmoji: '1F56F' },
+      { etichetta: 'Si soffia', openmoji: '1F4A8' },
+      { etichetta: 'Il regalo', openmoji: '1F381' },
+    ],
+  },
+  {
+    chiave: 'cane',
+    titolo: 'Portare fuori il cane',
+    passi: [
+      { etichetta: 'Il cane', openmoji: '1F415' },
+      { etichetta: 'Si esce', openmoji: '1F6AA' },
+      { etichetta: 'Al parco', openmoji: '1F333' },
+      { etichetta: 'A casa', openmoji: '1F3E0' },
+    ],
+  },
+  {
+    chiave: 'medicina',
+    titolo: 'Prendere la medicina',
+    passi: [
+      { etichetta: 'La pillola', openmoji: '1F48A' },
+      { etichetta: 'L’acqua', openmoji: '1F6B0' },
+      { etichetta: 'Si beve', openmoji: '1F964' },
+      { etichetta: 'Fatto!', openmoji: '2764' },
+    ],
+  },
+  {
+    chiave: 'piatti',
+    titolo: 'Lavare i piatti',
+    passi: [
+      { etichetta: 'I piatti', openmoji: '1F37D' },
+      { etichetta: 'Il sapone', openmoji: '1F9FC' },
+      { etichetta: 'L’acqua', openmoji: '1F6B0' },
+      { etichetta: 'Puliti!', openmoji: '1FAE7' },
+    ],
+  },
+  {
+    chiave: 'barba',
+    titolo: 'Farsi la barba',
+    passi: [
+      { etichetta: 'La schiuma', openmoji: '1F9F4' },
+      { etichetta: 'Il rasoio', openmoji: '1FA92' },
+      { etichetta: 'L’acqua', openmoji: '1F6B0' },
+      { etichetta: 'Lo specchio', openmoji: '1FA9E' },
+    ],
+  },
+  {
+    chiave: 'capelli',
+    titolo: 'Lavarsi i capelli',
+    passi: [
+      { etichetta: 'L’acqua', openmoji: '1F6BF' },
+      { etichetta: 'Lo shampoo', openmoji: '1F9F4' },
+      { etichetta: 'Si sciacqua', openmoji: '1F4A7' },
+      { etichetta: 'Il pettine', openmoji: '1FAAE' },
+    ],
+  },
+  {
+    chiave: 'treno',
+    titolo: 'Prendere il treno',
+    passi: [
+      { etichetta: 'Il biglietto', openmoji: '1F3AB' },
+      { etichetta: 'La stazione', openmoji: '1F689' },
+      { etichetta: 'Il treno', openmoji: '1F686' },
+      { etichetta: 'Si parte', openmoji: '1F44B' },
+    ],
+  },
 ];
 
 /** Nome del file audio di un passo, senza estensione. */
