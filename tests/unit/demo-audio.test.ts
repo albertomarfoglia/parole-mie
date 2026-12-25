@@ -7,7 +7,7 @@ import {
   DIALOGHI_DEMO,
   FRASI_DEMO,
 } from '../../src/demo/frasi';
-import { PAROLE_DEMO } from '../../src/demo/parole';
+import { chiaveAudioSillaba, PAROLE_DEMO } from '../../src/demo/parole';
 import { chiaveAudioPasso, SEQUENZE_DEMO } from '../../src/demo/sequenze';
 
 describe('audio delle parole, sequenze, frasi e dialoghi di prova', () => {
@@ -21,6 +21,10 @@ describe('audio delle parole, sequenze, frasi e dialoghi di prova', () => {
         [`${p.chiave}-sillaba`, p.sillabe[0]],
       ]),
     );
+    // Le sillabe dopo la prima, un file ciascuna (decisione J7).
+    for (const p of PAROLE_DEMO) {
+      for (const s of p.sillabe.slice(1)) attesi[chiaveAudioSillaba(s)] = s.toLowerCase();
+    }
     for (const q of SEQUENZE_DEMO) {
       q.passi.forEach((p, i) => (attesi[chiaveAudioPasso(q.chiave, i)] = p.etichetta));
     }

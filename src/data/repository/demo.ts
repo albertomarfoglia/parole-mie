@@ -4,7 +4,8 @@
  * `demo-<chiave>` (e `demo-seq-<chiave>`), così la base dati non cambia.
  * Togliendole si eliminano anche i loro progressi e tentativi.
  */
-import { PAROLE_DEMO, PREFISSO_DEMO, type ParolaDemo } from '../../demo/parole';
+import { chiaveAudioSillaba, PAROLE_DEMO, PREFISSO_DEMO, type ParolaDemo } from '../../demo/parole';
+import { idAudioSillabe } from '../../domain/sillabeAudio';
 import { DIALOGHI_DEMO, FRASI_DEMO, type DialogoDemo, type FraseDemo } from '../../demo/frasi';
 import { SEQUENZE_DEMO, type SequenzaDemo } from '../../demo/sequenze';
 import { progressoIniziale } from '../../domain/progresso';
@@ -17,6 +18,8 @@ export interface FileDemo {
   immagine: Blob;
   parola: Blob;
   sillaba: Blob;
+  /** Le sillabe dopo la prima, nell'ordine della parola (decisione J7); facoltative. */
+  altreSillabe?: Blob[];
 }
 
 export type CaricaFile = (parola: ParolaDemo) => Promise<FileDemo>;
@@ -241,6 +244,7 @@ export async function caricaParoleDemo(
       }
 
       const media: Media[] = [];
+      const sillabeSalvate = new Set<string>();
       const parole: Word[] = [];
       mancanti.forEach((p, i) => {
         const f = file[i] as FileDemo;
@@ -250,6 +254,15 @@ export async function caricaParoleDemo(
           { id: `${id}-parola`, kind: 'audio', mime: f.parola.type, blob: f.parola },
           { id: `${id}-sillaba`, kind: 'audio', mime: f.sillaba.type, blob: f.sillaba },
         );
+        // Le altre sillabe hanno un file per sillaba, condiviso fra le parole di prova.
+        const altre = f.altreSillabe?.map((blob, k) => {
+          const idSillaba = `${PREFISSO_DEMO}${chiaveAudioSillaba(p.sillabe[k + 1] ?? '')}`;
+          if (!sillabeSalvate.has(idSillaba)) {
+            sillabeSalvate.add(idSillaba);
+            media.push({ id: idSillaba, kind: 'audio', mime: blob.type, blob });
+          }
+          return idSillaba;
+        });
         parole.push({
           id,
           text: p.testo,
@@ -258,6 +271,7 @@ export async function caricaParoleDemo(
           imageId: `${id}-immagine`,
           audioWordId: `${id}-parola`,
           audioFirstSyllableId: `${id}-sillaba`,
+          ...(altre && altre.length > 0 ? { audioSyllableIds: [null, ...altre] } : {}),
           kind: p.tipo ?? 'noun',
           active: true,
           // Un millisecondo l'una dall'altra: negli elenchi restano nell'ordine del pacchetto.
@@ -315,7 +329,7 @@ export async function togliParoleDemo(db: ParoleMieDB): Promise<number> {
     const parole = await db.words.where('id').startsWith(PREFISSO_DEMO).toArray();
     const ids = parole.map((w) => w.id);
     const mediaIds = parole.flatMap((w) =>
-      [w.imageId, w.audioWordId, w.audioFirstSyllableId, w.videoId].filter(
+      [w.imageId, w.audioWordId, w.audioFirstSyllableId, w.videoId, ...idAudioSillabe(w)].filter(
         (m): m is string => m !== undefined,
       ),
     );

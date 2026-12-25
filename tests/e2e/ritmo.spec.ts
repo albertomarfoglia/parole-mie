@@ -9,6 +9,7 @@ import {
   controllaBersagli,
   controllaNessunRosso,
   primoAccesso,
+  registra,
 } from './supporto';
 
 test.setTimeout(180_000);
@@ -16,6 +17,19 @@ test.setTimeout(180_000);
 test('dalla fase 4 il caregiver attiva il ritmo e la parola con «Ancora» si canta', async ({
   page,
 }) => {
+  // Conta gli audio che partono: con le sillabe registrate, il canto ne fa sentire di più.
+  await page.addInitScript(() => {
+    const w = window as unknown as { audioPartiti: number };
+    w.audioPartiti = 0;
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
+      w.audioPartiti++;
+      return play.call(this);
+    };
+  });
+  const audioPartiti = () =>
+    page.evaluate(() => (window as unknown as { audioPartiti: number }).audioPartiti);
+
   await primoAccesso(page);
   for (const [testo, foto] of [
     ['caffè', 'tazza.png'],
@@ -24,6 +38,12 @@ test('dalla fase 4 il caregiver attiva il ritmo e la parola con «Ancora» si ca
     ['mela', 'mela.png'],
   ] as const) {
     await aggiungiParola(page, testo, foto);
+    // Anche la seconda sillaba, con la voce, per «Ritmo e melodia» (decisione J7).
+    await page.getByRole('listitem').filter({ hasText: testo }).click();
+    await expect(page.getByTestId('altre-sillabe')).toBeVisible();
+    await registra(page, /^Ascolta: Sillaba 2 /);
+    await page.getByRole('button', { name: 'Salva parola' }).click();
+    await expect(page.getByRole('heading', { name: 'Parole', exact: true })).toBeVisible();
   }
 
   await apriScheda(page, 'Impostazioni');
@@ -56,8 +76,15 @@ test('dalla fase 4 il caregiver attiva il ritmo e la parola con «Ancora» si ca
   await expect(page.getByRole('list', { name: 'Sillabe della parola' })).toBeVisible();
   await controllaBersagli(page, 'Ritmo e melodia');
   await controllaNessunRosso(page, 'Ritmo e melodia');
+  // In alto i tre passi, come segni: quello in corso è «Ascolta».
+  const segni = page.getByRole('list', { name: 'Passi dell’esercizio' });
+  await expect(segni.locator('[aria-current="step"]')).toHaveText('Ascolta');
+  const prima = await audioPartiti();
   await page.getByRole('button', { name: 'Ascolta' }).click();
   await page.getByRole('button', { name: 'Avanti' }).click({ timeout: 15_000 });
+  // Le due sillabe con la voce e poi la parola intera.
+  expect((await audioPartiti()) - prima).toBe(3);
+  await expect(segni.locator('[aria-current="step"]')).toHaveText('Insieme');
 
   await expect(schermo).toHaveAttribute('data-passo', 'insieme');
   await page.getByRole('button', { name: 'Tocca' }).click();

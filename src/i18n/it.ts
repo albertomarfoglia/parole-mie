@@ -138,6 +138,10 @@ export const testi = {
     ritmo: {
       tamburo: 'Tocca',
       sillabe: 'Sillabe della parola',
+      /** I tre passi, mostrati come segni e non come pulsanti (decisione J7). */
+      passi: { ascolta: 'Ascolta', insieme: 'Insieme', tocca: 'Tocca a te' },
+      /** Solo per gli screen reader. */
+      passiNome: 'Passi dell’esercizio',
     },
     ascolta: 'Ascolta',
     avanti: 'Avanti',
@@ -312,6 +316,12 @@ export const testi = {
       audio: 'Audio con la tua voce',
       parolaIntera: 'Parola intera',
       sillabaIniziale: 'Sillaba iniziale «{sillaba}»',
+      altreSillabe: 'Le altre sillabe',
+      altreSillabeNota:
+        '(facoltative: in «Ritmo e melodia» si cantano con la tua voce, in «Componi» si sentono quando lei le tocca)',
+      sillabaN: 'Sillaba {n} «{sillaba}»',
+      sillabeCambiate:
+        'Le sillabe sono cambiate: le registrazioni di quelle nuove vanno rifatte. Le vecchie si tolgono quando salvi.',
       attiva: 'Usa negli esercizi',
       salva: 'Salva parola',
       elimina: 'Elimina parola',

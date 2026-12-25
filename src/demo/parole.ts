@@ -582,3 +582,15 @@ export const PAROLE_DEMO: readonly ParolaDemo[] = [
 ];
 
 export const PREFISSO_DEMO = 'demo-';
+
+/**
+ * Nome del file audio di una sillaba di prova, dopo la prima (EX-RIT, SYL-2, decisione J7):
+ * `sil-<sillaba>`, con le lettere accentate scritte come codice. Ogni sillaba ha un file solo,
+ * anche se compare in più parole.
+ */
+export function chiaveAudioSillaba(sillaba: string): string {
+  const lettere = [...sillaba.toLowerCase()].map((c) =>
+    /[a-z]/.test(c) ? c : `_${(c.codePointAt(0) ?? 0).toString(16)}`,
+  );
+  return `sil-${lettere.join('')}`;
+}

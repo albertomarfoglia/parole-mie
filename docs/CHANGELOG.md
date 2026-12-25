@@ -5,6 +5,11 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
 ## [Non rilasciato]
 
 ### Aggiunto
+- **M6.1 · Voce sulle sillabe e passi di «Ritmo e melodia»**
+  - Nell'editor della parola, la riga facoltativa «Le altre sillabe» registra con la tua voce ogni sillaba dopo la prima. Se correggi le sillabe restano solo le registrazioni delle sillabe rimaste uguali, e l'editor lo dice (EX-RIT, SYL-2, decisione J7).
+  - «Ritmo e melodia» canta ogni sillaba registrata con la voce, sopra la nota più piana; senza registrazione resta la nota. In alto tre segni, non pulsanti, mostrano il passo in corso: «Ascolta», «Insieme», «Tocca a te».
+  - «Componi» fa sentire ogni tessera posata, non solo la prima (SYL-2).
+  - Parole di prova: 105 sillabe generate con Piper, un file per sillaba condiviso fra le parole (circa 420 KB).
 - Specifica dei requisiti (`docs/SPEC.md`), istruzioni per Claude Code (`CLAUDE.md`), prompt per milestone (`docs/PROMPTS.md`).
 - **M0 · Scheletro del progetto**
   - Vite 8 + Svelte 5 + TypeScript 6 in modalità strict; ESLint, Prettier e svelte-check in `npm run lint` (CODE-1).

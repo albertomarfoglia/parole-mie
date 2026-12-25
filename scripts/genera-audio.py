@@ -3,6 +3,8 @@
 Genera gli audio sintetici dell'app con Piper:
 - le etichette parlate dei pulsanti (A11Y-1) in public/audio/ui/<chiave>.opus;
 - parola e sillaba iniziale delle parole di prova in src/demo/audio/<chiave>-parola|sillaba.opus;
+- le altre sillabe delle parole di prova, una volta sola ciascuna, in src/demo/audio/sil-<sillaba>.opus
+  (per «Ritmo e melodia» e «Componi», decisione J7);
 - i passi delle sequenze di prova in src/demo/audio/seq-<sequenza>-<n>.opus;
 - le frasi e le battute dei dialoghi di prova in src/demo/audio/frase-<chiave>.opus e
   src/demo/audio/dia-<dialogo>-<n>.opus.
@@ -66,6 +68,12 @@ def testi_demo() -> dict[str, str]:
         "[[p.chiave + '-parola', p.testo], [p.chiave + '-sillaba', p.sillabe[0]]]))"
     )
     testi = leggi("./src/demo/parole.ts", espressione)
+    # Le sillabe dopo la prima, un file per sillaba (EX-RIT, SYL-2, decisione J7).
+    testi.update(leggi(
+        "./src/demo/parole.ts",
+        "Object.fromEntries(m.PAROLE_DEMO.flatMap(p => p.sillabe.slice(1).map(s => "
+        "[m.chiaveAudioSillaba(s), s.toLowerCase()])))",
+    ))
     # Passi delle sequenze di prova di «Metti in ordine» (COG-ORD).
     testi.update(leggi(
         "./src/demo/sequenze.ts",

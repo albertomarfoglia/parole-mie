@@ -93,12 +93,14 @@ export const NOTA_BASSA_HZ = 523.25;
  * feedback: si sente anche con i suoni spenti. Onda triangolare con un'armonica: un tono puro
  * sotto i 400 Hz, sull'altoparlante piccolo di un tablet, quasi non si sente.
  */
-export function notaCanto(alta: boolean, durataSecondi = 0.9): void {
+export function notaCanto(alta: boolean, durataSecondi = 0.9, sottoLaVoce = false): void {
   const c = ctx();
   if (!c) return;
   const f = alta ? NOTA_ALTA_HZ : NOTA_BASSA_HZ;
-  nota(c, f, 0, durataSecondi, 'triangle', 0.3);
-  nota(c, f * 2, 0, durataSecondi * 0.8, 'sine', 0.06);
+  // Sotto la voce di una sillaba registrata la nota resta, più piana, per dare la melodia.
+  const volume = sottoLaVoce ? 0.4 : 1;
+  nota(c, f, 0, durataSecondi, 'triangle', 0.3 * volume);
+  nota(c, f * 2, 0, durataSecondi * 0.8, 'sine', 0.06 * volume);
 }
 
 /**

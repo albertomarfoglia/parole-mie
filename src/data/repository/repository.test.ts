@@ -211,6 +211,47 @@ describe('parole', () => {
     expect(await leggiMedia(db, w.imageId)).toBeUndefined();
     expect(await leggiMedia(db, nuova.id)).toBeDefined();
   });
+
+  describe('registrazioni delle sillabe (decisione J7)', () => {
+    const audio = (n: string) => salvaMedia(db, 'audio', new Blob([n], { type: 'audio/ogg' }));
+
+    it('correggendo le sillabe restano solo quelle uguali, le altre si eliminano', async () => {
+      const [b, c] = [await audio('chie'), await audio('re')];
+      const w = await parolaDiProva({
+        text: 'bicchiere',
+        syllables: ['bic', 'chie', 're'],
+        audioSyllableIds: [null, b.id, c.id],
+      });
+      expect(await mediaInUso(db)).toContain(c.id);
+      const dopo = await aggiornaParola(db, w.id, { syllables: ['bic', 'chie', 'r', 'e'] });
+      expect(dopo.audioSyllableIds).toEqual([null, b.id, null, null]);
+      expect(await leggiMedia(db, b.id)).toBeDefined();
+      expect(await leggiMedia(db, c.id)).toBeUndefined();
+    });
+
+    it('le registrazioni mandate dall’editor si salvano così come sono', async () => {
+      const [b, c] = [await audio('ne'), await audio('ne-2')];
+      const w = await parolaDiProva({
+        text: 'pane',
+        syllables: ['pa', 'ne'],
+        audioSyllableIds: [null, b.id],
+      });
+      const dopo = await aggiornaParola(db, w.id, { audioSyllableIds: [null, c.id] });
+      expect(dopo.audioSyllableIds).toEqual([null, c.id]);
+      expect(await leggiMedia(db, b.id)).toBeUndefined();
+    });
+
+    it('eliminando la parola si eliminano anche le sue sillabe', async () => {
+      const b = await audio('ne');
+      const w = await parolaDiProva({
+        text: 'pane',
+        syllables: ['pa', 'ne'],
+        audioSyllableIds: [null, b.id],
+      });
+      await eliminaParola(db, w.id);
+      expect(await leggiMedia(db, b.id)).toBeUndefined();
+    });
+  });
 });
 
 describe('temi', () => {

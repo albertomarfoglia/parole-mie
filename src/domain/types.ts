@@ -35,6 +35,12 @@ export interface Word {
   /** -> Media, voce del caregiver */
   audioWordId?: string;
   audioFirstSyllableId?: string;
+  /**
+   * -> Media, una registrazione per sillaba, nello stesso ordine di `syllables` (EX-RIT, SYL-2,
+   * decisione J7). Facoltative; la prima sillaba usa `audioFirstSyllableId`, quindi al posto 0
+   * c'è sempre `null`, come per una sillaba non registrata.
+   */
+  audioSyllableIds?: (string | null)[];
   /** -> Media, per EX-AZI (verbi) */
   videoId?: string;
   kind: 'noun' | 'verb' | 'name';

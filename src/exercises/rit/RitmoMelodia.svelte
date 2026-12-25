@@ -5,16 +5,23 @@
   2. «Insieme»: il canto riparte e lei tocca il tamburo a ogni battito (ogni tocco va bene);
   3. «Tocca a te»: la dice da sola battendo il tamburo, poi «Detta!» o «Ancora».
   Alla fine la parola si vede e si sente (FB-1). Niente tempo da rispettare (A11Y-6).
+  Se il caregiver ha registrato le sillabe, a ogni battito si sente la sillaba sopra la nota,
+  più piana; senza registrazione resta la nota. In alto tre segni, che non sono pulsanti,
+  mostrano in quale passo si è: qui il tablet non ascolta, l'esito è «Detta!» o «Ancora».
 -->
 <script lang="ts">
   import SegnoAzione from '../../ui/components/SegnoAzione.svelte';
   import ArrowRight from '@lucide/svelte/icons/arrow-right';
   import Check from '@lucide/svelte/icons/check';
   import Drum from '@lucide/svelte/icons/drum';
+  import Speech from '@lucide/svelte/icons/speech';
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
   import Volume2 from '@lucide/svelte/icons/volume-2';
   import { onMount } from 'svelte';
-  import { fermaRiproduzione } from '../../audio/riproduttore';
+  import { fermaRiproduzione, riproduci } from '../../audio/riproduttore';
+  import { getDb } from '../../data/db';
+  import { leggiMedia } from '../../data/repository/media';
+  import { audioDellaSillaba } from '../../domain/sillabeAudio';
   import { battitoTamburo, notaCanto } from '../../audio/suoni';
   import { riproduciMedia } from '../../audio/voci';
   import type { EsitoEsercizio } from '../../domain/esercizi/esito';
@@ -59,12 +66,28 @@
   let colpi = $state(0);
   let chiuso = false;
   let timer: ReturnType<typeof setTimeout>[] = [];
+  /** Le voci delle sillabe, lette una volta sola, così partono puntuali sul battito. */
+  let voci: (Blob | undefined)[] = [];
+
+  /** I tre segni del passo: icona e nome, senza tocco. */
+  const SEGNI = [
+    { id: 'ascolta', icona: Volume2, nome: t.ritmo.passi.ascolta },
+    { id: 'insieme', icona: Drum, nome: t.ritmo.passi.insieme },
+    { id: 'tocca', icona: Speech, nome: t.ritmo.passi.tocca },
+  ] as const;
+  const segni = $derived(
+    SEGNI.filter((s) => passi.includes(s.id)).map((s) => ({
+      ...s,
+      stato: passo === s.id ? 'ora' : passi.indexOf(s.id) < indice ? 'fatto' : 'dopo',
+    })),
+  );
 
   const vediSillabe = $derived(passo === 'fine' || sillabeVisibili(livello, passo));
 
   function fermaCanto(): void {
     timer.forEach(clearTimeout);
     timer = [];
+    if (cantando) fermaRiproduzione();
     accesa = -1;
     cantando = false;
   }
@@ -79,7 +102,9 @@
           setTimeout(() => {
             if (chiuso) return;
             accesa = i;
-            notaCanto(n.alta);
+            const voce = voci[i];
+            notaCanto(n.alta, undefined, voce !== undefined);
+            if (voce) void riproduci(voce);
           }, n.inizioMs),
         );
       });
@@ -137,6 +162,12 @@
   }
 
   onMount(() => {
+    void Promise.all(
+      parola.syllables.map(async (_s, i) => {
+        const id = audioDellaSillaba(parola, i);
+        return id ? (await leggiMedia(getDb(), id))?.blob : undefined;
+      }),
+    ).then((v) => (voci = v));
     if (passi[0] === 'insieme') timer.push(setTimeout(() => void ascolta(), 600));
     return () => {
       chiuso = true;
@@ -146,6 +177,16 @@
 </script>
 
 <div class="ritmo" data-testid="ritmo" data-passo={passo}>
+  {#if passo !== 'fine'}
+    <ol class="segni" aria-label={t.ritmo.passiNome}>
+      {#each segni as s (s.id)}
+        <li class={['segno', s.stato]} aria-current={s.stato === 'ora' ? 'step' : undefined}>
+          <s.icona size={32} strokeWidth={2.5} aria-hidden="true" />
+          {s.nome}
+        </li>
+      {/each}
+    </ol>
+  {/if}
   <div class="foto">
     <ImmagineMedia sorgente={parola.imageId} alt="" />
     {#if parola.kind === 'verb'}<SegnoAzione />{/if}
@@ -208,6 +249,7 @@
     flex: 1;
     display: grid;
     grid-template-columns: minmax(240px, 0.7fr) 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
     gap: 32px;
     min-height: 0;
   }
@@ -335,10 +377,45 @@
     letter-spacing: 0.04em;
   }
 
+  /* I tre passi: segni, non pulsanti. Quello in corso è pieno, quelli fatti hanno la spunta. */
+  .segni {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    justify-content: center;
+    gap: var(--misura-spazio-min);
+  }
+
+  .segno {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 20px;
+    border-radius: 999px;
+    border: 3px solid var(--colore-bordo);
+    color: var(--colore-testo-secondario);
+    font-size: var(--misura-testo-etichetta);
+    font-weight: 700;
+  }
+
+  .segno.ora {
+    border-color: var(--colore-ascolto-forte);
+    background: var(--colore-ascolto-forte);
+    color: var(--colore-su-colore);
+  }
+
+  .segno.fatto {
+    border-color: var(--colore-ascolto-tinta);
+    background: var(--colore-ascolto-tinta);
+    color: var(--colore-ascolto-inchiostro);
+  }
+
   @media (orientation: portrait) {
     .ritmo {
       grid-template-columns: 1fr;
-      grid-template-rows: minmax(0, 0.8fr) auto;
+      grid-template-rows: auto minmax(0, 0.8fr) auto;
     }
   }
 </style>
