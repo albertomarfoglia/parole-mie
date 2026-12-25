@@ -87,6 +87,26 @@ describe('Dillo tu · «Facile» (aiuti decrescenti, E1)', () => {
   });
 });
 
+describe('Dillo tu · chiusura della sessione (FB-5, N1)', () => {
+  it('in «Facile» parte dal modello e il primo «Detta!» chiude con il successo', () => {
+    const s = inizioDilloTu('facile', true);
+    expect(s.aiuti).toBe(3);
+    expect(passoDilloTu(s, 'detta').esito).toEqual({ result: 'said', hintsUsed: 3 });
+  });
+
+  it('«Ancora» resta com’è: non detta, aiuto 3', () => {
+    expect(passoDilloTu(inizioDilloTu('facile', true), 'ancora').esito).toEqual({
+      result: 'again',
+      hintsUsed: 3,
+    });
+  });
+
+  it('in «Prova tu» non cambia nulla', () => {
+    const s = esegui(inizioDilloTu('prova', true), ['aiuto', 'detta']);
+    expect(s.esito).toEqual({ result: 'said', hintsUsed: 1 });
+  });
+});
+
 describe('Dillo tu · aiuti e livelli', () => {
   it('gli aiuti visibili sono cumulativi', () => {
     expect(aiutiVisibili(0)).toEqual({ sillaba: false, parolaScritta: false, modello: false });

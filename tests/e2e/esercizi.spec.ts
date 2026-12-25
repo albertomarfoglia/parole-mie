@@ -101,12 +101,10 @@ test('sessione completa: riscaldamento, Dillo tu, chiusura facile e fine session
   // Chiusura (FB-5, F1): una parola già detta, in «Facile», quindi con il modello già visibile.
   await expect(parola(7)).toBeVisible();
   await expect(page.getByTestId('aiuto-visibile')).toBeVisible();
-  // In «Facile» ogni «Detta!» toglie un aiuto (E1), fino alla risposta giusta.
-  for (let i = 0; i < 4 && (await risposta.count()) === 0; i++) {
-    await page.getByRole('button', { name: 'Detta!' }).click();
-    await page.waitForTimeout(300);
-  }
+  // Nella chiusura basta un «Detta!» (N1): non toglie un aiuto, chiude subito con il successo.
+  await page.getByRole('button', { name: 'Detta!' }).click();
   await expect(risposta).toHaveAttribute('data-esito', 'said');
+  await expect(page.getByRole('button', { name: 'Detta!' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Avanti' }).click();
 
   // Fine sessione (FB-4, FB-5): solo cose positive, mai errori.
