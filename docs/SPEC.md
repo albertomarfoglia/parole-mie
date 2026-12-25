@@ -135,7 +135,7 @@ Decisioni di M3 per questi esercizi:
 
 Decisione di M4 per EX-RIT (confermata il 2026-12-24):
 
-- **J7 · Ritmo e melodia.** Per ora su parole di 2–4 sillabe, non su frasi intere. Le sillabe si cantano su due note morbide generate dall'app (nessun file nuovo): alta sulla penultima sillaba, dove cade l'accento della maggior parte delle parole italiane, bassa sulle altre, una sillaba ogni 1,2 secondi. Tre passi, con una sola azione ciascuno: «Ascolta» (le sillabe si illuminano mentre si sentono, poi si sente la parola), «Insieme» (le note ripartono e lei tocca il tamburo a ogni battito; ogni tocco va bene, anche fuori tempo, A11Y-6), «Tocca a te» (la dice da sola battendo il tamburo, poi «Detta!» o «Ancora»; la risposta giusta si vede e si sente, FB-1). Livelli: 1 = sillabe scritte in tutti i passi; 2 = nel terzo passo solo la foto; 3 = si parte da «Insieme» e nel terzo passo solo la foto. Arriva nel secondo canale dalla fase 4, solo se il caregiver lo attiva (EX-4), per al massimo 2 parole del nucleo che hanno avuto «Ancora» o l'aiuto 3. Non muove le scatole (NAME-6).
+- **J7 · Ritmo e melodia.** Per ora su parole di 2–4 sillabe, non su frasi intere. Le sillabe si cantano su due note morbide generate dall'app (nessun file nuovo): alta sulla penultima sillaba, dove cade l'accento della maggior parte delle parole italiane, bassa sulle altre, una sillaba ogni 1,2 secondi. Tre passi, con una sola azione ciascuno: «Ascolta» (le sillabe si illuminano mentre si sentono, poi si sente la parola), «Insieme» (le note ripartono e lei tocca il tamburo a ogni battito; ogni tocco va bene, anche fuori tempo, A11Y-6), «Tocca a te» (la dice da sola battendo il tamburo, poi «Detta!» o «Ancora»; la risposta giusta si vede e si sente, FB-1). Livelli: 1 = sillabe scritte in tutti i passi; 2 = nel terzo passo solo la foto; 3 = si parte da «Insieme» e nel terzo passo solo la foto. Arriva nel secondo canale dalla fase 4, solo se il caregiver lo attiva (EX-4), per al massimo 2 parole del nucleo che hanno avuto «Ancora» o l'aiuto 3. Non muove le scatole (NAME-6). Aggiornata in M6: se il caregiver ha registrato le sillabe, a ogni battito si sente la sillaba con la sua voce sopra la nota, più piana; senza registrazione resta la sola nota. Le registrazioni sono facoltative, una per sillaba dopo la prima (la prima è quella dell'aiuto di «Dillo tu»); se le sillabe cambiano restano solo quelle delle sillabe uguali e nello stesso posto. Le parole di prova le hanno, generate con Piper, un file per sillaba. Le stesse registrazioni servono a «Componi» (SYL-2): ogni tessera posata fa sentire la sua sillaba. In alto tre segni, che non sono pulsanti, mostrano il passo in corso («Ascolta», «Insieme», «Tocca a te»): qui il tablet non ascolta, l'esito è solo «Detta!» o «Ancora».
 
 Rimane fuori, per ora, la **Semantic Feature Analysis**: funziona meglio nelle afasie fluenti lievi o moderate e si estende poco alle parole non allenate (Efstratiadou et al., JSLHR 2018). Ne entra solo un pezzo, come aiuto «a cosa serve?» dentro EX-NOM.
 
@@ -353,6 +353,7 @@ interface Word {
   imageId: string;       // -> Media
   audioWordId?: string;  // -> Media, voce del caregiver
   audioFirstSyllableId?: string;
+  audioSyllableIds?: (string | null)[]; // -> Media, una per sillaba, facoltative (decisione J7)
   videoId?: string;      // -> Media, per EX-AZI (verbi)
   kind: 'noun' | 'verb' | 'name';
   active: boolean;
@@ -455,6 +456,7 @@ Cinque milestone in sequenza; si passa alla successiva solo dopo la verifica.
 | **M3 · Verbi, frasi e dialoghi** | Azioni da video di famiglia, Chi fa cosa, dialoghi personali, Ascolta e fermati, Era questa?, agenda | EX-AZI, EX-FRA, EX-DIA, SCR-1–2, COG-ASF, COG-NBK, COG-4, CARE-8 | Il logopedista approva gli script scelti |
 | **M4 · Riconoscimento vocale (facoltativo)** | Vosk offline in Web Worker, grammatica ristretta, taratura con il caregiver; ritmo e melodia se indicato | ASR-1–4, PERF-4, EX-RIT, SYL-3 | — |
 | **M5 · Scelta e guida** | Scelta del gruppo di esercizi per la paziente, segno sulle foto delle azioni, guida illustrata per il caregiver | HOME-5, CARE-9, EX-5 | La paziente sceglie da sola un gruppo e la sessione finisce con un successo; il caregiver trova le risposte nella guida |
+| **M6 · Rifinitura dopo la prova** | Correzioni e miglioramenti che emergono dalle prove sul tablet e con la paziente | Requisiti esistenti indicati commit per commit | Ogni problema segnalato nella prova è corretto o ha una decisione scritta |
 
 La milestone 1 è il minimo che serve alla paziente per iniziare. Tutto il resto si decide dopo averla vista usare l'app per una settimana.
 

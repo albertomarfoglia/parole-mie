@@ -1,6 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { primoAccesso } from './supporto';
 
+// La prima installazione scarica tutta la precache (con le voci delle parole di prova): con
+// tutti i test in parallelo può superare i 30 s predefiniti.
+test.setTimeout(120_000);
+
 /** Attende che il service worker abbia finito la precache e controlli la pagina. */
 async function installaApp(page: import('@playwright/test').Page): Promise<void> {
   await page.goto('./');

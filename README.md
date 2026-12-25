@@ -57,7 +57,7 @@ La scheda «Guida» dell'area caregiver (CARE-9) usa schermate dell'app fatte co
 
 ### Etichette parlate
 
-Le poche frasi di feedback dette dalla voce sintetica (A11Y-1; i pulsanti non parlano) sono file Ogg Opus in `public/audio/ui/`, generati **sul computer di sviluppo** con [Piper](https://github.com/OHF-Voice/piper1-gpl) e inclusi nell'app: il tablet non fa sintesi vocale e non scarica nulla. I testi stanno in `etichetteParlate` dentro `src/i18n/it.ts`. Lo stesso script genera anche parola e sillaba iniziale delle parole di prova (`src/demo/parole.ts`). Se un testo cambia, un test fallisce finché non si rigenerano i file:
+Le poche frasi di feedback dette dalla voce sintetica (A11Y-1; i pulsanti non parlano) sono file Ogg Opus in `public/audio/ui/`, generati **sul computer di sviluppo** con [Piper](https://github.com/OHF-Voice/piper1-gpl) e inclusi nell'app: il tablet non fa sintesi vocale e non scarica nulla. I testi stanno in `etichetteParlate` dentro `src/i18n/it.ts`. Lo stesso script genera anche parola e sillaba iniziale delle parole di prova (`src/demo/parole.ts`) e, una volta sola ciascuna, le altre sillabe (`sil-<sillaba>.opus`), che servono a «Ritmo e melodia» e «Componi». Se un testo cambia, un test fallisce finché non si rigenerano i file:
 
 ```bash
 python3 -m venv ~/.venv-piper && ~/.venv-piper/bin/pip install piper-tts==1.9.2 soundfile==0.14.0 numpy

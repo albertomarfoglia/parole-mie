@@ -28,7 +28,13 @@ export async function mediaInUso(db: ParoleMieDB): Promise<Set<string>> {
     db.agenda.toArray(),
   ]);
   const ids = [
-    ...parole.flatMap((w) => [w.imageId, w.audioWordId, w.audioFirstSyllableId, w.videoId]),
+    ...parole.flatMap((w) => [
+      w.imageId,
+      w.audioWordId,
+      w.audioFirstSyllableId,
+      w.videoId,
+      ...(w.audioSyllableIds ?? []),
+    ]),
     ...temi.map((t) => t.imageId),
     ...sequenze.flatMap((s) => s.steps.flatMap((p) => [p.imageId, p.audioId])),
     ...frasi.map((f) => f.audioId),
@@ -41,7 +47,7 @@ export async function mediaInUso(db: ParoleMieDB): Promise<Set<string>> {
       ...((s as Partial<typeof s>).surprises ?? []).map((x) => x.mediaId),
     ]),
   ];
-  return new Set(ids.filter((id): id is string => id !== undefined && id !== ''));
+  return new Set(ids.filter((id): id is string => typeof id === 'string' && id !== ''));
 }
 
 /**

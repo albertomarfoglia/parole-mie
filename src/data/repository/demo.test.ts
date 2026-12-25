@@ -43,6 +43,26 @@ afterEach(async () => {
 });
 
 describe('parole di prova', () => {
+  it('le sillabe dopo la prima hanno un file ciascuna, condiviso fra le parole (J7)', async () => {
+    const conSillabe = (p: { sillabe: string[] }) =>
+      Promise.resolve({
+        immagine: new Blob(['img'], { type: 'image/webp' }),
+        parola: new Blob(['p'], { type: 'audio/ogg' }),
+        sillaba: new Blob(['s'], { type: 'audio/ogg' }),
+        altreSillabe: p.sillabe.slice(1).map((s) => new Blob([s], { type: 'audio/ogg' })),
+      });
+    await caricaParoleDemo(db, NOMI, conSillabe);
+    const nonna = await db.words.get(idParolaDemo('nonna'));
+    const mamma = await db.words.get(idParolaDemo('mamma'));
+    expect(nonna?.audioSyllableIds).toEqual([null, 'demo-sil-na']);
+    expect(mamma?.audioSyllableIds?.[1]).toBe('demo-sil-ma');
+    const nonno = await db.words.get(idParolaDemo('nonno'));
+    expect(nonno?.audioSyllableIds).toEqual([null, 'demo-sil-no']);
+    expect(await db.media.get('demo-sil-na')).toBeDefined();
+    await togliParoleDemo(db);
+    expect(await db.media.where('id').startsWith('demo-sil-').count()).toBe(0);
+  });
+
   it('si caricano nei temi giusti, con immagine, due audio e progresso', async () => {
     expect(await ciSonoParoleDemo(db)).toBe(false);
     expect(await caricaParoleDemo(db, NOMI, fileFinti)).toBe(PAROLE_DEMO.length);

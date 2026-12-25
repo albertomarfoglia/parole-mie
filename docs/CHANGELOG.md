@@ -5,6 +5,11 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
 ## [Non rilasciato]
 
 ### Aggiunto
+- **M6.1 · Voce sulle sillabe e passi di «Ritmo e melodia»**
+  - Nell'editor della parola, la riga facoltativa «Le altre sillabe» registra con la tua voce ogni sillaba dopo la prima. Se correggi le sillabe restano solo le registrazioni delle sillabe rimaste uguali, e l'editor lo dice (EX-RIT, SYL-2, decisione J7).
+  - «Ritmo e melodia» canta ogni sillaba registrata con la voce, sopra la nota più piana; senza registrazione resta la nota. In alto tre segni, non pulsanti, mostrano il passo in corso: «Ascolta», «Insieme», «Tocca a te».
+  - «Componi» fa sentire ogni tessera posata, non solo la prima (SYL-2).
+  - Parole di prova: 105 sillabe generate con Piper, un file per sillaba condiviso fra le parole (circa 420 KB).
 - Specifica dei requisiti (`docs/SPEC.md`), istruzioni per Claude Code (`CLAUDE.md`), prompt per milestone (`docs/PROMPTS.md`).
 - **M0 · Scheletro del progetto**
   - Vite 8 + Svelte 5 + TypeScript 6 in modalità strict; ESLint, Prettier e svelte-check in `npm run lint` (CODE-1).
@@ -171,6 +176,8 @@ Tutte le modifiche rilevanti al progetto. Formato ispirato a [Keep a Changelog](
 - Parole di prova portate da 16 a 80: 28 oggetti di casa, 28 cibi, 12 di famiglia e 12 fuori casa, con nuove icone OpenMoji e audio generati con Piper. Ogni immagine e ogni audio è ora un piccolo file a sé, caricato solo a richiesta, così nessun file si avvicina al limite di 2 MB della cache offline (PRIV-3, PERF-1, PERF-2).
 
 ### Corretto
+- Editor della parola: modificare una parola esistente e salvarla falliva sempre con «DataCloneError», perché le sillabe erano passate a IndexedDB come stato reattivo di Svelte. Ora si salva una copia semplice, e il test end-to-end del caregiver riapre e salva la parola (CARE-3).
+- «Ritmo e melodia»: il tamburo e le note del canto erano toni puri molto bassi (130, 262 e 330 Hz) e sull'altoparlante di un tablet quasi non si sentivano. Ora le note sono un'ottava più su, con un timbro più pieno e un volume più alto, e il tamburo è un colpo che scende di tono con un breve fruscio (EX-RIT, decisione J7).
 - «Leggiamo insieme»: sui tablet con lo schermo più basso la prima e l'ultima battuta non vengono più tagliate. In orizzontale «Ascolta» e «Avanti» stanno nella colonna della scena, i fumetti sono più compatti e, se le battute non c'entrano comunque, l'elenco segue da solo quella che si sente, senza scorrere a mano (EX-DIA, A11Y-3).
 - Impostazioni del caregiver: due caselle toccate in fretta non si sovrascrivono più (i salvataggi vanno in fila).
 - «Ascolta» durante la risposta giusta non viene più coperto dal complimento o da «Ci riproviamo insieme»: la sequenza audio automatica si ferma quando la paziente riascolta (FB-1, FB-3).

@@ -1,6 +1,7 @@
 <!--
   Aggiungi o modifica una parola (CARE-2, CARE-3, mockup 05): foto con ritaglio quadrato,
-  parola, tema, tipo, sillabe correggibili, audio della parola e della sillaba iniziale.
+  parola, tema, tipo, sillabe correggibili, audio della parola e della sillaba iniziale, e
+  facoltativamente delle altre sillabe (per «Ritmo e melodia» e «Componi», decisione J7).
 -->
 <script lang="ts">
   import Camera from '@lucide/svelte/icons/camera';
@@ -49,6 +50,23 @@
   let videoNuovo = false;
   let audioParolaNuovo = false;
   let audioSillabaNuovo = false;
+  /**
+   * Le altre sillabe, allineate a `sillabe` (al posto 0 c'è la sillaba iniziale, registrata
+   * sopra). Se le sillabe cambiano, restano solo le registrazioni delle sillabe rimaste uguali.
+   */
+  type AudioSillaba = { sillaba: string; blob?: Blob; id: string | null; nuovo: boolean };
+  let altre = $state<AudioSillaba[]>([]);
+  let sillabePerse = $state(false);
+
+  function impostaSillabe(nuove: string[]): void {
+    const prima = altre;
+    altre = nuove.map((s, i) => {
+      const a = prima[i];
+      return i > 0 && a?.sillaba === s ? a : { sillaba: s, id: null, nuovo: false };
+    });
+    if (prima.some((a, i) => i > 0 && a.blob && altre[i] !== a)) sillabePerse = true;
+    sillabe = nuove;
+  }
   let errori = $state<string[]>([]);
   let fotoErrore = $state(false);
   let salvataggio = $state(false);
@@ -71,6 +89,18 @@
       active = w.active;
       sillabe = [...w.syllables];
       sillabeManuali = true;
+      altre = await Promise.all(
+        w.syllables.map(async (s, i) => {
+          const idSillaba = i > 0 ? (w.audioSyllableIds?.[i] ?? null) : null;
+          const blob = idSillaba ? (await leggiMedia(db, idSillaba))?.blob : undefined;
+          return {
+            sillaba: s,
+            id: blob ? idSillaba : null,
+            nuovo: false,
+            ...(blob ? { blob } : {}),
+          };
+        }),
+      );
       audioParola = w.audioWordId ? (await leggiMedia(db, w.audioWordId))?.blob : undefined;
       audioSillaba = w.audioFirstSyllableId
         ? (await leggiMedia(db, w.audioFirstSyllableId))?.blob
@@ -83,7 +113,7 @@
     testo = nuovo;
     // Il testo nuovo ha sillabe nuove: la proposta automatica riparte.
     sillabeManuali = false;
-    sillabe = sillaba(nuovo);
+    impostaSillabe(sillaba(nuovo));
   }
 
   async function sceltaFoto(e: Event & { currentTarget: HTMLInputElement }): Promise<void> {
@@ -134,9 +164,16 @@
           ? await salvaNuovo('audio', audioSillaba)
           : esistente?.audioFirstSyllableId;
       const videoId = videoNuovo && video ? await salvaNuovo('video', video) : esistente?.videoId;
+      const audioSyllableIds: (string | null)[] = [];
+      for (const [i, a] of altre.entries()) {
+        audioSyllableIds.push(
+          i === 0 ? null : a.nuovo && a.blob ? await salvaNuovo('audio', a.blob) : a.id,
+        );
+      }
       const dati = {
         text: testo.trim(),
-        syllables: sillabeManuali ? sillabe : sillaba(testo.trim()),
+        // Le sillabe sono stato reattivo (un Proxy): IndexedDB vuole una copia semplice.
+        syllables: sillabeManuali ? $state.snapshot(sillabe) : sillaba(testo.trim()),
         themeId,
         imageId,
         kind,
@@ -144,6 +181,7 @@
         ...(audioWordId ? { audioWordId } : {}),
         ...(audioFirstSyllableId ? { audioFirstSyllableId } : {}),
         ...(videoId ? { videoId } : {}),
+        audioSyllableIds,
       };
       if (esistente) await aggiornaParola(db, esistente.id, dati);
       else await aggiungiParola(db, dati);
@@ -259,7 +297,7 @@
             {testo}
             {sillabe}
             oncambia={(s) => {
-              sillabe = s;
+              impostaSillabe(s);
               sillabeManuali = true;
             }}
           />
@@ -298,6 +336,26 @@
           }}
         />
       </div>
+
+      {#if altre.length > 1}
+        <div class="audio" data-testid="altre-sillabe">
+          <span class="etichetta">
+            {t.altreSillabe} <span class="nota">{t.altreSillabeNota}</span>
+          </span>
+          {#if sillabePerse}<p class="nota consiglio">{t.sillabeCambiate}</p>{/if}
+          {#each altre as a, i (`${i}-${a.sillaba}`)}
+            {#if i > 0}
+              <RegistraAudio
+                etichetta={fmt(t.sillabaN, { n: i + 1, sillaba: a.sillaba })}
+                audio={a.blob}
+                oncambia={(blob) => {
+                  altre[i] = { ...a, blob, nuovo: true };
+                }}
+              />
+            {/if}
+          {/each}
+        </div>
+      {/if}
     </section>
   </div>
 

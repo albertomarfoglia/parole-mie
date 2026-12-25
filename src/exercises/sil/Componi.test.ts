@@ -61,4 +61,26 @@ describe('Componi (EX-SIL)', () => {
     expect(festa.avviaFesta).toHaveBeenCalledWith('piccolo', contesto);
     expect(document.body).not.toHaveTextContent(/errore|sbagliat|no!/i);
   });
+
+  it('ogni tessera posata fa sentire la sua sillaba registrata, l’ultima la parola (J7)', async () => {
+    const pomodoro: Word = {
+      ...tazza,
+      id: 'pomodoro',
+      text: 'pomodoro',
+      syllables: ['po', 'mo', 'do', 'ro'],
+      audioSyllableIds: [null, 'audio-mo', null, 'audio-ro'],
+    };
+    render(Componi, { props: { parola: pomodoro, contesto, onesito: vi.fn(), onavanti: vi.fn() } });
+    vi.clearAllMocks();
+    for (const s of ['po', 'mo', 'do', 'ro']) {
+      await fireEvent.click(screen.getByRole('button', { name: `Sillaba ${s}` }));
+    }
+    // «do» non è registrata: si posa in silenzio (riproduciMedia senza audio non suona).
+    expect(voci.riproduciMedia.mock.calls.map((c) => (c as unknown[])[0])).toEqual([
+      'audio-sillaba',
+      'audio-mo',
+      undefined,
+      'audio-parola',
+    ]);
+  });
 });

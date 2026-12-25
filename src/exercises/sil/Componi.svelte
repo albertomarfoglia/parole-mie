@@ -2,7 +2,9 @@
   «Componi» (EX-SIL, SYL-2): la paziente tocca le sillabe nell'ordine giusto, sentendole.
   Senza errori (decisione H3): una tessera sbagliata non si muove e quella giusta si illumina,
   e conta come aiuto. A parola composta si sente la parola intera e si va avanti (FB-1).
-  Le parole hanno l'audio della sola sillaba iniziale: le altre tessere si posano in silenzio.
+  Ogni tessera posata fa sentire la sua sillaba, se il caregiver l'ha registrata (la prima è
+  quella dell'aiuto di «Dillo tu», decisione J7); senza registrazione si posa in silenzio.
+  L'ultima fa sentire la parola intera.
 -->
 <script lang="ts">
   import SegnoAzione from '../../ui/components/SegnoAzione.svelte';
@@ -18,6 +20,7 @@
     passoComponi,
     type StatoComponi,
   } from '../../domain/esercizi/componi';
+  import { audioDellaSillaba } from '../../domain/sillabeAudio';
   import type { Word } from '../../domain/types';
   import { fmt, testi } from '../../i18n/it';
   import BigButton from '../../ui/components/BigButton.svelte';
@@ -48,7 +51,7 @@
     stato = passoComponi(stato, parola.syllables, i);
     if (stato.messe === prima) return;
     if (!stato.finito) {
-      if (prima === 0) void riproduciMedia(parola.audioFirstSyllableId);
+      void riproduciMedia(audioDellaSillaba(parola, prima));
       return;
     }
     const esito = esitoComponi(stato);

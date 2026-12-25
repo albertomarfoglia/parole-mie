@@ -1,5 +1,6 @@
 import { progressoIniziale } from '../../domain/progresso';
 import { sillaba, sillabeCoerenti } from '../../domain/sillabe';
+import { allineaAudioSillabe, audioSillabeTolti, idAudioSillabe } from '../../domain/sillabeAudio';
 import type { Sentence, Word } from '../../domain/types';
 import { nuovoId, type ParoleMieDB } from '../db';
 import { leggiImpostazioni } from './impostazioni';
@@ -58,6 +59,15 @@ export async function aggiornaParola(
         modifiche.syllables ??
         (testoCambiato ? sillaba(modifiche.text ?? prima.text) : prima.syllables),
     };
+    // Se le sillabe cambiano e chi modifica non manda le registrazioni nuove, restano solo
+    // quelle delle sillabe rimaste uguali (decisione J7).
+    if (modifiche.audioSyllableIds === undefined && prima.audioSyllableIds) {
+      dopo.audioSyllableIds = allineaAudioSillabe(
+        prima.syllables,
+        dopo.syllables,
+        prima.audioSyllableIds,
+      );
+    }
     verificaSillabe(dopo);
     await db.words.put(dopo);
     // Una foto o un audio sostituiti non servono più.
@@ -66,6 +76,7 @@ export async function aggiornaParola(
       prima.audioWordId,
       prima.audioFirstSyllableId,
       prima.videoId,
+      ...audioSillabeTolti(prima.audioSyllableIds, dopo.audioSyllableIds),
     ]);
     return dopo;
   });
@@ -111,6 +122,7 @@ export async function eliminaParola(db: ParoleMieDB, id: string): Promise<void> 
       parola.audioWordId,
       parola.audioFirstSyllableId,
       parola.videoId,
+      ...idAudioSillabe(parola),
     ]);
   });
 }

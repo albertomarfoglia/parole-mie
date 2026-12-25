@@ -4,7 +4,7 @@
  */
 import type { FileDemo, FileDialogoDemo, FileSequenzaDemo } from '../data/repository/demo';
 import { chiaveAudioBattuta, chiaveAudioFrase, type DialogoDemo, type FraseDemo } from './frasi';
-import type { ParolaDemo } from './parole';
+import { chiaveAudioSillaba, type ParolaDemo } from './parole';
 import { chiaveAudioPasso, type SequenzaDemo } from './sequenze';
 
 const LATO = 1024;
@@ -60,10 +60,13 @@ export async function fileDialogoNelBrowser(d: DialogoDemo): Promise<FileDialogo
 }
 
 export async function fileDemoNelBrowser(p: ParolaDemo): Promise<FileDemo> {
-  const { audioDi, svgDi } = await import('./file');
+  const { audioDi, audioDiPasso, svgDi } = await import('./file');
   return {
     immagine: await svgInWebp(await svgDi(p)),
     parola: await audioDi(p, 'parola'),
     sillaba: await audioDi(p, 'sillaba'),
+    altreSillabe: await Promise.all(
+      p.sillabe.slice(1).map((s) => audioDiPasso(chiaveAudioSillaba(s))),
+    ),
   };
 }

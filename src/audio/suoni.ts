@@ -11,14 +11,21 @@ function ctx(): AudioContext | undefined {
   return contesto;
 }
 
-function nota(c: AudioContext, frequenza: number, inizio: number, durata: number): void {
+function nota(
+  c: AudioContext,
+  frequenza: number,
+  inizio: number,
+  durata: number,
+  forma: OscillatorType = 'sine',
+  picco = 0.12,
+): void {
   const osc = c.createOscillator();
   const volume = c.createGain();
-  osc.type = 'sine';
+  osc.type = forma;
   osc.frequency.value = frequenza;
   const t = c.currentTime + inizio;
   volume.gain.setValueAtTime(0, t);
-  volume.gain.linearRampToValueAtTime(0.12, t + 0.03);
+  volume.gain.linearRampToValueAtTime(picco, t + 0.03);
   volume.gain.exponentialRampToValueAtTime(0.001, t + durata);
   osc.connect(volume).connect(c.destination);
   osc.start(t);
@@ -76,20 +83,57 @@ export function avviaRumore(): () => void {
   };
 }
 
+/** Note del canto: un'ottava sopra il Do centrale, dove l'altoparlante di un tablet suona bene. */
+export const NOTA_ALTA_HZ = 659.25;
+export const NOTA_BASSA_HZ = 523.25;
+
 /**
  * «Ritmo e melodia» (EX-RIT, decisione J7): una sillaba cantata su due note morbide,
  * alta (Mi) sull'accento e bassa (Do) sulle altre. È il contenuto dell'esercizio, non un
- * feedback: si sente anche con i suoni spenti.
+ * feedback: si sente anche con i suoni spenti. Onda triangolare con un'armonica: un tono puro
+ * sotto i 400 Hz, sull'altoparlante piccolo di un tablet, quasi non si sente.
  */
-export function notaCanto(alta: boolean, durataSecondi = 0.9): void {
+export function notaCanto(alta: boolean, durataSecondi = 0.9, sottoLaVoce = false): void {
   const c = ctx();
   if (!c) return;
-  nota(c, alta ? 329.63 : 261.63, 0, durataSecondi);
+  const f = alta ? NOTA_ALTA_HZ : NOTA_BASSA_HZ;
+  // Sotto la voce di una sillaba registrata la nota resta, più piana, per dare la melodia.
+  const volume = sottoLaVoce ? 0.4 : 1;
+  nota(c, f, 0, durataSecondi, 'triangle', 0.3 * volume);
+  nota(c, f * 2, 0, durataSecondi * 0.8, 'sine', 0.06 * volume);
 }
 
-/** Tocco sul tamburo: un colpo basso e breve. */
+/**
+ * Tocco sul tamburo: un colpo che scende di tono, più un breve fruscio come la pelle battuta.
+ * Il fruscio sta fra 1 e 3 kHz, così il colpo si sente anche dove i bassi non arrivano.
+ */
 export function battitoTamburo(): void {
   const c = ctx();
   if (!c) return;
-  nota(c, 130.81, 0, 0.2);
+  const t = c.currentTime;
+  const osc = c.createOscillator();
+  const corpo = c.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(320, t);
+  osc.frequency.exponentialRampToValueAtTime(140, t + 0.18);
+  corpo.gain.setValueAtTime(0.5, t);
+  corpo.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+  osc.connect(corpo).connect(c.destination);
+  osc.start(t);
+  osc.stop(t + 0.3);
+
+  const durata = 0.05;
+  const buffer = c.createBuffer(1, Math.ceil(c.sampleRate * durata), c.sampleRate);
+  const dati = buffer.getChannelData(0);
+  for (let i = 0; i < dati.length; i++) dati[i] = Math.random() * 2 - 1;
+  const fruscio = c.createBufferSource();
+  fruscio.buffer = buffer;
+  const filtro = c.createBiquadFilter();
+  filtro.type = 'bandpass';
+  filtro.frequency.value = 2000;
+  const volume = c.createGain();
+  volume.gain.setValueAtTime(0.25, t);
+  volume.gain.exponentialRampToValueAtTime(0.001, t + durata);
+  fruscio.connect(filtro).connect(volume).connect(c.destination);
+  fruscio.start(t);
 }
