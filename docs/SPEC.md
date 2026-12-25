@@ -282,6 +282,7 @@ Decisioni di M7 per lo smartphone (approvate il 2026-12-25):
 Decisioni di M8 (approvate il 2026-12-25):
 
 - **N1 · La chiusura chiude al primo «Detta!».** Nell'ultima parola della sessione (FB-5), anche in «Facile» basta un «Detta!»: la parola si chiude subito con il successo e la risposta giusta. Togliere un aiuto dopo «Detta!» faceva comparire la sillaba e la faceva sentire, come se la paziente avesse toccato «Aiuto». Nelle altre parole «Facile» resta com'è (decisione E1); «Ancora» non cambia.
+- **N2 · Frasi di tutti i giorni.** In «Chi fa cosa» la scena dev'essere quella che la paziente si aspetta nella vita di casa: chi fa l'azione è di solito un familiare, e una persona con un mestiere (dottore, infermiera, poliziotto) fa solo un'azione del suo lavoro («Il poliziotto guida l'auto», non «Il dottore guida l'autobus»). Anche l'azione e l'oggetto vanno insieme in modo naturale («ascolta la radio», non «ascolta la chitarra»). Vale per le frasi di prova, controllate da un test, e come consiglio per quelle del caregiver; si aggiunge alla regola di I3 sulle foto sbagliate.
 
 ### 9.2 Offline e prestazioni (PERF)
 

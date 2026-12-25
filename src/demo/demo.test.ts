@@ -27,6 +27,19 @@ describe('pacchetto dimostrativo', () => {
     expect(new Set(SEQUENZE_DEMO.map((q) => q.chiave)).size).toBe(14);
   });
 
+  it('chi ha un mestiere fa solo le azioni del suo lavoro; gli altri sono familiari (N2)', () => {
+    const famiglia = ['nonna', 'nonno', 'mamma', 'papa', 'nipote'];
+    const delMestiere: Readonly<Record<string, readonly string[]>> = {
+      poliziotto: ['guidare'],
+      dottore: [],
+      infermiera: [],
+    };
+    for (const f of FRASI_DEMO) {
+      if (famiglia.includes(f.chi)) continue;
+      expect(delMestiere[f.chi] ?? [], f.testo).toContain(f.azione);
+    }
+  });
+
   it.each(FRASI_DEMO.map((f) => [f.testo, f]))(
     'frase «%s»: persona, azione e oggetto del pacchetto, con audio (EX-FRA)',
     async (_, f) => {
