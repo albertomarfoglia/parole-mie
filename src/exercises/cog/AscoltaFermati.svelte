@@ -19,6 +19,7 @@
     esitoAscolto,
     INTERVALLO_PER_LIVELLO,
     persi,
+    personeDellaRegola,
     preparaSerie,
     toccaEccola,
     type StatoAscolto,
@@ -45,8 +46,6 @@
 
   let { parole, temi, livello, contesto, inPausa = false, onesito, onavanti }: Props = $props();
   const t = testi.esercizi;
-  /** Persone mostrate nella regola, in alto. */
-  const PERSONE_NELLA_REGOLA = 4;
 
   // La sessione rimonta il componente a ogni giro: le props non cambiano durante l'esercizio.
   // svelte-ignore state_referenced_locally
@@ -54,7 +53,7 @@
   // svelte-ignore state_referenced_locally
   const intervallo = INTERVALLO_PER_LIVELLO[livello];
   // svelte-ignore state_referenced_locally
-  const persone = parole.filter((p) => p.kind === 'name').slice(0, PERSONE_NELLA_REGOLA);
+  const persone = personeDellaRegola(serie, parole);
   // svelte-ignore state_referenced_locally
   const tema = temi.find((x) => x.id === serie.tema);
 

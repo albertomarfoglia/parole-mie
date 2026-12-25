@@ -108,8 +108,10 @@ test('Ascolta e fermati: parte quando vuole lei, nessuna penalità (COG-ASF)', a
   await preparaCognitivi(page, '2026-12-25', [['Ascolta e fermati', 'COG-ASF']]);
   const ascolta = page.getByTestId('ascolta-fermati');
   await expect(ascolta).toHaveAttribute('data-fase', 'pronti');
-  // La regola mostra le persone di famiglia del pacchetto di prova.
-  await expect(page.getByText('mamma', { exact: true })).toBeVisible();
+  // La regola mostra 4 persone, fra cui tutte quelle che passeranno nella serie.
+  const regola = page.locator('.regola .bersaglio .etichetta');
+  await expect(regola).toHaveCount(4);
+  const nellaRegola = await regola.allTextContents();
   await controllaBersagli(page, 'Ascolta e fermati');
   await controllaNessunRosso(page, 'Ascolta e fermati');
   await page.getByRole('button', { name: 'Ascolta', exact: true }).click();
@@ -119,6 +121,10 @@ test('Ascolta e fermati: parte quando vuole lei, nessuna penalità (COG-ASF)', a
   await page.getByRole('button', { name: 'Eccola!' }).click();
   await expect(ascolta).toHaveAttribute('data-fase', 'fine', { timeout: 40_000 });
   await expect(page.getByText(/errore|sbagli/i)).toHaveCount(0);
+  // I nomi passati senza tocco erano tutti nella regola (COG-ASF).
+  const mancati = await page.locator('.mancati .etichetta').allTextContents();
+  expect(mancati.length).toBeGreaterThan(0);
+  for (const nome of mancati) expect(nellaRegola).toContain(nome);
   await controllaNessunRosso(page, 'Ascolta e fermati alla fine');
   await page.getByRole('button', { name: 'Avanti' }).click();
   // La serie dopo aspetta di nuovo che sia lei a partire.

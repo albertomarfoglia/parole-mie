@@ -5,6 +5,7 @@ import {
   esitoAscolto,
   PAROLE_PER_SERIE,
   persi,
+  personeDellaRegola,
   preparaSerie,
   puoiAscoltareEFermarti,
   toccaEccola,
@@ -46,6 +47,37 @@ describe('Ascolta e fermati (COG-ASF, decisione I5)', () => {
     expect(
       s.bersagli.every((i) => s.parole[i]?.kind === 'name' || s.parole[i]?.themeId === 'casa'),
     ).toBe(true);
+  });
+
+  it('la regola mostra sempre le persone che passano nella serie', () => {
+    const tante = [
+      ...['mamma', 'papà', 'nonna', 'nonno', 'poliziotto', 'infermiera', 'zia'].map((id) =>
+        parola(id, 'name', 'famiglia'),
+      ),
+      ...casa,
+      ...cibo,
+    ];
+    for (let seme = 1; seme < 30; seme++) {
+      const s = preparaSerie(tante, 1, conSeme(seme));
+      const regola = personeDellaRegola(s, tante);
+      expect(regola).toHaveLength(4);
+      for (const i of s.bersagli) expect(regola).toContain(s.parole[i]);
+      // Nell'ordine dell'elenco: l'ordine non svela quando passano.
+      expect(regola).toEqual(tante.filter((p) => regola.includes(p)));
+    }
+  });
+
+  it('al livello 3 nella regola restano solo le persone, il tema è a parte', () => {
+    const s = preparaSerie(tutte, 3, conSeme(5));
+    const regola = personeDellaRegola(s, tutte);
+    expect(regola.every((p) => p.kind === 'name')).toBe(true);
+    expect(regola).toHaveLength(4);
+  });
+
+  it('senza voce una persona non entra nella regola', () => {
+    const muta: ParolaAscolto = { id: 'zio', kind: 'name', themeId: 'famiglia' };
+    const regola = personeDellaRegola({ parole: [], bersagli: [] }, [muta, ...persone]);
+    expect(regola).toEqual(persone);
   });
 
   it('un tocco coglie il bersaglio appena passato; fuori tempo non conta', () => {
