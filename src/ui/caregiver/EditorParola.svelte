@@ -136,7 +136,8 @@
       const videoId = videoNuovo && video ? await salvaNuovo('video', video) : esistente?.videoId;
       const dati = {
         text: testo.trim(),
-        syllables: sillabeManuali ? sillabe : sillaba(testo.trim()),
+        // Le sillabe sono stato reattivo (un Proxy): IndexedDB vuole una copia semplice.
+        syllables: sillabeManuali ? $state.snapshot(sillabe) : sillaba(testo.trim()),
         themeId,
         imageId,
         kind,

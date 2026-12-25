@@ -60,4 +60,9 @@ test('il caregiver sceglie il PIN e aggiunge una parola completa (CARE-1, CARE-2
     return { tipo: blob.type, l: img.naturalWidth, a: img.naturalHeight };
   });
   expect(foto).toEqual({ tipo: 'image/webp', l: 900, a: 900 });
+
+  // Riaperta e salvata, la parola si salva (CARE-3): le sillabe reattive vanno copiate.
+  await page.getByRole('button', { name: 'Salva parola' }).click();
+  await expect(page.getByRole('heading', { name: 'Parole', exact: true })).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: 'caffè' })).toBeVisible();
 });
