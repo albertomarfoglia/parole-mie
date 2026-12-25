@@ -182,7 +182,9 @@
       {#each segni as s (s.id)}
         <li class={['segno', s.stato]} aria-current={s.stato === 'ora' ? 'step' : undefined}>
           <span class="nome-passo">
-            <s.icona size={30} strokeWidth={2.5} aria-hidden="true" />{s.nome}
+            <s.icona size={30} strokeWidth={2.5} aria-hidden="true" /><span class="testo-passo">
+              {s.nome}
+            </span>
           </span>
         </li>
       {/each}
@@ -432,6 +434,83 @@
     .ritmo {
       grid-template-columns: 1fr;
       grid-template-rows: auto minmax(0, 0.8fr) auto;
+    }
+  }
+
+  /*
+   * Smartphone (A11Y-9, decisione L1): dei passi si legge solo quello in corso (gli altri
+   * restano icone), tamburo e sillabe più piccoli, «Detta!» e «Ancora» affiancati con l'icona sopra.
+   */
+  @media (max-width: 599px) {
+    .ritmo {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: 12px;
+    }
+
+    .segni {
+      gap: 8px;
+    }
+
+    .segno + .segno::before {
+      margin-right: 8px;
+    }
+
+    .segno:not(.ora) .testo-passo {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .foto {
+      padding: 12px;
+    }
+
+    .lavoro {
+      gap: var(--misura-spazio-min);
+    }
+
+    .sillaba {
+      min-width: 80px;
+      min-height: 72px;
+      padding: 0 8px;
+    }
+
+    .sillaba.alta {
+      margin-bottom: 20px;
+    }
+
+    .tamburo {
+      width: 136px;
+      height: 136px;
+      gap: 4px;
+    }
+
+    .tamburo :global(svg) {
+      width: 52px;
+      height: 52px;
+    }
+
+    .azioni {
+      align-self: stretch;
+    }
+
+    .azioni :global(.big-button) {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .azioni :global(.big-button:not(:only-child)) {
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 12px;
+    }
+
+    .azioni :global(.big-button:not(:only-child) svg) {
+      width: 32px;
+      height: 32px;
     }
   }
 </style>

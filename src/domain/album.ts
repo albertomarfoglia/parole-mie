@@ -8,6 +8,8 @@ import { GIORNI_PER_CONQUISTA, eConquistata } from './conquista';
 import type { Word, WordProgress } from './types';
 
 export const FIGURINE_PER_PAGINA = 8;
+/** Sullo smartphone l'album mostra 2 × 2 figurine per pagina (A11Y-9, decisione L1). */
+export const FIGURINE_PER_PAGINA_TELEFONO = 4;
 
 export interface Figurina<T> {
   parola: T;

@@ -171,6 +171,7 @@
   }
 
   .ascolto {
+    flex: none;
     width: var(--misura-bersaglio-min);
     height: var(--misura-bersaglio-min);
     border: none;

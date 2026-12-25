@@ -353,4 +353,57 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
+
+  /* Smartphone (A11Y-9, decisione L1): parole da ascoltare 2 per riga, pulsante grande a misura. */
+  @media (max-width: 599px) {
+    .ascolta-fermati {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .regola,
+    .azione {
+      padding: 12px 16px;
+      gap: 12px;
+    }
+
+    .titolo {
+      font-size: 28px;
+    }
+
+    .titolo :global(svg) {
+      width: 32px;
+      height: 32px;
+      flex: none;
+    }
+
+    /* Etichette con una piccola foto accanto, che vanno a capo da sole. */
+    .bersagli,
+    .bersagli.mancati {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .bersaglio,
+    .mancati .bersaglio {
+      flex-direction: row;
+      gap: 6px;
+      padding: 4px 10px 4px 6px;
+    }
+
+    .bersaglio :global(img),
+    .bersaglio :global(.vuota) {
+      width: 36px;
+      flex: none;
+    }
+
+    .grande :global(.big-button) {
+      min-width: 0;
+      width: 100%;
+      min-height: 120px;
+      font-size: 36px;
+    }
+  }
 </style>

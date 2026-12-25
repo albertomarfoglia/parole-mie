@@ -151,7 +151,7 @@
   </header>
 
   <div class="griglia">
-    <section class="scheda">
+    <section class={['scheda', { 'con-impegno': prossimo }]}>
       <ProgressRing
         valore={minutiOggi}
         massimo={traguardo}
@@ -349,6 +349,69 @@
     .griglia {
       grid-template-columns: 1fr;
       grid-template-rows: auto 1fr;
+    }
+  }
+
+  /* Smartphone (A11Y-9, decisione L1): tutto in colonna, anello più piccolo, niente scorrimento. */
+  @media (max-width: 599px) {
+    .home {
+      height: 100dvh;
+      min-height: 0;
+      padding: 16px 24px 24px;
+      gap: 16px;
+    }
+
+    h1 {
+      font-size: 44px;
+    }
+
+    .griglia {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+      min-height: 0;
+    }
+
+    .scheda {
+      padding: 16px;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .scheda :global(.anello) {
+      width: 170px !important;
+      height: 170px !important;
+    }
+
+    /* Con un impegno di oggi l'altezza non basta: la settimana lascia il posto all'impegno. */
+    .con-impegno :global(.anello) {
+      width: 150px !important;
+      height: 150px !important;
+    }
+
+    .con-impegno :global(.settimana) {
+      display: none;
+    }
+
+    .oggi {
+      gap: 12px;
+      padding: 8px 12px;
+    }
+
+    .oggi :global(.foto-oggi) {
+      width: 56px;
+    }
+
+    .cosa {
+      font-size: 28px;
+    }
+
+    .azioni {
+      gap: 24px;
+      min-height: 0;
+    }
+
+    .azioni > :global(.big-button) {
+      font-size: 36px;
     }
   }
 </style>

@@ -438,4 +438,73 @@
       flex: 1;
     }
   }
+
+  /*
+   * Smartphone (A11Y-9, decisione L1): scena piccola, pulsanti in due colonne con l'icona sopra
+   * la parola; con tre pulsanti il primo occupa tutta la riga.
+   */
+  @media (max-width: 599px) {
+    .dialogo {
+      gap: 12px;
+    }
+
+    .scena {
+      padding: 8px 16px;
+      gap: 12px;
+    }
+
+    .foto {
+      max-width: 56px;
+    }
+
+    .titolo,
+    .invito {
+      font-size: 28px;
+    }
+
+    .corpo {
+      gap: 12px;
+    }
+
+    .battute {
+      gap: 8px;
+    }
+
+    .fumetto {
+      max-width: 100%;
+      padding: 8px 16px;
+      border-radius: 20px;
+    }
+
+    .solo-foto {
+      width: 96px;
+    }
+
+    .azioni {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--misura-spazio-min);
+    }
+
+    .azioni :global(.big-button) {
+      width: 100%;
+      min-width: 0;
+      min-height: var(--misura-bersaglio-min);
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 12px;
+    }
+
+    .azioni :global(.big-button svg) {
+      width: 32px;
+      height: 32px;
+    }
+
+    .azioni :global(.big-button:only-child),
+    .azioni :global(.big-button:first-child:nth-last-child(3)) {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      gap: 16px;
+    }
+  }
 </style>

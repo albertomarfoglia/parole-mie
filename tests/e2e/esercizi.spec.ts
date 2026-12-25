@@ -134,11 +134,20 @@ test('sessione completa: riscaldamento, Dillo tu, chiusura facile e fine session
   await expect(page.getByRole('heading', { name: 'I miei progressi' })).toBeVisible();
   await expect(page.getByTestId('ore')).toContainText('su 50');
   await expect(page.getByTestId('conquistate')).toContainText('0');
+  await controllaBersagli(page, 'Progressi');
+  await controllaNessunRosso(page, 'Progressi');
+  // Sullo smartphone l'album si apre a parte con «Album» (A11Y-9, decisione L1).
+  const apriAlbum = page.getByRole('button', { name: 'Album', exact: true });
+  const telefono = await apriAlbum.isVisible();
+  if (telefono) await apriAlbum.click();
   // Album (PROG-4, H5): le parole non ancora conquistate ci sono, in grigio.
   await expect(page.getByTestId('album').getByRole('listitem')).toHaveCount(4);
   await expect(page.locator('[data-conquistata="false"]')).toHaveCount(4);
-  await controllaBersagli(page, 'Progressi');
-  await controllaNessunRosso(page, 'Progressi');
+  if (telefono) {
+    await controllaBersagli(page, 'Album');
+    await page.getByRole('button', { name: 'Indietro' }).click();
+    await expect(page.getByRole('heading', { name: 'I miei progressi' })).toBeVisible();
+  }
   await page.getByRole('button', { name: 'Indietro' }).click();
   await expect(page.getByRole('button', { name: 'Allenati' })).toBeVisible();
 

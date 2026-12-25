@@ -53,6 +53,18 @@
     box-sizing: border-box;
   }
 
+  /* Smartphone (A11Y-9): sette giorni in una riga anche a 360 px. */
+  @media (max-width: 599px) {
+    .settimana {
+      gap: 6px;
+    }
+
+    .giorno {
+      min-width: 30px;
+      font-size: 20px;
+    }
+  }
+
   .praticato {
     background: var(--colore-primario);
     color: var(--colore-su-colore);

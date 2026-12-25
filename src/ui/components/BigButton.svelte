@@ -114,4 +114,17 @@
     background: var(--colore-cognitivo);
     color: var(--colore-su-colore);
   }
+
+  /* Smartphone (A11Y-9): stessa altezza minima, meno spazio interno. */
+  @media (max-width: 599px) {
+    .big-button {
+      padding: 12px 20px;
+      gap: 16px;
+    }
+
+    .icona :global(svg) {
+      width: 40px;
+      height: 40px;
+    }
+  }
 </style>

@@ -317,4 +317,50 @@
       grid-template-columns: repeat(2, 1fr);
     }
   }
+
+  /* Smartphone (A11Y-9, decisione L1): riquadro in alto compatto, foto 2 per riga. */
+  @media (max-width: 599px) {
+    .ricorda {
+      gap: 16px;
+    }
+
+    .lato {
+      padding: 8px 16px;
+      gap: 8px 24px;
+    }
+
+    .titolo {
+      font-size: 32px;
+    }
+
+    .titolo :global(svg) {
+      width: 36px;
+      height: 36px;
+    }
+
+    .cerchi {
+      gap: 8px;
+    }
+
+    .cerchio {
+      width: 48px;
+      height: 48px;
+    }
+
+    .avanti :global(.big-button) {
+      min-width: 0;
+      min-height: 80px;
+    }
+
+    .carta {
+      padding: 8px;
+    }
+
+    .numero {
+      top: 6px;
+      left: 6px;
+      width: 40px;
+      height: 40px;
+    }
+  }
 </style>
