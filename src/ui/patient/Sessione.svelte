@@ -554,6 +554,7 @@
           parola={passo.parola}
           video={passo.esercizio === 'AZI' ? passo.parola.videoId : undefined}
           modalita={modalitaPasso}
+          chiusura={passo.fase === 'chiusura'}
           aiutiAttivi={impostazioni.hintsEnabled}
           suoni={impostazioni.soundsOn}
           onesito={esitoNom}

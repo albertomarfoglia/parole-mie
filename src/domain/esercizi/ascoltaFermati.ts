@@ -71,6 +71,31 @@ export function preparaSerie<T extends ParolaAscolto>(
   };
 }
 
+/** Persone mostrate nella regola, a sinistra. */
+export const PERSONE_NELLA_REGOLA = 4;
+
+/**
+ * Persone da mostrare nella regola: tutte quelle che passeranno nella serie, più altre persone
+ * con la voce fino a `quante`, nell'ordine dell'elenco delle parole (così l'ordine non svela
+ * quando passano). Ogni nome che si deve cogliere è sempre nella regola.
+ */
+export function personeDellaRegola<T extends ParolaAscolto>(
+  serie: Pick<SerieAscolto<T>, 'parole' | 'bersagli'>,
+  parole: readonly T[],
+  quante = PERSONE_NELLA_REGOLA,
+): T[] {
+  const daCogliere = new Set(
+    serie.bersagli.flatMap((i) => {
+      const p = serie.parole[i];
+      return p?.kind === 'name' ? [p.id] : [];
+    }),
+  );
+  const persone = parole.filter((p) => p.kind === 'name' && p.audioWordId);
+  const altre = persone.filter((p) => !daCogliere.has(p.id));
+  const scelte = new Set([...daCogliere, ...altre.map((p) => p.id)].slice(0, quante));
+  return persone.filter((p) => scelte.has(p.id));
+}
+
 export interface StatoAscolto {
   /** Bersagli colti, per indice. */
   presi: number[];

@@ -9,6 +9,8 @@
  * - «Facile» (decrescente, decisione E1): si parte dal modello (aiuto 3); dopo un «Detta!»
  *   resta la sola sillaba iniziale (aiuto 1), dopo un altro la sola foto. «Ancora» chiude
  *   la parola; il tentativo registra l'aiuto più debole con cui la parola è stata detta.
+ *   Nella chiusura della sessione (FB-5, decisione N1) basta il primo «Detta!»: togliere
+ *   un aiuto sembrerebbe un aiuto in più, e l'ultima parola dev'essere un successo semplice.
  */
 import type { Attempt, HintMode, Word } from '../types';
 
@@ -26,6 +28,8 @@ export interface StatoDilloTu {
   modalita: HintMode;
   /** Aiuti visibili adesso. */
   aiuti: Aiuti;
+  /** Chiusura della sessione (FB-5, N1): in «Facile» il primo «Detta!» chiude la parola. */
+  chiusura?: true;
   /** Solo in «Facile»: aiuto più debole con cui l'ha già detta. */
   dettaCon?: Aiuti;
   /** Presente quando la parola è chiusa: si mostra la risposta giusta (FB-1). */
@@ -37,8 +41,9 @@ export type AzioneDilloTu = 'aiuto' | 'detta' | 'ancora';
 /** Passi della modalità «Facile», dal più aiutato al meno aiutato. */
 const PASSI_FACILE: readonly Aiuti[] = [3, 1, 0];
 
-export function inizioDilloTu(modalita: HintMode): StatoDilloTu {
-  return { modalita, aiuti: modalita === 'facile' ? 3 : 0 };
+export function inizioDilloTu(modalita: HintMode, chiusura = false): StatoDilloTu {
+  const stato: StatoDilloTu = { modalita, aiuti: modalita === 'facile' ? 3 : 0 };
+  return chiusura ? { ...stato, chiusura: true } : stato;
 }
 
 /** Si può chiedere un altro aiuto? Solo in «Prova tu», con gli aiuti attivi e sotto il 3. */
@@ -72,7 +77,7 @@ export function passoDilloTu(
     return { ...stato, esito };
   }
   const prossimo = PASSI_FACILE[PASSI_FACILE.indexOf(stato.aiuti) + 1];
-  if (prossimo === undefined) {
+  if (prossimo === undefined || stato.chiusura) {
     return { ...stato, dettaCon: stato.aiuti, esito: { result: 'said', hintsUsed: stato.aiuti } };
   }
   return { ...stato, dettaCon: stato.aiuti, aiuti: prossimo };

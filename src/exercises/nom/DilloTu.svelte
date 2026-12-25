@@ -45,6 +45,8 @@
     riconoscitore?: Riconoscitore | undefined;
     /** Soglia di confidenza (ASR-2). */
     soglia?: number;
+    /** Ultima parola della sessione (FB-5, N1): in «Facile» basta un «Detta!». */
+    chiusura?: boolean;
   }
 
   let {
@@ -56,12 +58,13 @@
     video = undefined,
     riconoscitore = undefined,
     soglia = 0.8,
+    chiusura = false,
   }: Props = $props();
   const t = testi.esercizi;
 
-  // La parola e la modalità restano fisse per tutta la vita del componente ({#key} nel genitore).
+  // La parola, la modalità e la chiusura restano fisse per tutta la vita del componente ({#key} nel genitore).
   // svelte-ignore state_referenced_locally
-  let stato = $state(inizioDilloTu(modalita));
+  let stato = $state(inizioDilloTu(modalita, chiusura));
   let scintilla = $state(0);
   const visibili = $derived(aiutiVisibili(stato.aiuti));
 

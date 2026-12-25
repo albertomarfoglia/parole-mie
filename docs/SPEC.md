@@ -279,6 +279,11 @@ Decisioni di M7 per lo smartphone (approvate il 2026-12-25):
 - **L2 · La tastiera di «Scrivi».** L'alfabeto intero non ci sta (7 righe da 4 tasti sono 576 px solo di tasti): sul telefono la tastiera ha le lettere della parola più almeno due lettere in più, scelte tra le più comuni, in ordine alfabetico, 3 tasti da 72 px per riga con 12 px di spazio (9 tasti, 12 per le parole con molte lettere diverse). Sopra, in una riga, la foto piccola, «Ascolta» e le copie. Decisa il 2026-12-25 dopo aver misurato lo schermo; sul telefono l'esercizio è un po' più facile che sul tablet.
 - **L3 · L'area caregiver.** Sul telefono un solo menu a tendina («Menu») con tutte le schede, e accanto «Esci», che resta sempre in vista; l'elenco delle parole su 2 colonne; nell'editor la foto non è più larga di 260 px; la guida resta con le schermate del tablet.
 
+Decisioni di M8 (approvate il 2026-12-25):
+
+- **N1 · La chiusura chiude al primo «Detta!».** Nell'ultima parola della sessione (FB-5), anche in «Facile» basta un «Detta!»: la parola si chiude subito con il successo e la risposta giusta. Togliere un aiuto dopo «Detta!» faceva comparire la sillaba e la faceva sentire, come se la paziente avesse toccato «Aiuto». Nelle altre parole «Facile» resta com'è (decisione E1); «Ancora» non cambia.
+- **N2 · Frasi di tutti i giorni.** In «Chi fa cosa» la scena dev'essere quella che la paziente si aspetta nella vita di casa: chi fa l'azione è di solito un familiare, e una persona con un mestiere (dottore, infermiera, poliziotto) fa solo un'azione del suo lavoro («Il poliziotto guida l'auto», non «Il dottore guida l'autobus»). Anche l'azione e l'oggetto vanno insieme in modo naturale («ascolta la radio», non «ascolta la chitarra»). Vale per le frasi di prova, controllate da un test, e come consiglio per quelle del caregiver; si aggiunge alla regola di I3 sulle foto sbagliate.
+
 ### 9.2 Offline e prestazioni (PERF)
 
 - **PERF-1** Funziona interamente offline dopo la prima installazione.
@@ -465,6 +470,7 @@ Cinque milestone in sequenza; si passa alla successiva solo dopo la verifica.
 | **M5 · Scelta e guida** | Scelta del gruppo di esercizi per la paziente, segno sulle foto delle azioni, guida illustrata per il caregiver | HOME-5, CARE-9, EX-5 | La paziente sceglie da sola un gruppo e la sessione finisce con un successo; il caregiver trova le risposte nella guida |
 | **M6 · Rifinitura dopo la prova** | Correzioni e miglioramenti che emergono dalle prove sul tablet e con la paziente | Requisiti esistenti indicati commit per commit | Ogni problema segnalato nella prova è corretto o ha una decisione scritta |
 | **M7 · Smartphone** | Tutte le schermate della paziente e del caregiver su uno smartphone in verticale da 360 px | A11Y-9 | Su uno smartphone niente esce dallo schermo o si sovrappone, e la paziente completa una sessione |
+| **M8 · Rifinitura dopo la prova sul telefono** | Correzioni che emergono dalle prove sul tablet e sullo smartphone dopo M7 | Requisiti esistenti indicati commit per commit | Ogni problema segnalato nella prova è corretto o ha una decisione scritta |
 
 La milestone 1 è il minimo che serve alla paziente per iniziare. Tutto il resto si decide dopo averla vista usare l'app per una settimana.
 
