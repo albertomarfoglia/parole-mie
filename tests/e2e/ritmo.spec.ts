@@ -101,11 +101,15 @@ test('dalla fase 4 il caregiver attiva il ritmo e la parola con «Ancora» si ca
   // Poi la chiusura e la fine della sessione.
   const avanti = page.getByRole('button', { name: 'Avanti' });
   const minuti = page.getByTestId('minuti');
-  for (let i = 0; i < 4 && !(await minuti.isVisible()); i++) {
+  // La parola facile è in «Facile»: ogni «Detta!» toglie un aiuto, finché arriva la risposta.
+  // Su una macchina lenta «Detta!» può sparire proprio mentre lo si tocca: allora il tocco
+  // non aspetta (resterebbe fermo fino al limite del test) e si ricontrolla la schermata.
+  for (let i = 0; i < 8 && !(await minuti.isVisible()); i++) {
     const detta = page.getByRole('button', { name: 'Detta!' });
     await expect(detta.or(avanti).or(minuti)).toBeVisible();
-    if (await detta.isVisible()) await detta.click();
-    else if (await avanti.isVisible()) await avanti.click();
+    const pulsante = (await detta.isVisible()) ? detta : avanti;
+    await pulsante.click({ timeout: 3000 }).catch(() => undefined);
+    await page.waitForTimeout(300);
   }
   await expect(minuti).toBeVisible();
 });
