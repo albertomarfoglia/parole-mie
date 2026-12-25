@@ -181,8 +181,9 @@
     <ol class="segni" aria-label={t.ritmo.passiNome}>
       {#each segni as s (s.id)}
         <li class={['segno', s.stato]} aria-current={s.stato === 'ora' ? 'step' : undefined}>
-          <s.icona size={32} strokeWidth={2.5} aria-hidden="true" />
-          {s.nome}
+          <span class="nome-passo">
+            <s.icona size={30} strokeWidth={2.5} aria-hidden="true" />{s.nome}
+          </span>
         </li>
       {/each}
     </ol>
@@ -377,7 +378,10 @@
     letter-spacing: 0.04em;
   }
 
-  /* I tre passi: segni, non pulsanti. Quello in corso è pieno, quelli fatti hanno la spunta. */
+  /*
+   * I tre passi: una riga di avanzamento, non pulsanti. Niente bordo né riempimento, così non
+   * si confondono con «Ascolta» o «Tocca»: il passo in corso è blu e sottolineato.
+   */
   .segni {
     grid-column: 1 / -1;
     margin: 0;
@@ -385,30 +389,42 @@
     list-style: none;
     display: flex;
     justify-content: center;
-    gap: var(--misura-spazio-min);
+    align-items: center;
+    gap: 12px;
   }
 
   .segno {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    padding: 8px 20px;
-    border-radius: 999px;
-    border: 3px solid var(--colore-bordo);
     color: var(--colore-testo-secondario);
     font-size: var(--misura-testo-etichetta);
+  }
+
+  .nome-passo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 4px;
+    border-bottom: 4px solid transparent;
+  }
+
+  .segno + .segno::before {
+    content: '›';
+    margin-right: 12px;
+    color: var(--colore-bordo);
     font-weight: 700;
   }
 
   .segno.ora {
-    border-color: var(--colore-ascolto-forte);
-    background: var(--colore-ascolto-forte);
-    color: var(--colore-su-colore);
+    color: var(--colore-ascolto-inchiostro);
+    font-weight: 700;
+  }
+
+  .segno.ora .nome-passo {
+    border-bottom-color: var(--colore-ascolto-forte);
   }
 
   .segno.fatto {
-    border-color: var(--colore-ascolto-tinta);
-    background: var(--colore-ascolto-tinta);
     color: var(--colore-ascolto-inchiostro);
   }
 
