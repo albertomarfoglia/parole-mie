@@ -85,17 +85,46 @@ export function esitoScrivi(stato: StatoScrivi): EsitoEsercizio {
 const QWERTY = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
 const ACCENTATE = ['À', 'È', 'É', 'Ì', 'Ò', 'Ù'];
 const LETTERE_PER_RIGA_VERTICALE = 7;
+/** Smartphone (A11Y-9, decisione L2): poche lettere, 3 tasti da 72 px per riga. */
+export const TASTI_PER_RIGA_TELEFONO = 3;
+const TASTI_MINIMI_TELEFONO = 9;
+/** Lettere aggiunte sullo smartphone, dalle più comuni in italiano. */
+const LETTERE_IN_PIU = 'AEIOLNRTSCDMPUVGBFZHQ';
+
+export type DisposizioneTastiera = 'orizzontale' | 'verticale' | 'telefono';
+
+/**
+ * Tastiera dello smartphone (decisione L2): le lettere della parola più almeno due lettere in
+ * più, fino a riempire righe da 3 (almeno 9 tasti), in ordine alfabetico. Le lettere in più
+ * sono sempre le stesse per una parola, scelte tra le più comuni.
+ */
+function tastieraTelefono(nellaParola: ReadonlySet<string>): string[][] {
+  const tasti = new Set(nellaParola);
+  const totale = Math.max(
+    TASTI_MINIMI_TELEFONO,
+    Math.ceil((tasti.size + 2) / TASTI_PER_RIGA_TELEFONO) * TASTI_PER_RIGA_TELEFONO,
+  );
+  for (const c of LETTERE_IN_PIU) {
+    if (tasti.size >= totale) break;
+    tasti.add(c);
+  }
+  const lettere = [...tasti].sort((a, b) => a.localeCompare(b, 'it'));
+  const righe: string[][] = [];
+  for (let i = 0; i < lettere.length; i += TASTI_PER_RIGA_TELEFONO) {
+    righe.push(lettere.slice(i, i + TASTI_PER_RIGA_TELEFONO));
+  }
+  return righe;
+}
 
 /**
  * Righe della tastiera a lettere grandi (decisione H2): QWERTY in orizzontale, ordine alfabetico
  * a 7 lettere per riga in verticale. Sempre la È, come nel mockup 07; le altre lettere accentate
  * solo se servono alla parola. Le altre lettere non latine della parola si aggiungono in fondo.
+ * Sullo smartphone, invece, solo le lettere della parola e qualcuna in più (decisione L2).
  */
-export function righeTastiera(
-  testo: string,
-  disposizione: 'orizzontale' | 'verticale',
-): string[][] {
+export function righeTastiera(testo: string, disposizione: DisposizioneTastiera): string[][] {
   const nellaParola = new Set(caratteri(testo).filter((c) => !automatico(c)));
+  if (disposizione === 'telefono') return tastieraTelefono(nellaParola);
   const accentate = ACCENTATE.filter((a) => a === 'È' || nellaParola.has(a));
   const base = QWERTY.join('');
   const altre = [...nellaParola].filter((c) => !base.includes(c) && !ACCENTATE.includes(c));
